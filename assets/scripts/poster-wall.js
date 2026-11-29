@@ -1,11 +1,11 @@
 /* Pósters V.1 — native scrolling with independent, damped column lag.
    Artworks keep their proportions. Three bounded bands make a seamless loop. */
 (() => {
-  window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive}) => {
+  window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive, initialDensity=4, initialQuery=''}) => {
     const controller = new AbortController(), {signal} = controller;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = matchMedia('(max-width: 700px)');
-    let density=4, query='', columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
+    let density=initialDensity, query=initialQuery, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
     let resizeFrame=0, width=0;
     const visible = new IntersectionObserver(entries => entries.forEach(({target,isIntersecting}) => {
       target.querySelector('button').tabIndex=isIntersecting?0:-1;
@@ -18,7 +18,11 @@
       const count=Math.min(narrow.matches?2:density,Math.max(1,selection.length));
       onResults({total:selection.length,columns:count,density});
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
-      if(!selection.length){const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No encontré afiches con esa búsqueda.';root.append(empty);scroller.scrollTop=0;rebuilding=false;return;}
+      if(!selection.length){
+        period=0;last=0;lastScroll=0;root.style.height='auto';
+        const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No encontré afiches con esa búsqueda.';
+        root.append(empty);scroller.scrollTop=0;rebuilding=false;return;
+      }
       const pools=Array.from({length:count},()=>[]), heights=Array(count).fill(0);
       // Assign to the shortest column; staggered starts prevent a row-like rhythm.
       const colWidth=(root.clientWidth-(count-1)*20)/count;

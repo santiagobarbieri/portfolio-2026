@@ -72,6 +72,18 @@
         {
           "type": "query",
           "key": "p",
+          "value": "wildfolk"
+        }
+      ],
+      "destination": "/index.html?project=wildfolk",
+      "permanent": false
+    },
+    {
+      "source": "/project.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
           "value": "apolo-studios"
         }
       ],

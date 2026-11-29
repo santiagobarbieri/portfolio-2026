@@ -1,0 +1,183 @@
+# DESIGN AUDIT — Santiago Barbieri
+
+Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta auditoría.
+
+Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
+
+## Alcance y decisiones vigentes
+
+- Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
+- Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
+- Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
+- Sobre mí tiene seis escenas ligadas al scroll, verde/negro/gris, firma y cierre persistentes. Entrar sube la hoja verde; cerrar baja la vista existente para revelar el loop.
+- Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre Pósters V.1; Fotografía sigue bloqueada por decisión del usuario.
+- No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
+- Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
+
+## Correcciones de esta pasada
+
+| ID | Problema comprobado | Corrección | Archivo |
+| --- | --- | --- | --- |
+| DA-01 | Pósters conservaba «Carrie» en el campo al reabrirse, pero la grilla volvía a todos los afiches. | Inicializar búsqueda y densidad desde el mismo estado, antes de construir la grilla. | `index.html`, `assets/scripts/poster-wall.js` |
+| DA-02 | En Contacto, avanzar o retroceder eliminaba el control enfocado y podía conservar la posición de scroll del paso anterior. | Llevar el foco al encabezado del nuevo paso y reiniciar el scroll del formulario, sin un desplazamiento adicional de foco. | `index.html` |
+| DA-03 | En móvil, Contacto mostraba un Cerrar suelto encima de su tira de navegación. | Retirar el `!important` antiguo que forzaba a mostrar el cierre genérico. Mantener el cierre propio de cada vista. | `css/mobile.css` |
+| DA-04 | Apolo, Orfeo y El Armado rotulaban «Tipografía» sobre fechas, lugar o rol. | Usar «Proyecto» en esas tres fichas; conservar «Tipografía» donde sí se muestra una fuente. | `index.html` |
+| DA-05 | A 320 px, el nombre expandido de Anterior en El Armado cruzaba las etiquetas superiores. | Reservar una segunda fila a altura fija para las etiquetas, incluso con foco de teclado y nombres largos. | `css/wildfolk-case.css` |
+| DA-06 | La ruta heredada `/project.html?p=wildfolk` caía en el home en vez de abrir Wildfolk. | Incorporar la redirección específica antes de la genérica, igual que para los otros cinco casos. | `vercel.json` |
+| DA-07 | Una búsqueda sin resultados conservaba la altura de las tres bandas anteriores y dejaba un recorrido vacío. | Reiniciar altura y período del loop en el estado vacío; usar «1 columna» en el contador singular. | `assets/scripts/poster-wall.js`, `index.html` |
+
+## Revisión por pantalla
+
+### 1. Inicio y entrada de tarjetas
+
+**Conservar:** pantalla inicial limpia, entrada lateral una sola vez por visita, interfaz después de las tarjetas y scroll disponible al terminar la entrada. La vuelta desde una vista no debe repetir la entrada inicial.
+
+**Revisado:** distribución de home en 320, 390, 768, 1024, 1440 y 1920 px; límites de navegación e índice; ausencia de scroll horizontal. Los seis covers están disponibles.
+
+**Pendiente:** medir carga en red móvil real y con caché vacía, especialmente la llegada de covers en pantallas de alta densidad. Verificar en Safari y en un teléfono físico que el viewport no salta al ocultarse la barra del navegador. No cambiar la cámara o el ritmo por una diferencia exclusiva de la emulación.
+
+### 2. Loop libre, foco e índice
+
+**Conservar:** movimiento continuo fuera de foco; navegación por pasos en foco; seleccionar una tarjeta primero enfoca y abrir requiere la acción posterior. Un desplegable no debe mover el proyecto seleccionado. El progreso representa la posición real del loop.
+
+**Revisado:** selección mediante índice, desplegables exclusivos, permanencia de la selección al abrirlos, ráfaga de rueda y gesto posterior.
+
+**Pendiente:** pruebas con trackpad físico, rueda convencional y gestos táctiles reales. La emulación comprueba estados y cambios, pero no reproduce toda la inercia de esos dispositivos. Antes de volver a ajustar la sensibilidad, registrar dirección, magnitud, silencio entre gestos y proyecto de origen/destino.
+
+### 3. Navegación global, menús y cursor
+
+**Conservar:** una sola firma con el logo; navegación de tiras; Proyectos siempre disponible; abrir un desplegable cierra el otro; Fotografía con candado. No tratar un destino pendiente como un enlace funcional.
+
+**Corregido:** cierre móvil duplicado de Contacto y separación de controles de proyecto en 320 px.
+
+**Pendiente de contenido:** URL de Gumroad, destinos de Freebies/Mockups y URLs de Instagram, LinkedIn y Behance. No completar con perfiles supuestos. Los botones pendientes ya lo informan; decidir más adelante si conviene simplificar su presencia mientras no tengan destino.
+
+**Pendiente de revisión:** contraste de foco y cursor sobre todos los fondos de mockups, objetivo táctil de controles pequeños y navegación completa con lector de pantalla. No volver a `difference` ni sumar contornos o colores por cada imagen.
+
+### 4. Apertura, cambio y cierre de proyectos
+
+**Conservar:** la foto de portada se convierte en el encabezado real, sin sustituirla por otro encuadre. Cerrar hace el recorrido inverso. No mostrar el home debajo de vistas que deberían cubrirlo; Sobre mí sí lo revela durante su salida descendente.
+
+**Revisado:** accesos directos, recorridos de los seis casos y separación de comandos. No se rediseñaron los entregables durante esta auditoría.
+
+**Pendiente:** capturas de fotogramas intermedios con red lenta, cambio de tamaño durante la transición y navegación muy rápida en Safari. Revisar también Atrás/Adelante al interrumpir una apertura. Si aparece un salto, corregir la sincronización de las capas y la decodificación antes de cambiar duraciones o agregar loaders.
+
+### 5. Apolo Studios
+
+**Presentación vigente:** cuatro colecciones confirmadas —Everywhere, Circles, Sahara y Menorca—, firmas y video de Menorca. Rol confirmado: cofundador y director creativo, 2024–2026.
+
+**Corregido:** rótulo Proyecto en la ficha final.
+
+**Falta real:** exportación maestra del video de Menorca. El archivo publicado parte de **576 × 324 px** y se pixela a todo el ancho de escritorio. Hace falta una fuente de mayor resolución; agrandarlo por software no recupera detalle. Conservar reproducción automática, loop, silencio y ausencia de controles.
+
+**Para una siguiente selección:** confirmar qué imágenes representan mejor cada drop, qué fotos de prendas necesitan reemplazo y si se mostrarán conceptos adicionales. Los cuatro drops actuales son el alcance confirmado: no considerar otros dos como una entrega faltante obligatoria. URL oficial para un eventual acceso externo.
+
+### 6. Orfeo
+
+**Presentación vigente:** Viamonte, Talcahuano y Lavalle, detalles de prendas, firmas y sellos. Conservar la asignación actual de fotografías y las menciones personales retiradas.
+
+**Corregido:** rótulo Proyecto sobre el rol, lugar y año.
+
+**Pendiente opcional de calidad:** originales superiores a **800 px** de las seis fotos de prendas y los sellos si se busca un zoom con más detalle. La ampliación debe respetar la resolución disponible.
+
+**Pendiente de contenido:** si se quiere mostrar también el trabajo audiovisual y web mencionado en la descripción, hacen falta un clip/exportación y capturas o URL del sitio. No sumar un mockup genérico como si fuera una entrega real. URL oficial de la marca si se recupera ese acceso.
+
+### 7. OLAS Di Tella
+
+**Presentación vigente:** pins, aplicación de Instagram, afiche, sticker y lapiceras. Albert Sans en la ficha. Conservar la pieza de lapiceras a doble ancho y los verdes de la marca.
+
+**Pendiente opcional de calidad:** afiche maestro superior a **800 × 1132 px** para ampliar. Los mockups actuales cuentan con derivados mayores.
+
+**Pendiente de contenido:** URL oficial confirmada. Distinguir las aplicaciones mostradas en mockup de una producción física si no está confirmada; no agregar métricas o resultados de campaña.
+
+### 8. Club de Economía — UTDT
+
+**Presentación vigente:** mockup de teléfono, paleta, aplicación y ficha de Albert Sans. El recorrido corto y sin grilla responde a la referencia aprobada: **no es un faltante**.
+
+**Sin falta bloqueante de assets.** Hay material de redes y una prueba de movimiento conservados fuera de esta selección; revisarlos solo si aportan una entrega distinta y autorizada. No agregar fotos al preview del home: se mantiene la portada sola.
+
+**Pendiente de contenido:** URL oficial verificada y decisión sobre qué piezas de comunicación reales justificarían ampliar el recorrido. Evitar repetir el mismo logo en múltiples soportes solo para alargarlo.
+
+### 9. El Armado
+
+**Presentación vigente:** ilustración, variante monocroma, firma y pieza de historias; logo hueso y material aprobado de la segunda edición.
+
+**Corregido:** rótulo Proyecto y solape de navegación expandida con metadatos a 320 px.
+
+**Pendiente opcional de calidad:** original de ilustración superior a **760 × 754 px** si se quiere más detalle al ampliar. Las variantes descartadas históricas eran pequeñas; no recuperarlas sin una nueva selección y exportaciones mayores.
+
+**Pendiente de contenido:** URL oficial de Instagram si se incorpora un enlace. Mantener la descripción breve; no reintroducir párrafos sobre proceso cuando el recorrido prioriza la entrega.
+
+### 10. Wildfolk
+
+**Presentación vigente:** línea de logo negro, mockups de latas, personajes, etiquetas, posavasos y lata aplastada de la referencia más reciente. Grenze Gotisch en título e Inter Medium en texto/subtítulo.
+
+**Sin falta bloqueante de assets.** Conservar la identificación de marca ficticia y la nota de exploración asistida por IA. No recuperar la exploración anterior ni atribuir producción o resultados comerciales.
+
+**Pendiente curatorial:** revisar a escala real si cada mockup aporta información distinta y si los nombres de variedades/piezas están completos y consistentes. Los textos explicativos nuevos deben provenir de información confirmada, sin ampliar la historia de la marca por cuenta propia.
+
+### 11. Sobre mí
+
+**Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, seis proyectos, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.
+
+**Conservar:** sucesión de seis escenas del modelo, portales del logo, amortiguación medida, firma/cierre de escala compartida. No volver a la versión con navegación global visible ni a los cinco colores dentro del recorrido.
+
+**Pendiente de contenido:** aprobación del texto personal definitivo; favoritos o hitos concretos solo si Santiago quiere contarlos; documentos, fechas y enlaces de credenciales si se desean publicar. Para ampliar el retrato hace falta su original de mayor resolución. No atribuir una foto de campaña a Santiago ni inventar biografía.
+
+**Pendiente de revisión:** lectura con lector de pantalla en las escenas superpuestas y contraste en los puntos medios de los portales; Safari y dispositivo real. Mantener la lectura vertical en ventanas bajas y con movimiento reducido.
+
+### 12. Contacto
+
+**Presentación vigente:** cuatro pasos, campos obligatorios, revisión y opción de copiar el resumen. El aviso de envío pendiente es real; no se simula una confirmación de envío.
+
+**Corregido:** foco en el encabezado al avanzar/retroceder, reinicio del scroll de cada paso y cierre móvil duplicado.
+
+**Falta bloqueante para recibir consultas:** definir un endpoint o un email de destino. Ambos están vacíos en `contactSettings`. Después habrá que verificar entrega real, errores, timeout, envío duplicado y confirmación. Las pruebas de interfaz actuales **no equivalen a un envío recibido**.
+
+**Decisión pendiente:** si se conservará un borrador al cerrar la vista. Hoy los datos viven mientras el formulario permanece abierto. No agregar persistencia ni confirmaciones de salida sin definir antes el comportamiento deseado.
+
+### 13. Archivo / Pósters V.1 y ampliación
+
+**Presentación vigente:** 67 afiches personales, búsqueda, cuatro/seis columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
+
+**Corregido:** búsqueda y densidad coherentes al reabrir, altura del estado sin resultados y singular del contador.
+
+**Revisado:** resultado filtrado, búsqueda sin resultados, cambio de densidad y cierre de ampliación con Escape.
+
+**Pendiente curatorial:** revisar nombres, duplicados y derechos de las piezas incorporadas en la búsqueda de carpetas. Separar versiones intencionales de exportaciones repetidas. No borrar originales ni mover assets por una búsqueda de texto aislada: algunas rutas se generan desde datos.
+
+**Pendiente de rendimiento:** comprobar carga en móvil real y la selección de `srcset` en pantallas densas. No cargar originales de todos los afiches para construir la grilla. Fotografía permanece cerrada.
+
+## Pendientes transversales, en orden
+
+1. **Contenido funcional:** destino real de Contacto y URLs finales de Tienda/Redes. Enlaces de marcas únicamente donde sean pertinentes y estén verificados.
+2. **Calidad:** nueva exportación del video de Menorca. Los originales mayores de Orfeo, OLAS, El Armado y retrato son mejoras opcionales para zoom.
+3. **Continuidad en dispositivos reales:** Safari/macOS, Safari/iOS, Chrome/Android; gestos de trackpad y touch; barras del navegador; interrupciones e historial. No dar por verificado lo que solo se emuló en Chrome.
+4. **Accesibilidad:** lector de pantalla, orden de foco, objetivos táctiles, contraste por fondo y estado, zoom de texto y lectura sin movimiento. Las pruebas de teclado de esta pasada no constituyen una certificación WCAG completa.
+5. **Carga:** mediciones con red limitada, caché vacía y ahorro de datos. Ajustar `sizes` de imágenes de grilla a su ancho real antes de generar más variantes. Preservar los originales para zoom.
+6. **Metadatos:** el título cambia por vista, pero los previews sociales de rutas con parámetros requieren metadatos servidos para cada URL. Revisar descripción, canonical y Open Graph por ruta; cambiar etiquetas solo con JavaScript no asegura la vista previa social.
+7. **Mantenimiento:** separar inventario histórico y catálogo publicado; revisar CSS/renderers de versiones previas con evidencia de ejecución y cobertura antes de retirarlos. Reducir documentación contradictoria sin perder decisiones válidas. No trasladar archivos a AUDIT/VERSION 1 por su antigüedad solamente.
+
+## Evidencia y límites
+
+- Auditoría de proyectos: **36 puntos** entre portada, exposición y ficha a 390 × 900 y 1440 × 900; controles expandidos también en 320, 700, 1101 y 1280 px. Sin errores JavaScript, recursos 404 ni desbordes horizontales en esos recorridos. Se detectó y corrigió DA-05; la repetición en 320 px deja 19,5 px entre navegación y etiquetas (14,5 px contando el contorno de foco). Se verificó también con movimiento reducido y ampliación/cierre.
+- Home y Contacto: 320, 390, 768, 1024, 1440 y 1920 px. Se detectaron DA-02 y DA-03. Revalidación del formulario de cuatro pasos, foco y navegación exclusiva; Pósters filtrado, reapertura, densidad, estado vacío, ampliación y movimiento reducido.
+- Menú móvil: 320 × 568 y 390 × 844, índice de seis proyectos siempre disponible, desplegables exclusivos, Escape y retorno del foco. Sin desbordes ni errores de navegador.
+- Sobre mí: seis puntos de scroll en 320 × 568, 390 × 844, 768 × 1024, 1440 × 900 y 1920 × 1080; cierre descendente, limpieza de capas, historial, teclado y movimiento reducido. Sin imágenes faltantes ni desbordes en esos puntos.
+- Inspección de catálogo/archivo: **399 rutas únicas de assets referenciadas, sin archivos faltantes**. Hay 84 entradas en los datos históricos, 67 de ellas afiches del recorrido activo.
+- Aproximadamente 106 MiB de archivos referenciados disponibles entre derivados, originales y video **no son el peso de la carga inicial**. El navegador solicita recursos según vista y tamaño; falta medir transferencias con red limitada.
+- Capturas temporales de esta sesión: `/private/tmp/portfolio-design-audit/` y `/private/tmp/portfolio-projects-audit-qa/` y `/private/tmp/portfolio-about-design-audit/`. Son evidencia local, no archivos publicados ni almacenamiento permanente.
+- Las verificaciones automatizadas utilizan Chrome de escritorio con tamaños emulados. No reemplazan pruebas táctiles, Safari o una revisión completa con tecnologías de asistencia.
+
+## DESIGN AUDIT — procedimiento para las siguientes pasadas
+
+1. Leer este documento, la última referencia aprobada y el código vigente. Tratar las notas anteriores como historial cuando contradigan una decisión posterior.
+2. Recorrer **una pantalla completa**: acceso directo y desde navegación, carga, primera imagen, mitad, final, cierre y regreso. Repetir con teclado y en los tamaños donde cambie la composición.
+3. Registrar cada hallazgo con ID, estado, viewport, pasos para reproducir, captura y resultado esperado. Separar defecto reproducible, falta de contenido, decisión pendiente y propuesta opcional.
+4. Corregir continuidad, solapes, recortes, foco, rutas y restos que estén demostrados. No rediseñar otra vez la composición ni inventar textos, enlaces o entregables para completar espacios.
+5. Durante una transición, mantener el contenido anterior hasta que la nueva capa lo cubra. Comprobar primer/último fotograma, decodificación, cancelación, cambio de tamaño, Escape e historial. Retirar listeners, frames y capas al salir.
+6. Verificar los límites con textos largos, hover y foco; no ocultar texto para disimular una colisión. Menús y comandos no deben cambiar la posición del proyecto enfocado.
+7. Compilar, revisar consola y rutas y repetir las pruebas afectadas. Probar movimiento reducido cuando el cambio toque animaciones. Ampliar la prueba solo si aparece una nueva falla.
+8. Cerrar cada pasada con una lista concreta de corregidos, pendientes y material que debe aportar Santiago. Actualizar los IDs de este documento. Publicar solo con la autorización vigente de la sesión.
+
+Prioridades: **P0** impide entrar/salir o pierde contenido; **P1** impide una acción o tapa un control; **P2** afecta legibilidad/continuidad; **P3** mejora opcional. Una falta editorial no se convierte automáticamente en un error de diseño.

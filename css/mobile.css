@@ -77,7 +77,7 @@
   body[data-study-page="about"] .study-page { padding-top: 12px; padding-bottom: 36px; }
   body[data-study-page="project"] { --case-column-width: calc(100vw - 88px); }
   body[data-study-page="project"].study-case-on-cover .study-menu-toggle { color: var(--case-cover-ink); }
-  .study-page-close, body[data-study-page="project"] .study-page-close, .study-transition-close { position: fixed; display: grid !important; align-items: center; top: calc(10px + env(safe-area-inset-top,0px)); right: calc(max(12px,env(safe-area-inset-right,0px)) + 50px); min-height: 44px; padding: 0 5px; margin: 0; color: #111; font-size: 12px; background: transparent; }
+  .study-page-close, body[data-study-page="project"] .study-page-close, .study-transition-close { position: fixed; display: grid; align-items: center; top: calc(10px + env(safe-area-inset-top,0px)); right: calc(max(12px,env(safe-area-inset-right,0px)) + 50px); min-height: 44px; padding: 0 5px; margin: 0; color: #111; font-size: 12px; background: transparent; }
   body[data-study-page="project"].study-close-on-cover .study-page-close { color: var(--case-cover-ink); }
   .study-case-hero__visual { min-height: 250px; height: clamp(250px,48svh,420px); padding: calc(52px + env(safe-area-inset-top,0px)) 44px 24px; }
   .study-case-hero__cover { max-width: 100%; }

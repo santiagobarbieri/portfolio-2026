@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## DESIGN AUDIT · 29 de noviembre de 2026
+
+[Auditoría completa y procedimiento de revisión](DESIGN-AUDIT.md): faltantes por pantalla y proyecto, prioridades, evidencia y límites de la verificación. Se corrigen la búsqueda/densidad al reabrir Pósters y su estado vacío, foco entre pasos y cierre móvil de Contacto, rótulos de ficha, separación de controles a 320px y la ruta antigua de Wildfolk.
+
+Pendientes principales: destino de envío de Contacto, URLs finales de Tienda/Redes y exportación maestra del video de Menorca. Los apartados siguientes son historial: ante diferencias, prevalecen la última decisión confirmada y el estado descrito en DESIGN AUDIT.
+
 ## Sobre mí · contenido y continuidad · 28 de noviembre de 2026
 
 Se incorpora el retrato real de REF, una presentación breve, los seis proyectos actuales, afiches y fotos personales, gustos y las dos credenciales confirmadas. Se mantiene la secuencia del modelo con verde, negro y gris claro. Más recorrido de scroll y menos giros, escala y desplazamientos para leer cada escena con calma.

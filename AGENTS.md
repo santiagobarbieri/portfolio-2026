@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## DESIGN AUDIT · 29 de noviembre de 2026
+
+Consultar `DESIGN-AUDIT.md` antes de la siguiente revisión visual. Contiene el inventario vigente y el procedimiento pantalla por pantalla. Las notas de este archivo están ordenadas de más reciente a más antigua: una indicación posterior reemplaza a una anterior incompatible. No recuperar automáticamente decisiones históricas.
+
+En esta pasada: Pósters restaura búsqueda/densidad antes de renderizar; Contacto enfoca el encabezado y reinicia scroll al cambiar de paso, sin cierre genérico duplicado en móvil; las fichas de Apolo/Orfeo/El Armado usan «Proyecto» donde muestran rol/fecha/lugar; los metadatos móviles reservan espacio para nombres de navegación expandidos; la ruta heredada de Wildfolk conserva el destino. No rediseñar entregables ni inventar enlaces, técnicas o contenido biográfico. Contacto sigue sin destino de envío y Tienda/Redes sin URLs finales. No simular disponibilidad.
+
 ## Sobre mí · contenido real, scroll medido y cierre descendente · 28 de noviembre de 2026
 
 La nueva solicitud reemplaza los espacios abstractos y el retrato pendiente de la prueba anterior. Usar el retrato real de Desktop/REF/Retrato.png, convertido sin pérdida a assets/images/about/santiago-barbieri.webp (400 × 576); no ampliar su fuente. Presentación breve basada en datos confirmados, seis proyectos del catálogo, ocho piezas personales entre afiches, tapas y fotografía propia. Gustos reúne música, cine, diseño y fotografía sin atribuir favoritos específicos. Credenciales: Desarrollo web/Coderhouse e Inglés C1/CAE/Cambridge English, sin fechas ni documentos inventados.

@@ -84,7 +84,7 @@ body[data-case-layout="reference"] .study-case-navigation button:focus-visible .
 }
 @media(max-width:700px) {
  body[data-case-layout="reference"] .study-heading,body[data-case-layout="reference"] .study-page-close { top:calc(12px + env(safe-area-inset-top,0px)); }
- .case-top-tags { top:calc(54px + env(safe-area-inset-top,0px)); left:12px; right:auto; max-width:calc(100% - 24px); }
+ .case-top-tags { top:calc(76px + env(safe-area-inset-top,0px)); left:12px; right:auto; max-width:calc(100% - 24px); }
  .case-top-tags .case-label { font-size:11px; min-height:26px; padding:3px 6px; }
  body[data-case-layout="reference"] .study-case-navigation { top:calc(12px + env(safe-area-inset-top,0px)); right:12px; left:auto; width:calc(100% - var(--ui-box-width) - 40px); gap:6px; transform:none; }
  body[data-case-layout="reference"] .study-case-navigation button { width:100%; min-height:30px; font-size:10px; padding:4px; }
