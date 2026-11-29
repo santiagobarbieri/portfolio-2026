@@ -25,6 +25,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-05 | A 320 px, el nombre expandido de Anterior en El Armado cruzaba las etiquetas superiores. | Reservar una segunda fila a altura fija para las etiquetas, incluso con foco de teclado y nombres largos. | `css/wildfolk-case.css` |
 | DA-06 | La ruta heredada `/project.html?p=wildfolk` caía en el home en vez de abrir Wildfolk. | Incorporar la redirección específica antes de la genérica, igual que para los otros cinco casos. | `vercel.json` |
 | DA-07 | Una búsqueda sin resultados conservaba la altura de las tres bandas anteriores y dejaba un recorrido vacío. | Reiniciar altura y período del loop en el estado vacío; usar «1 columna» en el contador singular. | `assets/scripts/poster-wall.js`, `index.html` |
+| DA-08 | El foco del carrusel dibujaba un marco negro alrededor de todo el viewport. | Quitar el contorno del escenario y mostrar el foco de teclado sobre el control de navegación, conservando el foco visible de botones. | `index.html`, `css/focus-loop.css` |
 
 ## Revisión por pantalla
 

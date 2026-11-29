@@ -58,7 +58,7 @@
     .study-projects button[aria-current="true"] { font-weight: 700; }
     .study-stage { position: fixed; inset: 0; overflow: clip; cursor: grab; touch-action: none; user-select: none; }
     .study-stage.is-dragging { cursor: grabbing; }
-    .study-stage:focus-visible { outline-offset: -2px; }
+    .study-stage:focus-visible { outline: none; }
     .study-scene { position: absolute; inset: 0; perspective: var(--perspective, 6000px); perspective-origin: 50% 50%; }
     /* One shared camera keeps the planes parallel in real CSS perspective. */
     .study-camera { position: absolute; top: 50%; left: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(var(--pitch, -11deg)) rotateY(var(--yaw, -31deg)); }

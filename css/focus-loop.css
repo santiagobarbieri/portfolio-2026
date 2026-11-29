@@ -11,6 +11,9 @@
 /* One circular navigation indicator; its center becomes a close action in focus. */
 .nav-progress{position:relative;width:44px;height:44px;display:grid;place-items:center;flex:none;--ring-a:var(--ink);--ring-b:color-mix(in srgb,var(--ink) 16%,var(--bg))}
 .nav-progress>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg);fill:none;stroke-width:1.8}
+/* Keep keyboard focus local to the navigation, never around the viewport. */
+.study-stage:focus-visible ~ .nav-controls .nav-progress { outline:1px solid var(--ink); outline-offset:4px; border-radius:50%; }
+.study-stage:focus-visible ~ .study-mobile-caption .study-mobile-selector { outline:1px solid #111; outline-offset:3px; }
 .nav-progress .ring-track{stroke:var(--ring-b)}
 .nav-progress .ring-value{stroke:var(--ring-a);stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:100;transition:none}
 .nav-controls #closeFocus{position:absolute;inset:5px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);opacity:1;transition:opacity 180ms}
