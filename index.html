@@ -1487,7 +1487,7 @@
         document.body.dataset.aboutReturning = '';
         page.inert = true;
         // Keep fixed controls out of the transformed scroller's containing block.
-        const toolbar = page.querySelector('.about-model-toolbar');
+        const toolbar = page.querySelector('.about-model-controls');
         const toolbarParent = toolbar?.parentNode;
         if (toolbar) { toolbar.inert = true; document.body.append(toolbar); }
         const toolbarAnimation = toolbar?.animate([
@@ -1512,6 +1512,7 @@
         }
       }
       async function closePage() {
+        if (pageName === 'about' && document.body.hasAttribute('data-about-returning')) return;
         cancelCoverWait();
         if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'close'); closePageImmediately(); return; }
         if (activeProjectTransition || !pageName || preference.matches || panelAnimation) { closePageImmediately(); return; }
