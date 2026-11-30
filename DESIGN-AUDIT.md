@@ -9,7 +9,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
-- Sobre mí tiene seis escenas ligadas al scroll, verde/negro/gris, firma y cierre persistentes. Entrar sube la hoja verde; cerrar baja la vista existente para revelar el loop.
+- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Verde en la solapa de apertura y detalles pequeños; superficies negras/grises, firma, cierre y progreso persistentes. Entrar sube la hoja verde; cerrar baja la vista existente para revelar el loop.
 - Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre Pósters V.1; Fotografía sigue bloqueada por decisión del usuario.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
@@ -123,7 +123,9 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Actualizado el 30 de noviembre:** separar apertura, movimiento y lectura; reservar recorrido proporcional al ancho de los trabajos, reducir giros y zooms, conservar la escena saliente hasta cubrirla. Progreso circular ligado al scroll pintado, incluido retroceso y lectura vertical. Los controles bajan con la vista y el cierre repetido no corta la animación. Se comprobaron avance/retroceso del progreso, rutas, teclado, resize y movimiento reducido entre 320 y 1920px; se corrigieron los solapes del collage en ventanas de 600–700px de alto mediante una grilla contenida. Sin errores de consola ni recursos faltantes.
 
-**Conservar:** sucesión de seis escenas del modelo, portales del logo, amortiguación medida, firma/cierre de escala compartida. No volver a la versión con navegación global visible ni a los cinco colores dentro del recorrido.
+**Actualización posterior del 30 de noviembre:** retirar la bienvenida independiente y empezar con retrato/biografía; cinco escenas, fondos negros/grises y verde solo en la apertura y detalles. Añadir «Seguí scrolleando». Las rutas opening/testament conducen al mismo inicio.
+
+**Conservar:** portales del logo, amortiguación medida, firma/cierre de escala compartida. No volver a la versión con navegación global visible ni a los cinco colores dentro del recorrido.
 
 **Pendiente de contenido:** aprobación del texto personal definitivo; favoritos o hitos concretos solo si Santiago quiere contarlos; documentos, fechas y enlaces de credenciales si se desean publicar. Para ampliar el retrato hace falta su original de mayor resolución. No atribuir una foto de campaña a Santiago ni inventar biografía.
 

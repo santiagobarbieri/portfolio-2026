@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · presentación directa · 30 de noviembre de 2026
+
+Tras la solapa verde, el recorrido empieza con el retrato y la presentación. Se elimina la bienvenida independiente y se reserva el verde para detalles pequeños; trabajos y credenciales usan negro/gris. «Seguí scrolleando» orienta la entrada. Se conservan el progreso circular y el cierre descendente.
+
 ## Sobre mí · ritmo y progreso · 30 de noviembre de 2026
 
 Recorrido más pausado con entradas, desplazamiento y lectura separados. Los trabajos empiezan a moverse cuando la escena ya está abierta; el resto de las piezas comparte entradas cortas y suaves, sin giros ni zooms marcados. El progreso circular del stack indica el avance real de 0 a 100 y acompaña el cierre descendente. Se conservan el contenido y las seis escenas de Sobre mí.

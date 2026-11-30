@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · presentación directa y color contenido · 30 de noviembre de 2026
+
+La apertura conserva la solapa verde; después aparece directamente el retrato y la biografía sobre gris claro. Se retira la bienvenida separada con logo grande. El recorrido tiene cinco escenas: presentación, trabajos, gustos, credenciales y fotografía final. Negro y gris en las superficies; verde únicamente en detalles pequeños, sin recolorear los trabajos. Las rutas opening y testament abren la misma presentación.
+
+Mostrar «Seguí scrolleando» en el inicio, separado del progreso circular. En móvil el retrato precede al texto; usar lectura natural en ventanas bajas para no recortar la presentación. Conservar ritmo medido, progreso de 0 a 100, controles compactos y cierre descendente.
+
 ## Sobre mí · ritmo y progreso circular · 30 de noviembre de 2026
 
 Conservar las seis escenas y su contenido, con verde, negro y gris. Separar la entrada de cada escena, el movimiento y el tiempo de lectura. El recorrido horizontal empieza después de abrirse el portal y dispone de una distancia de scroll proporcional al ancho de los seis trabajos. La escena anterior permanece visible hasta quedar cubierta; reducir giros, escalas y desfases, sin rebote ni interceptar la rueda.
