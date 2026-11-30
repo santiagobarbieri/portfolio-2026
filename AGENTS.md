@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · ritmo y progreso circular · 30 de noviembre de 2026
+
+Conservar las seis escenas y su contenido, con verde, negro y gris. Separar la entrada de cada escena, el movimiento y el tiempo de lectura. El recorrido horizontal empieza después de abrirse el portal y dispone de una distancia de scroll proporcional al ancho de los seis trabajos. La escena anterior permanece visible hasta quedar cubierta; reducir giros, escalas y desfases, sin rebote ni interceptar la rueda.
+
+El indicador circular reutiliza la geometría del stack y muestra el avance del recorrido de 0 a 100, también al retroceder, en lectura vertical y con movimiento reducido. Reservar espacio debajo del contenido para que no lo tape. Firma, cierre y progreso acompañan el descenso de la vista; un segundo cierre no interrumpe la salida. Mantener el capítulo al cambiar de tamaño. Esta revisión no rediseña Contacto, Archivo ni los proyectos.
+
 ## DESIGN AUDIT · 29 de noviembre de 2026
 
 Consultar `DESIGN-AUDIT.md` antes de la siguiente revisión visual. Contiene el inventario vigente y el procedimiento pantalla por pantalla. Las notas de este archivo están ordenadas de más reciente a más antigua: una indicación posterior reemplaza a una anterior incompatible. No recuperar automáticamente decisiones históricas.

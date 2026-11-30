@@ -121,6 +121,8 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, seis proyectos, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.
 
+**Actualizado el 30 de noviembre:** separar apertura, movimiento y lectura; reservar recorrido proporcional al ancho de los trabajos, reducir giros y zooms, conservar la escena saliente hasta cubrirla. Progreso circular ligado al scroll pintado, incluido retroceso y lectura vertical. Los controles bajan con la vista y el cierre repetido no corta la animación. Se comprobaron avance/retroceso del progreso, rutas, teclado, resize y movimiento reducido entre 320 y 1920px; se corrigieron los solapes del collage en ventanas de 600–700px de alto mediante una grilla contenida. Sin errores de consola ni recursos faltantes.
+
 **Conservar:** sucesión de seis escenas del modelo, portales del logo, amortiguación medida, firma/cierre de escala compartida. No volver a la versión con navegación global visible ni a los cinco colores dentro del recorrido.
 
 **Pendiente de contenido:** aprobación del texto personal definitivo; favoritos o hitos concretos solo si Santiago quiere contarlos; documentos, fechas y enlaces de credenciales si se desean publicar. Para ampliar el retrato hace falta su original de mayor resolución. No atribuir una foto de campaña a Santiago ni inventar biografía.

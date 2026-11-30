@@ -184,6 +184,7 @@
       cx=rect.left+rect.width/2-st.left;cy=rect.top+rect.height/2-st.top;logoScale=rect.width/50;
       scaleEnd=Math.max(H/4.8,W/24)*1.1;railMax=Math.max(0,rail.scrollWidth-W);
       buildTimeline();max=Math.max(1,track.offsetHeight-H);
+      collage.classList.toggle('about-model-collage--grid',!linear&&(W<700||collage.clientHeight<W*.41+40));
       items.forEach(({el,c},i)=>{
         const mobile=W<700,width=mobile?28:c[2];el.style.width=width+'vw';el.style.aspectRatio=mobile?'0.78':c[3];
         el.style.left=(mobile?4+(i%3)*32:c[0])+'vw';
@@ -195,6 +196,7 @@
       [hero,rail,ghost,marquee,portraitField,...panels,...titleBars,...textBars,...items.map(i=>i.el),...rowNodes].forEach(el=>{
         el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('clip-path');
       });
+      rowNodes.forEach(row=>row.firstElementChild.style.removeProperty('transform'));
       active=-1;current=null;last=0;
       if(keep&&oldLinear!==linear)goTo(selected,true);
       else if(keep&&!linear){

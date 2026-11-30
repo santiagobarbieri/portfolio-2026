@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · ritmo y progreso · 30 de noviembre de 2026
+
+Recorrido más pausado con entradas, desplazamiento y lectura separados. Los trabajos empiezan a moverse cuando la escena ya está abierta; el resto de las piezas comparte entradas cortas y suaves, sin giros ni zooms marcados. El progreso circular del stack indica el avance real de 0 a 100 y acompaña el cierre descendente. Se conservan el contenido y las seis escenas de Sobre mí.
+
+Verificado en Chrome entre 320 y 1920px: avance y retroceso de 0 a 100, capítulos, cierre repetido, teclado, cambio de tamaño y movimiento reducido. El collage usa una grilla contenida en ventanas bajas para evitar solapes; se reserva espacio para el indicador. Sin errores de consola ni recursos faltantes en estas pruebas.
+
 ## DESIGN AUDIT · 29 de noviembre de 2026
 
 [Auditoría completa y procedimiento de revisión](DESIGN-AUDIT.md): faltantes por pantalla y proyecto, prioridades, evidencia y límites de la verificación. Se corrigen la búsqueda/densidad al reabrir Pósters y su estado vacío, foco entre pasos y cierre móvil de Contacto, rótulos de ficha, separación de controles a 320px y la ruta antigua de Wildfolk.
