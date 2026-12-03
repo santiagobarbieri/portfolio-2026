@@ -4,6 +4,8 @@
 
 Entradas de texto e imágenes sincronizadas con los portales del logo, pausas en los extremos de la galería y menor giro. El retrato empieza a aparecer mientras se retira la solapa; al retroceder, el contenido permanece hasta quedar cubierto. Capítulo junto al progreso circular y una sola marca discreta en credenciales, sin logos repetidos de fondo.
 
+Corregida una fuga de capas: al retirarse la máscara, los títulos de una escena podían quedar encima de la siguiente. Cada escena conserva ahora su contexto y orden de apilamiento, sin modificar el ritmo del recorrido.
+
 Comprobado en Chrome entre 320 y 1920px: cinco escenas, cuatro transiciones en ambos sentidos, scroll rápido, progreso, rutas, resize, cierre con teclado y movimiento reducido. Sin errores de consola ni recursos faltantes. Contacto, Archivo y los casos conservan sus interiores.
 
 

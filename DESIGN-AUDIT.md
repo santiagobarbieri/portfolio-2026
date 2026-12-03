@@ -26,6 +26,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-06 | La ruta heredada `/project.html?p=wildfolk` caía en el home en vez de abrir Wildfolk. | Incorporar la redirección específica antes de la genérica, igual que para los otros cinco casos. | `vercel.json` |
 | DA-07 | Una búsqueda sin resultados conservaba la altura de las tres bandas anteriores y dejaba un recorrido vacío. | Reiniciar altura y período del loop en el estado vacío; usar «1 columna» en el contador singular. | `assets/scripts/poster-wall.js`, `index.html` |
 | DA-08 | El foco del carrusel dibujaba un marco negro alrededor de todo el viewport. | Quitar el contorno del escenario y mostrar el foco de teclado sobre el control de navegación, conservando el foco visible de botones. | `index.html`, `css/focus-loop.css` |
+| DA-09 | En Sobre mí, al pasar de `clip-path:url(...)` a `none`, los títulos con z-index propio escapaban de su escena y seguían encima del portal siguiente. Reproducido en «Mi trabajo» y «Gustos». | Contexto de apilamiento permanente por escena y orden ascendente explícito. La máscara cubre todo el contenido saliente como una sola capa. | `assets/scripts/about-journey.js`, `css/about-journey.css` |
 
 ## Revisión por pantalla
 
@@ -121,7 +122,9 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Actualizado el 3 de diciembre:** una sola coreografía para máscara y contenido, con entradas terminadas antes de la lectura y pausa en ambos extremos de la tira horizontal. El contenido no se desvanece al regresar mientras siga descubierto por el portal. Presentación preparada durante la retirada de la solapa; menor giro, medidas del rail cacheadas, capítulo junto al círculo y una única marca ambiental en credenciales. En lectura natural, base opaca del indicador para separar el texto que pasa detrás.
 
-**Verificado:** seis tamaños de 320 a 1920px, cinco escenas, cuatro portales hacia adelante y atrás (782 frames observados, sin superficies vacías ni contenido oculto en escenas abiertas), reversión rápida del scroll, rutas, conservación de capítulo al pasar entre lectura dirigida/natural, cierre descendente con Enter/Escape repetido, limpieza y apertura posterior de Contacto. Sin errores de consola ni recursos faltantes. Esta prueba no sustituye Safari, dispositivo real ni lector de pantalla.
+**Regresión de capas (DA-09):** la comprobación anterior de opacidad/visibilidad no detectaba títulos pintados encima de otra escena. Se añadió hit testing en puntos de texto ya cubiertos por la geometría del portal: avance y retroceso por los cuatro portales en 390 × 844, 768 × 1024, 1440 × 900 y 1920 × 1080. Sin fugas de texto tras la corrección. Lectura natural en 320 × 568 y movimiento reducido conservados.
+
+**Verificación anterior de continuidad:** seis tamaños de 320 a 1920px, cinco escenas, cuatro portales hacia adelante y atrás (782 frames observados), reversión rápida del scroll, rutas, conservación de capítulo al pasar entre lectura dirigida/natural, cierre descendente con Enter/Escape repetido, limpieza y apertura posterior de Contacto. Sin errores de consola ni recursos faltantes. Esta prueba no sustituye Safari, dispositivo real ni lector de pantalla.
 
 
 **Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, seis proyectos, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.

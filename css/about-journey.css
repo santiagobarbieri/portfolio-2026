@@ -6,7 +6,8 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-defs { position:absolute;width:0;height:0;pointer-events:none; }
 .about-model-track { position:relative;height:var(--about-distance,calc(var(--about-screen)*16)); }
 .about-model-stage { position:sticky;top:0;height:var(--about-screen);overflow:hidden; }
-.about-model-scene { position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;overflow:hidden; }
+/* A portal must not become a different stacking context when clip-path changes. */
+.about-model-scene { position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;overflow:hidden;isolation:isolate; }
 .about-model-scene--testament,.about-model-scene--interests,.about-model-scene--ending { background:var(--about-paper);color:var(--about-ink); }
 .about-model-scene--work { background:var(--about-ink);color:var(--about-paper); }
 .about-model-scene--credentials { background:var(--about-paper);color:var(--about-ink); }

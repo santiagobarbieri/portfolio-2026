@@ -21,7 +21,9 @@
     const paths=[],token='about-'+Math.random().toString(36).slice(2,9);
     const track=node('div','about-model-track'),stage=node('div','about-model-stage');track.append(stage);
     const scenes=keys.map((key,i)=>{
-      const el=node('section',`about-model-scene about-model-scene--${key}`);el.dataset.aboutChapter=key;el.setAttribute('aria-label',['Presentación','Imágenes de trabajo','Gustos y exploraciones personales','Credenciales','Final del recorrido'][i]);
+      const el=node('section',`about-model-scene about-model-scene--${key}`);
+      // Keep descendants inside their own sheet even after its clip is removed.
+      el.style.zIndex=String(i);el.dataset.aboutChapter=key;el.setAttribute('aria-label',['Presentación','Imágenes de trabajo','Gustos y exploraciones personales','Credenciales','Final del recorrido'][i]);
       stage.append(el);
       if(i){const cp=document.createElementNS(NS,'clipPath');cp.id=token+i;cp.setAttribute('clipPathUnits','userSpaceOnUse');const path=document.createElementNS(NS,'path');path.setAttribute('d',D);cp.append(path);defs.append(cp);paths[i]={path,id:cp.id};}
       return el;
