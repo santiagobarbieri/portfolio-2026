@@ -1,5 +1,14 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · coreografía continua · 3 de diciembre de 2026
+
+Mantener las cinco escenas, el retrato con biografía al inicio y las superficies neutras; el verde queda en la solapa de apertura y pequeños detalles. Preparar la presentación durante la retirada de la hoja. Coordinar títulos, imágenes y credenciales con el mismo reloj de los portales: completar su entrada antes de la lectura, sin abrir superficies vacías. Reducir los giros y conservar el contenido ya leído al retroceder hasta que la máscara lo oculte físicamente.
+
+La tira de trabajos tiene una pausa en ambos extremos y avance proporcional a su ancho. El progreso circular muestra el capítulo actual; el contador de trabajos acompaña la pieza central. Usar una sola marca completa y discreta en credenciales, sin un patrón repetido de logos. Cachear medidas de tarjetas al redimensionar, sin lecturas de layout por tarjeta en cada frame. Scroll nativo amortiguado, sin interceptar la rueda ni añadir rebotes.
+
+Conservar cierre descendente, rutas y capítulo al cambiar de tamaño. Lectura natural en ventanas bajas y movimiento reducido; reservar una base opaca bajo el indicador para separar los textos que pasan detrás. No ampliar esta revisión a Contacto, Archivo o los proyectos ni inventar datos personales.
+
+
 ## Sobre mí · presentación directa y color contenido · 30 de noviembre de 2026
 
 La apertura conserva la solapa verde; después aparece directamente el retrato y la biografía sobre gris claro. Se retira la bienvenida separada con logo grande. El recorrido tiene cinco escenas: presentación, trabajos, gustos, credenciales y fotografía final. Negro y gris en las superficies; verde únicamente en detalles pequeños, sin recolorear los trabajos. Las rutas opening y testament abren la misma presentación.

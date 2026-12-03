@@ -1,4 +1,4 @@
-/* Minimal adaptation of Landing — scroll driven.html: green, paper and ink. */
+/* About keeps the original logo portals, with measured entrances and reading holds. */
 body[data-about-journey] :is(.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-page-close,.study-mobile-project-nav,.study-mobile-caption) { display:none!important; }
 body[data-about-journey] .study-page { inset:0; padding:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; background:#ededed; scroll-behavior:auto; }
 body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
@@ -19,10 +19,11 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-image { overflow:hidden;min-width:0;min-height:0; }
 .about-model-image img { display:block;width:100%;height:100%;object-fit:cover; }
 .about-model-scene--testament { visibility:visible; }
-.about-model-copy > *,.about-model-portrait { opacity:0;translate:0 12px;transition:opacity 650ms,translate 850ms cubic-bezier(.2,.7,.1,1); }
-.about-model-copy > :nth-child(n+3) { transition-delay:100ms; }
-.about-model-portrait { transition-delay:60ms; }
-.is-ready :is(.about-model-copy > *,.about-model-portrait) { opacity:1;translate:0 0; }
+.about-model-copy > *,.about-model-portrait { opacity:1; }
+.is-ready .about-model-copy > *,.is-ready .about-model-portrait { animation:about-intro-arrive 720ms cubic-bezier(.2,.7,.1,1) both; }
+.is-ready .about-model-copy > :nth-child(2) { animation-delay:35ms; }
+.is-ready .about-model-copy > :nth-child(n+3) { animation-delay:75ms; }
+@keyframes about-intro-arrive { from { opacity:.65;translate:0 10px; } to { opacity:1;translate:0 0; } }
 .about-model-scroll-hint { position:absolute;bottom:80px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--about-ink);font-size:14px;line-height:1.3; }
 .about-model-scroll-hint::before { content:'';width:5px;height:5px;background:var(--about-green); }
 .about-model-intro { display:grid;grid-template-columns:1.2fr 1fr;gap:6vw;width:min(1100px,88vw);align-items:center; }
@@ -43,7 +44,10 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-caption h3 { margin:0;font-size:clamp(20px,1.8vw,26px);font-weight:500;line-height:1.1; }
 .about-model-caption p { margin:0;font-size:16px;line-height:1.3; }
 .about-model-caption__head > span { font-size:14px;white-space:nowrap; }
-.about-model-ghost { position:absolute;left:50%;top:50%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;opacity:.07;fill:currentColor; }
+.about-model-work-count { position:absolute;right:8vw;top:max(100px,11vh);margin:0;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.5;color:#bbb; }
+.about-model-chapter { position:absolute;left:calc(50% + 34px);bottom:max(33px,calc(env(safe-area-inset-bottom) + 13px));max-width:145px;font-size:12px;line-height:1.25;color:#555; }
+.about-model-controls[data-tone="dark"] .about-model-chapter { color:#ddd; }
+.about-model-controls[data-tone="dark"] .about-model-progress { background:#111;color:#ededed;--ring-a:#ededed;--ring-b:#555; }
 .about-model-tastes-heading { position:absolute;z-index:2;left:6vw;right:6vw;top:max(96px,10vh);display:flex;align-items:baseline;justify-content:space-between;gap:20px; }
 .about-model-tastes-heading h2 { margin:0;font-size:clamp(24px,2.4vw,36px);font-weight:500;line-height:1; }
 .about-model-tastes-heading p { margin:0;font-size:16px;line-height:1.3;max-width:28em; }
@@ -62,8 +66,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-row p { margin:0;font-size:clamp(16px,1.4vw,20px);line-height:1.3; }
 .about-model-issuer { text-align:right; }
 .about-model-rule { position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.5;transform-origin:left; }
-.about-model-marquee { position:absolute;left:0;top:50%;display:flex;gap:6vw;width:max-content;margin-top:-30vmin;opacity:.07; }
-.about-model-marquee svg { width:60vmin;height:60vmin;fill:currentColor; }
+.about-model-credential-mark { position:absolute;right:6vw;bottom:17vh;width:clamp(70px,12vmin,132px);height:auto;fill:none;stroke:#999;stroke-width:.45; }
 .about-model-ending { width:88vw;height:76vh;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;margin:0; }
 .about-model-ending figcaption { font-size:14px;text-align:right; }
 .about-model-close { box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--ui-box-height);padding:4px 8px;border:1px solid #111;background:#111;color:#fff;font-size:var(--ui-box-font);line-height:1.15;white-space:nowrap;transition:translate 180ms; }
@@ -98,7 +101,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
  .about-model-issuer { text-align:left; }
 }
 @media(prefers-reduced-motion:reduce) {
- .about-model-copy > *,.about-model-portrait { transition:none;opacity:1;translate:none; }
+ .is-ready .about-model-copy > *,.is-ready .about-model-portrait { animation:none;opacity:1;translate:none; }
  .about-model-close { transition:none;translate:none!important; }
  .about-model-close > span:last-child { transition:none;rotate:none!important; }
 }
@@ -106,7 +109,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 @media(max-height:700px) and (min-height:600px) {
  .about-model-panel { height:56vh; }
  .about-model-rail { margin-top:-26vh; }
- .about-model-scene-heading { top:85px; }
+ .about-model-scene-heading,.about-model-work-count { top:85px; }
  .about-model-copy { gap:10px; }
  .about-model-portrait { max-height:24vh;height:24vh; }
 }
@@ -125,3 +128,21 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 body[data-about-returning] .study-stage { display:block!important;visibility:visible!important;pointer-events:none!important; }
 
 @media(max-width:700px) { .about-journey--linear .about-model-portrait { width:auto;height:min(30vh,240px);max-height:none; } }
+
+/* Keep motion independent from layout, and keep the progress dock clear. */
+.about-model-scene-heading,.about-model-tastes-heading,.about-model-rows { max-width:88vw; }
+.about-model-intro { padding-block:90px 100px;box-sizing:border-box; }
+.about-journey--linear .about-model-intro { padding:0; }
+.about-journey--linear .about-model-work-count { display:none; }
+.about-journey--linear .about-model-credential-mark { bottom:110px;width:70px; }
+@media(max-width:700px) {
+ .about-model-chapter { left:calc(50% + 32px);max-width:120px;font-size:11px; }
+ .about-model-intro { gap:18px;padding-block:84px 116px; }
+ .about-model-work-count { top:96px;right:6vw;font-size:12px; }
+ .about-model-credential-mark { bottom:140px;width:64px; }
+}
+
+.about-model-chapter { padding:2px 4px;background:var(--about-paper); }
+.about-model-controls[data-tone="dark"] .about-model-chapter { background:var(--about-ink); }
+.about-journey--linear .about-model-controls::before { content:'';position:absolute;inset:auto 0 0;height:76px;background:var(--about-paper); }
+.about-journey--linear .about-model-controls[data-tone="dark"]::before { background:var(--about-ink); }

@@ -1,5 +1,12 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · continuidad y ritmo · 3 de diciembre de 2026
+
+Entradas de texto e imágenes sincronizadas con los portales del logo, pausas en los extremos de la galería y menor giro. El retrato empieza a aparecer mientras se retira la solapa; al retroceder, el contenido permanece hasta quedar cubierto. Capítulo junto al progreso circular y una sola marca discreta en credenciales, sin logos repetidos de fondo.
+
+Comprobado en Chrome entre 320 y 1920px: cinco escenas, cuatro transiciones en ambos sentidos, scroll rápido, progreso, rutas, resize, cierre con teclado y movimiento reducido. Sin errores de consola ni recursos faltantes. Contacto, Archivo y los casos conservan sus interiores.
+
+
 ## Sobre mí · presentación directa · 30 de noviembre de 2026
 
 Tras la solapa verde, el recorrido empieza con el retrato y la presentación. Se elimina la bienvenida independiente y se reserva el verde para detalles pequeños; trabajos y credenciales usan negro/gris. «Seguí scrolleando» orienta la entrada. Se conservan el progreso circular y el cierre descendente.

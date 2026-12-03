@@ -1,4 +1,4 @@
-/* About content follows the supplied landing choreography and section palette. */
+/* One scroll clock drives the logo portals, image entrances and reading holds. */
 (() => {
   window.createAboutJourney = ({scroller,root,makeImage,work,interests,bio,credentials,portrait=null,initial='opening',onChapter,close}) => {
     const controller=new AbortController(),{signal}=controller;
@@ -6,15 +6,16 @@
     const keys=['testament','work','interests','credentials','ending'];
     const chapterNames=['Presentación','Mi trabajo','Gustos','Credenciales','Fotografía'];
     let timeline=[];
+    const entered=[];
     const NS='http://www.w3.org/2000/svg',D=document.querySelector('.study-home .study-mark path').getAttribute('d');
     const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
     const seg=(p,a,b)=>clamp((p-a)/(b-a));
-    const out=t=>1-Math.pow(1-t,3),ease=t=>t*t*(3-2*t);
+    const ease=t=>t*t*(3-2*t);
     const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
     const mark=cls=>{const el=document.createElementNS(NS,'svg');el.setAttribute('viewBox','0 0 50 50');el.setAttribute('class',cls);el.setAttribute('aria-hidden','true');const p=document.createElementNS(NS,'path');p.setAttribute('d',D);p.setAttribute('pathLength','1');el.append(p);return el};
     const imageField=image=>{const el=node('div','about-model-image');el.append(makeImage(image,false));return el};
     let frame=0,resizeFrame=0,disposed=false,linear=false,active=-1,max=1,current=null,last=0,railMax=0,displayedPercent=-1;
-    let W=0,H=0,scaleEnd=1;
+    let W=0,H=0,scaleEnd=1,panelCenters=[],workIndex=-1;
     const defsSVG=document.createElementNS(NS,'svg');defsSVG.setAttribute('class','about-model-defs');defsSVG.setAttribute('aria-hidden','true');
     const defs=document.createElementNS(NS,'defs');defsSVG.append(defs);root.append(defsSVG);
     const paths=[],token='about-'+Math.random().toString(36).slice(2,9);
@@ -28,13 +29,15 @@
     const controls=node('div','about-model-controls'),toolbar=node('div','about-model-toolbar');
     const signature=node('div','about-model-signature');signature.append(mark('about-model-signature__mark'),node('span','','SANTIAGO BARBIERI'));
     const intro=node('div','about-model-intro'),copy=node('div','about-model-copy');
-    const titleBars=[node('p','about-model-kicker','Sobre mí'),node('h1','about-model-title','Hola, soy Santiago.')];
+    const titleBars=[node('p','about-model-kicker','01 / 05 · Sobre mí'),node('h1','about-model-title','Hola, soy Santiago.')];
     const textBars=[node('p','about-model-lead',bio.lead),...bio.paragraphs.map(text=>node('p','about-model-paragraph',text))];
     copy.append(...titleBars,...textBars);
     const portraitField=portrait?imageField(portrait):node('div','about-model-image');portraitField.classList.add('about-model-portrait');intro.append(copy,portraitField);scenes[0].append(intro);
     const scrollHint=node('p','about-model-scroll-hint','Seguí scrolleando');scenes[0].append(scrollHint);
     const workHeading=node('h2','about-model-scene-heading','Mi trabajo');
-    const ghost=mark('about-model-ghost'),rail=node('div','about-model-rail');scenes[1].append(workHeading,ghost,rail);
+    const workCount=node('p','about-model-work-count','01 / '+String(work.length).padStart(2,'0'));
+    workCount.setAttribute('aria-hidden','true');
+    const rail=node('div','about-model-rail');scenes[1].append(workHeading,workCount,rail);
     const panels=work.map(item=>{
       const panel=node('article','about-model-panel'),media=imageField(item.image),caption=node('div','about-model-caption'),head=node('div','about-model-caption__head');
       head.append(node('h3','',item.name),node('span','',item.year));caption.append(head,node('p','',item.detail));panel.append(media,caption);rail.append(panel);return panel;
@@ -46,8 +49,9 @@
       const item=interests[i],el=node('figure','about-model-piece');el.dataset.kind=item.kind;
       el.append(imageField(item.image),node('figcaption','',item.label));collage.append(el);return{el,c};
     });
-    const marquee=node('div','about-model-marquee');for(let i=0;i<8;i++)marquee.append(mark(''));scenes[3].append(marquee);
-    const rows=node('div','about-model-rows');rows.append(node('h2','about-model-title','Credenciales.'));
+    // A single complete mark anchors this scene; no repeating logo wallpaper.
+    const credentialMark=mark('about-model-credential-mark');scenes[3].append(credentialMark);
+    const rows=node('div','about-model-rows'),credentialHeading=node('h2','about-model-title','Credenciales.');rows.append(credentialHeading);
     const rowNodes=credentials.map(item=>{const row=node('article','about-model-row');row.append(node('i','about-model-rule'),node('h3','',item.title),node('p','',item.detail),node('p','about-model-issuer',item.issuer));rows.append(row);return row});scenes[3].append(rows);
     const ending=node('figure','about-model-ending');ending.append(imageField(interests[0].image),node('figcaption','','Zapallar, Chile · Fotografía personal'));scenes[4].append(ending);
     const closeButton=node('button','about-model-close');closeButton.type='button';closeButton.setAttribute('aria-label','Cerrar Sobre mí');
@@ -64,13 +68,23 @@
       circle.setAttribute('r','27');circle.setAttribute('pathLength','100');ring.append(circle);return circle;
     });
     const percentage=node('span','about-model-progress__value','0');percentage.setAttribute('aria-hidden','true');
-    progress.append(ring,percentage);toolbar.append(signature,closeButton);controls.append(toolbar,progress);
+    const chapterLabel=node('span','about-model-chapter','01 / 05 · Presentación');
+    chapterLabel.setAttribute('aria-hidden','true');
+    progress.append(ring,percentage);toolbar.append(signature,closeButton);controls.append(toolbar,progress,chapterLabel);
     root.append(controls,track);document.body.dataset.aboutJourney='true';
-    const readyObserver=new MutationObserver(()=>{if(!document.body.hasAttribute('data-section-loading')&&!document.querySelector('.study-section-loader')){root.classList.add('is-ready');readyObserver.disconnect()}});
-    readyObserver.observe(document.body,{attributes:true,attributeFilter:['data-section-loading'],childList:true});
+    const revealIntro=()=>{
+      const loader=document.querySelector('.study-section-loader');
+      if(loader&&loader.dataset.phase!=='leaving')return;
+      root.classList.add('is-ready');readyObserver.disconnect();
+    };
+    const readyObserver=new MutationObserver(revealIntro);
+    readyObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-section-loading','data-phase'],childList:true});
+    revealIntro();
     function setChapter(i){
       if(i===active)return;
       active=i;root.dataset.chapter=keys[i];
+      chapterLabel.textContent=`${String(i+1).padStart(2,'0')} / 05 · ${chapterNames[i]}`;
+      controls.dataset.tone=i===1?'dark':'light';
       scenes.forEach((el,n)=>{
         el.inert=!linear&&n!==i;
         if(!linear)el.setAttribute('aria-hidden',String(n!==i));else el.removeAttribute('aria-hidden');
@@ -98,8 +112,8 @@
       }
       const target=clamp(scroller.scrollTop/max),dt=last?Math.min(40,time-last):16;
       last=time;if(current===null)current=target;
-      current+=(target-current)*(1-Math.exp(-dt/220));
-      if(Math.abs(target-current)<.0001)current=target;
+      current+=(target-current)*(1-Math.exp(-dt/190));
+      if(Math.abs(target-current)*max<.2)current=target;
       const position=current*max;
       scenes.forEach((el,i)=>{
         const t=i?seg(position,...timeline[i].enter):1;
@@ -108,29 +122,53 @@
         if(i&&t>0&&t<1){
           // Interpolate coverage rather than exponential zoom concentrated at the end.
           const s0=.3,s=s0+(scaleEnd-s0)*ease(t);
-          const rotation=(i%2?-1:1)*12*(1-ease(t));
+          const rotation=(i%2?-1:1)*5*(1-ease(t));
           paths[i].path.setAttribute('transform',`translate(${W/2} ${H/2}) rotate(${rotation}) scale(${s}) translate(-25 -25)`);
           el.style.clipPath=`url(#${paths[i].id})`;
         }else el.style.clipPath='none';
       });
-      scrollHint.style.opacity=String(1-seg(position,H*.25,H*.8));
-      const workQ=seg(position,...timeline[1].motion),x=-workQ*railMax;
+      // Incoming content is already present inside the mask. It finishes entering
+      // before the surface is fully open, leaving an independent reading interval.
+      const entry=(i,a=.12,b=.78)=>{
+        const [start,end]=timeline[i].enter,distance=end-start;
+        if(position<=start)entered[i]=false;
+        else if(position>=end)entered[i]=true;
+        // On the return journey the shrinking mask conceals fully read content.
+        // Never fade it away while a part of the surface is still exposed.
+        return entered[i]?1:ease(seg(position,start+distance*a,start+distance*b));
+      };
+      const reveal=(el,t,y=14,x=0)=>{
+        el.style.opacity=String(t);
+        el.style.transform=`translate3d(${(1-t)*x}px,${(1-t)*y}px,0)`;
+      };
+      scrollHint.style.opacity=String(1-seg(position,H*.35,H*1.05));
+      const introExit=seg(position,...timeline[1].enter);
+      copy.style.transform=`translateY(${-introExit*10}px)`;
+      portraitField.style.transform=`translateY(${-seg(position,0,timeline[1].enter[0])*10-introExit*18}px)`;
+      const workEntry=entry(1),workQ=seg(position,...timeline[1].motion),x=-workQ*railMax;
+      reveal(workHeading,workEntry,10);reveal(workCount,workEntry,10);
       rail.style.transform=`translateX(${x}px)`;
-      panels.forEach(panel=>{
-        const center=panel.offsetLeft+panel.offsetWidth/2+x,d=clamp(Math.abs(center-W/2)/W);
-        panel.style.transform=`scale(${1-.025*d})`;
+      panels.forEach((panel,i)=>{
+        const t=entry(1,.12+i*.025,.68+i*.025);
+        const distance=clamp(Math.abs(panelCenters[i]+x-W/2)/W);
+        panel.style.opacity=String(t);
+        panel.style.transform=`translateY(${(1-t)*24+distance*5}px) scale(${1-distance*.012})`;
       });
-      const tasteQ=seg(position,timeline[2].enter[0]+H*.65,timeline[2].enter[1]+H*1.1);
+      let nearest=0;
+      panelCenters.forEach((center,i)=>{if(Math.abs(center+x-W/2)<Math.abs(panelCenters[nearest]+x-W/2))nearest=i});
+      if(nearest!==workIndex){workIndex=nearest;workCount.textContent=`${String(nearest+1).padStart(2,'0')} / ${String(work.length).padStart(2,'0')}`}
+      reveal(tasteHeading,entry(2,.08,.54),10);
       items.forEach(({el},i)=>{
-        const t=out(seg(tasteQ,i*.045,i*.045+.46));
-        el.style.opacity=String(t);el.style.transform=`translateY(${(1-t)*20}px)`;
+        const t=entry(2,.12+i*.035,.58+i*.035);
+        reveal(el,t,18,i%2?-8:8);
       });
-      const credentialQ=seg(position,timeline[3].enter[0]+H*.7,timeline[3].enter[1]+H*.65);
+      reveal(credentialHeading,entry(3,.08,.52),12);
+      reveal(credentialMark,entry(3,.12,.72),16);
       rowNodes.forEach((row,i)=>{
-        const t=out(seg(credentialQ,i*.1,.6+i*.1));
-        row.style.opacity=String(t);row.style.transform=`translateY(${(1-t)*16}px)`;
-        row.firstElementChild.style.transform=`scaleX(${t})`;
+        const t=entry(3,.2+i*.12,.65+i*.12);
+        reveal(row,t,12);row.firstElementChild.style.transform=`scaleX(${t})`;
       });
+      reveal(ending,entry(4,.08,.72),18);
       let chapter=0;
       timeline.forEach((section,i)=>{if(position>=section.enter[1])chapter=i});
       setChapter(chapter);paintProgress(current);
@@ -145,19 +183,20 @@
     }
     function buildTimeline(){
       // The portrait and bio are the first scene, already readable after the green opening.
-      const reading=[H*2.8,Math.max(H*2.4,railMax/.7)+H*.8,H*2.3,H*1.8,H*.8];
+      const reading=[H*1.65,Math.max(H*2.8,railMax/.6)+H*1.4,H*2.5,H*2,H*.9];
       let cursor=reading[0];
       timeline=[{enter:[0,0],start:0,end:cursor,destination:0}];
       for(let i=1;i<keys.length;i++){
-        const enter=[cursor,cursor+H*1.4],start=enter[1],end=start+reading[i];
+        const enter=[cursor,cursor+H*1.65],start=enter[1],end=start+reading[i];
         const section={enter,start,end,destination:start+Math.min(H*.75,reading[i]*.5)};
-        if(i===1)section.motion=[start+H*.4,end-H*.4];
+        if(i===1)section.motion=[start+H*.6,end-H*.8];
         timeline.push(section);cursor=end;
       }
       root.style.setProperty('--about-distance',(H+cursor)+'px');
     }
     function measure(keep=true){
       if(disposed)return;
+      cancelAnimationFrame(frame);frame=0;
       const oldLinear=linear,selected=keys[Math.max(0,active)];
       let sectionIndex=0,sectionFraction=0;
       if(timeline.length&&!oldLinear){
@@ -169,6 +208,7 @@
       linear=reduced.matches||H<600||(W<700&&H<760);root.classList.toggle('about-journey--linear',linear);
       root.style.setProperty('--about-screen',H+'px');
       scaleEnd=Math.max(H/4.8,W/24)*1.1;railMax=Math.max(0,rail.scrollWidth-W);
+      panelCenters=panels.map(panel=>panel.offsetLeft+panel.offsetWidth/2);
       buildTimeline();max=Math.max(1,track.offsetHeight-H);
       collage.classList.toggle('about-model-collage--grid',!linear&&(W<700||collage.clientHeight<W*.41+40));
       items.forEach(({el,c},i)=>{
@@ -179,7 +219,7 @@
         el.style.top=Math.min(room,y)+'px';
       });
       scenes.forEach(el=>{el.style.removeProperty('visibility');el.style.removeProperty('clip-path')});
-      [scrollHint,rail,ghost,marquee,portraitField,...panels,...titleBars,...textBars,...items.map(i=>i.el),...rowNodes].forEach(el=>{
+      [scrollHint,copy,rail,workHeading,workCount,tasteHeading,credentialHeading,credentialMark,ending,portraitField,...panels,...titleBars,...textBars,...items.map(i=>i.el),...rowNodes].forEach(el=>{
         el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('clip-path');
       });
       rowNodes.forEach(row=>row.firstElementChild.style.removeProperty('transform'));

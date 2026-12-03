@@ -119,6 +119,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 11. Sobre mí
 
+**Actualizado el 3 de diciembre:** una sola coreografía para máscara y contenido, con entradas terminadas antes de la lectura y pausa en ambos extremos de la tira horizontal. El contenido no se desvanece al regresar mientras siga descubierto por el portal. Presentación preparada durante la retirada de la solapa; menor giro, medidas del rail cacheadas, capítulo junto al círculo y una única marca ambiental en credenciales. En lectura natural, base opaca del indicador para separar el texto que pasa detrás.
+
+**Verificado:** seis tamaños de 320 a 1920px, cinco escenas, cuatro portales hacia adelante y atrás (782 frames observados, sin superficies vacías ni contenido oculto en escenas abiertas), reversión rápida del scroll, rutas, conservación de capítulo al pasar entre lectura dirigida/natural, cierre descendente con Enter/Escape repetido, limpieza y apertura posterior de Contacto. Sin errores de consola ni recursos faltantes. Esta prueba no sustituye Safari, dispositivo real ni lector de pantalla.
+
+
 **Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, seis proyectos, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.
 
 **Actualizado el 30 de noviembre:** separar apertura, movimiento y lectura; reservar recorrido proporcional al ancho de los trabajos, reducir giros y zooms, conservar la escena saliente hasta cubrirla. Progreso circular ligado al scroll pintado, incluido retroceso y lectura vertical. Los controles bajan con la vista y el cierre repetido no corta la animación. Se comprobaron avance/retroceso del progreso, rutas, teclado, resize y movimiento reducido entre 320 y 1920px; se corrigieron los solapes del collage en ventanas de 600–700px de alto mediante una grilla contenida. Sin errores de consola ni recursos faltantes.
