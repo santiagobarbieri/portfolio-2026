@@ -1,5 +1,16 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · apertura integrada sin solapa · 4 de diciembre de 2026
+
+La apertura verde que subía queda sustituida por un fundido breve desde la vista saliente al retrato y la presentación sobre gris #EDEDED. El verde se reserva para detalles. No usar corredor, solapa ni un tiempo mínimo artificial en esta entrada; preparar y decodificar el contenido antes de revelar. Esta decisión sustituye únicamente las reglas históricas sobre la apertura de Sobre mí.
+
+Una copia temporal, inert y aria-hidden, conserva el fotograma saliente durante la preparación y se retira con un desplazamiento lateral de 16px y fundido de 320ms. La presentación entra durante 420ms con 240ms de desfase, cuando la interfaz anterior ya está casi retirada. Conservar clases y atributos visuales de la copia, sin IDs, autofocus ni marcadores que montan el logo; no duplicar raíces contenidas. Congelar estilos del chrome y sus descendientes, sin copiar propiedades de cada tarjeta del loop. Preservar valores de formulario y posición de scroll. Acotar mutaciones de desplegables a la navegación real, nunca a la copia. Cancelación, error y finalización retiran toda la capa temporal.
+
+Mantener la señal de fase leaving que inicia el retrato, el cierre descendente existente y las cinco escenas del recorrido. Contacto, Archivo, proyectos y entrada del home conservan su comportamiento. Movimiento reducido omite el fotograma y la animación.
+
+Verificado en Chrome en 1440×900 y 390×844: apertura desde Proyectos y Contacto, ruta directa, Atrás/Adelante, Escape durante preparación, cierre descendente, limpieza y movimiento reducido; sin errores JavaScript ni recursos faltantes. Comparar también tipografía, geometría del índice y navegación de la copia con el fotograma original, incluyendo menú móvil abierto. Safari y dispositivos físicos pendientes.
+
+
 
 ## Sobre mí · selección editorial y fotografía compartida · 4 de diciembre de 2026
 

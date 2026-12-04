@@ -1,4 +1,4 @@
-/* Five chapters, one reading rhythm. Green belongs to the opening and small details. */
+/* Five chapters, one reading rhythm. Green belongs to small details. */
 body[data-about-journey] :is(.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-page-close,.study-mobile-project-nav,.study-mobile-caption) { display:none!important; }
 body[data-about-journey] .study-page { inset:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#ededed;scroll-behavior:auto; }
 body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }

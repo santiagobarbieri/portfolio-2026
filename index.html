@@ -1118,21 +1118,52 @@
         return lightness > .179 ? '#111' : '#fff';
       }
 
+      function snapshotSectionSource() {
+        if (preference.matches || document.body.classList.contains('study-loading')) return null;
+        const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
+        snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
+        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
+          .filter(source => !source.hidden && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
+        const selected = new Set(sources);
+        // Freeze the small UI shell, including its context-dependent descendants.
+        // The card scene keeps its existing classes and inline geometry.
+        const freeze = (source, deep = false) => {
+          const copy = source.cloneNode(false);
+          deep ||= selected.has(source) && !source.matches('.study-stage');
+          if (deep || selected.has(source)) {
+            const style = getComputedStyle(source);
+            copy.style.cssText = [...style].map(property => `${property}:${style.getPropertyValue(property)}!important;`).join('');
+          }
+          copy.removeAttribute('id');
+          copy.removeAttribute('data-logo-runner'); copy.removeAttribute('data-logo-loader'); copy.removeAttribute('autofocus');
+          copy.style.setProperty('animation', 'none', 'important'); copy.style.setProperty('transition', 'none', 'important');
+          for (const child of source.childNodes) copy.append(child.nodeType === 1 ? freeze(child,deep) : child.cloneNode(true));
+          if (source.matches('input,textarea,select')) { copy.value = source.value; if ('checked' in source) copy.checked = source.checked; }
+          if (source.scrollTop || source.scrollLeft) scrolling.push([copy,source.scrollTop,source.scrollLeft]);
+          return copy;
+        };
+        for (const source of sources) if (!sources.some(parent => parent !== source && parent.contains(source))) snapshot.append(freeze(source));
+        snapshot.restoreScroll = () => scrolling.forEach(([copy,top,left]) => { copy.scrollTop = top; copy.scrollLeft = left; });
+        return snapshot;
+      }
+
       function beginSectionLoad(options = {}) {
         cancelSectionLoad(activeSectionLoad, 'superseded');
-        const folder = options.key === 'about' || options.aboutFolder === true;
-        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = folder ? (preference.matches ? 0 : 650) : requestedRunner ? 1000 : 0 } = options;
-        const runner = folder ? false : requestedRunner;
+        const dissolve = options.key === 'about';
+        const snapshot = dissolve ? snapshotSectionSource() : null;
+        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = dissolve ? 0 : requestedRunner ? 1000 : 0 } = options;
+        const runner = dissolve ? false : requestedRunner;
         const controller = new AbortController();
         const node = el('div', 'study-section-loader');
-        node.style.setProperty('--section-load-surface', surface);
+        node.style.setProperty('--section-load-surface', dissolve ? '#ededed' : surface);
         node.style.setProperty('--section-load-ink', surface);
         node.style.setProperty('--section-load-rest-ink', sectionLoadInk(surface));
         node.style.setProperty('--section-load-base', live && !preference.matches ? 'transparent' : '#fff');
         if (live && !preference.matches) document.body.dataset.sectionUnderlay = '';
         node.dataset.direction = returning ? 'return' : 'forward';
         node.dataset.runner = String(runner);
-        if (folder) node.dataset.effect = 'folder';
+        if (dissolve) node.dataset.effect = 'dissolve';
+        if (snapshot) { node.dataset.snapshot = ''; node.append(snapshot); }
         node.dataset.sectionLoad = key; node.dataset.phase = 'loading';
         node.setAttribute('role', 'status'); node.setAttribute('aria-live', 'polite');
         node.setAttribute('aria-label', `Cargando ${label}`); node.setAttribute('aria-busy', 'true');
@@ -1146,7 +1177,7 @@
         content.append(status); node.append(wash, content);
         let resolveMinimum, resolveCancelled, resolveMotion;
         const state = {
-          id: ++sectionLoadSequence, key, label, node, wash, content, status, controller,
+          id: ++sectionLoadSequence, key, label, node, wash, content, status, controller, snapshot,
           signal: controller.signal, phase: 'loading', started: performance.now(),
           cancelled: false, animations: new Set(), timer: 0, frame: 0, options,
           progress: 0, position: 0, workReady: false, duration: Math.max(0, Number(minimum) || 0),
@@ -1161,7 +1192,7 @@
         state.timer = setTimeout(() => { state.timer = 0; state.resolveMinimum(true); }, state.duration);
         activeSectionLoad = state;
         document.querySelector('[data-logo-runner]')?.dispatchEvent(new Event('logo-runner:reset'));
-        document.body.append(node);
+        document.body.append(node); snapshot?.restoreScroll();
         const runnerPosition = progress => {
           // A short acceleration/deceleration around a constant-speed crossing.
           // Loading progress never changes the character's lateral velocity.
@@ -1171,7 +1202,7 @@
           return (progress - ramp / 2) / travel;
         };
         const placeRunner = progress => {
-          if (folder) { const t = progress * progress * (3 - 2 * progress); state.wash.style.transform = `translateY(${(1-t)*110}%)`; return; }
+          if (dissolve) { state.wash.style.transform = 'none'; return; }
           const distance = runnerPosition(progress);
           const x = returning ? innerWidth + 24 - distance * (innerWidth + 48) : -24 + distance * (innerWidth + 48);
           const edge = Math.max(0, Math.min(1, x / innerWidth));
@@ -1262,7 +1293,7 @@
           // Render and decode while the surface is still completely opaque.
           if (!await state.entered || !state.current()) return false;
           // Keep the outgoing view intact until the moving color fully covers it.
-          state.node.style.setProperty('--section-load-base', state.options.surface || '#fff');
+          state.node.style.setProperty('--section-load-base', state.key === 'about' ? '#ededed' : state.options.surface || '#fff');
           delete document.body.dataset.sectionUnderlay;
           if (typeof prepare === 'function') await prepare(state.signal);
           if (state.current()) { state.progress = 1; state.workReady = true; }
@@ -1287,19 +1318,20 @@
           onReveal?.();
           const horizontal = state.options.live && !preference.matches;
           const vertical = !horizontal && !state.options.returning && (exit === 'curtain' || exit === 'return');
-          const folder = state.node.dataset.effect === 'folder';
-          const wipe = folder
-            ? (state.options.returning ? [{transform:'translateY(0)'},{transform:'translateY(110%)'}] : [{opacity:1},{opacity:0}])
+          const dissolve = state.node.dataset.effect === 'dissolve';
+          const wipe = dissolve
+            ? [{opacity:1},{opacity:0}]
             : horizontal
             ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: state.options.returning ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }]
             : vertical
               ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }]
               : [{ opacity: 1 }, { opacity: 0 }];
           const reveal = ['about', 'contact'].includes(pageName) && exit === 'curtain'
-            ? playSectionLoad(state, pageContent, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.75,.2,1)' })
+            ? playSectionLoad(state, pageContent, [{ opacity: 0 }, { opacity: 1 }], { duration: dissolve ? 420 : 220, delay: dissolve ? 240 : 0, easing: 'cubic-bezier(.2,.75,.2,1)' })
             : Promise.resolve(true);
           const results = await Promise.all([
-            playSectionLoad(state, state.node, wipe, { duration: folder ? (state.options.returning ? 520 : 160) : horizontal ? 360 : vertical ? 220 : 180, easing: 'cubic-bezier(.65,0,.25,1)' }),
+            playSectionLoad(state, state.node, wipe, { duration: dissolve ? 320 : horizontal ? 360 : vertical ? 220 : 180, easing: dissolve ? 'cubic-bezier(.2,.7,.2,1)' : 'cubic-bezier(.65,0,.25,1)' }),
+            state.snapshot ? playSectionLoad(state,state.snapshot,[{transform:'translateX(0)'},{transform:'translateX(-16px)'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'}) : Promise.resolve(true),
             reveal
           ]);
           if (!results.every(Boolean) || !state.current()) {
@@ -1481,7 +1513,7 @@
           animation.finished.then(() => { if (panelAnimation === animation) panelAnimation = null; }).catch(() => {});
         });
       }
-      async function closeAboutFolder() {
+      async function closeAboutView() {
         cancelPanelAnimation();
         const version = panelVersion;
         document.body.dataset.aboutReturning = '';
@@ -1516,10 +1548,10 @@
         cancelCoverWait();
         if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'close'); closePageImmediately(); return; }
         if (activeProjectTransition || !pageName || preference.matches || panelAnimation) { closePageImmediately(); return; }
-        if (pageName === 'about') { await closeAboutFolder(); return; }
+        if (pageName === 'about') { await closeAboutView(); return; }
         if (pageName !== 'project') {
           const surface = pageName === 'about' ? '#03b047' : pageName === 'posters' ? '#ff6b2c' : '#ef3333';
-          const load = beginSectionLoad({ key: 'home', label: 'Proyectos', surface, aboutFolder: pageName === 'about', returning: true, live: true, onCancel: closePageImmediately });
+          const load = beginSectionLoad({ key: 'home', label: 'Proyectos', surface, returning: true, live: true, onCancel: closePageImmediately });
           syncSectionLoading();
           try {
             await finishSectionLoad(load, {
@@ -1629,14 +1661,14 @@
           }
           if (returning && pageName === 'about') {
             if (preference.matches) closePageImmediately();
-            else await closeAboutFolder();
+            else await closeAboutView();
             if (version === historyVersion && Number.isFinite(state?.portfolio?.position)) {
               position = state.portfolio.position; focusLoop?.move(position);
               offset = target = position - drift(); draw();
             }
             return;
           }
-          const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : (route.view === 'about' ? '#03b047' : route.view === 'contact' ? '#ef3333' : route.view==='posters'?'#ff6b2c':'#ffffff'), runner: returning || Boolean(route.view), aboutFolder: returning && pageName === 'about', returning, live: true, onCancel: closePageImmediately });
+          const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : (route.view === 'about' ? '#03b047' : route.view === 'contact' ? '#ef3333' : route.view==='posters'?'#ff6b2c':'#ffffff'), runner: returning || Boolean(route.view), returning, live: true, onCancel: closePageImmediately });
           syncSectionLoading();
           const opened = await finishSectionLoad(load, { prepare: async () => {
             closePageImmediately(true, null, load);
@@ -1667,7 +1699,7 @@
       }
       function activeMenu(kind) {
         navMenuRequest += 1; desiredNavMenu = null;
-        document.querySelectorAll('.study-nav-group').forEach(group => {
+        navigation.querySelectorAll('.study-nav-group').forEach(group => {
           const trigger = group.querySelector('.study-nav-trigger');
           const matches = kind === 'about' ? group.classList.contains('study-nav-group--about') : kind === 'contact' ? group.classList.contains('study-nav-group--contact') : ['archive','posters','photos'].includes(kind) && group.classList.contains('study-nav-group--archive');
           group.classList.toggle('is-page-active', matches);
@@ -2508,9 +2540,9 @@
       }
       function closeNavMenus(animated = true) {
         navMenuRequest += 1; desiredNavMenu = null;
-        return Promise.all([...document.querySelectorAll('details.study-nav-group')].map(group => setNavMenu(group, false, animated)));
+        return Promise.all([...navigation.querySelectorAll('details.study-nav-group')].map(group => setNavMenu(group, false, animated)));
       }
-      document.querySelectorAll('.study-nav-group').forEach(group => {
+      navigation.querySelectorAll('.study-nav-group').forEach(group => {
         group.addEventListener('pointerenter', () => { pointer.inside = false; });
         if (group.tagName !== 'DETAILS') return;
         const trigger = group.querySelector('summary'); trigger.setAttribute('aria-expanded', String(group.open));
@@ -2519,7 +2551,7 @@
           const open = desiredNavMenu !== group, request = ++navMenuRequest;
           desiredNavMenu = open ? group : null;
           if (open) {
-            await Promise.all([...document.querySelectorAll('details.study-nav-group')].filter(other => other !== group).map(other => setNavMenu(other, false)));
+            await Promise.all([...navigation.querySelectorAll('details.study-nav-group')].filter(other => other !== group).map(other => setNavMenu(other, false)));
             if (request !== navMenuRequest) return;
           }
           setNavMenu(group, open);

@@ -9,7 +9,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
-- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Verde en la solapa de apertura y detalles pequeños; superficies negras/grises, firma, cierre y progreso persistentes. Entrar sube la hoja verde; cerrar baja la vista existente para revelar el loop.
+- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Verde solo en detalles pequeños; superficies negras/grises, firma, cierre y progreso persistentes. Entrar funde la vista anterior hacia el retrato sobre gris; cerrar baja la vista existente para revelar el loop.
 - Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre Pósters V.1; Fotografía sigue bloqueada por decisión del usuario.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
@@ -119,6 +119,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Pendiente curatorial:** revisar a escala real si cada mockup aporta información distinta y si los nombres de variedades/piezas están completos y consistentes. Los textos explicativos nuevos deben provenir de información confirmada, sin ampliar la historia de la marca por cuenta propia.
 
 ### 11. Sobre mí
+
+**Actualizado el 4 de diciembre — apertura:** retirada la hoja verde ascendente. La vista anterior permanece durante la preparación real de las imágenes y se funde hacia el retrato sobre gris, con una salida lateral de 16px. Sin corredor ni mínimo artificial. El cierre sigue descendiendo. Copia temporal inert sin IDs ni inicializadores del logo; conserva estilos, valores y scroll. Los desplegables solo modifican la navegación real.
+
+**Validación de apertura:** Chrome 1440×900 y 390×844, fotogramas intermedios, menú móvil abierto, rutas directa y desde Contacto, Atrás/Adelante, Escape durante preparación y movimiento reducido. Limpieza completa de la copia y conservación de geometría/tipografía de la interfaz saliente. Sin errores de consola ni recursos faltantes. Evidencia temporal en `/private/tmp/portfolio-about-opening/`. Safari y dispositivos físicos pendientes.
+
 
 
 **Actualizado el 4 de diciembre — versión experimental:** selección de tres facetas (Apolo, Wildfolk y fotografía de Zapallar), en lugar de repetir todo el catálogo. La última foto de trabajos se convierte en la primera de Gustos; tres grupos laterales de Fotografía, Música y Cine y libros conservan las ocho piezas existentes. Descripción personal más breve, credenciales compactas y final con fotografía propia y regreso a Proyectos.

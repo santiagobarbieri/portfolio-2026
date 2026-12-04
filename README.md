@@ -1,5 +1,12 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · nueva apertura · 4 de diciembre de 2026
+
+La solapa verde se reemplaza por un fundido desde la vista anterior al retrato y la presentación sobre gris. Una retirada lateral mínima acompaña el cambio, sin corredor ni espera artificial. El contenido se prepara antes de aparecer; se conservan el recorrido y el cierre descendente.
+
+Comprobadas apertura, cancelación, historial, acceso directo y movimiento reducido en Chrome de escritorio y móvil, junto con la continuidad visual de la navegación durante la salida. Sin errores JavaScript ni imágenes faltantes en las pruebas.
+
+
 
 ## Sobre mí · recorrido editorial · 4 de diciembre de 2026
 
