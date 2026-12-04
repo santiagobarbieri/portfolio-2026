@@ -1,5 +1,12 @@
 # Santiago Barbieri — Portfolio
 
+
+## Sobre mí · recorrido editorial · 4 de diciembre de 2026
+
+Versión experimental con una presentación más breve y tres facetas de trabajo: Apolo Studios, Wildfolk y fotografía de Zapallar. Una misma foto enlaza el recorrido horizontal con Gustos, ahora organizado en Fotografía, Música y Cine y libros. Las piezas entran por grupos y se cubren al avanzar; se conservan el retrato, las dos credenciales, los portales del logo, el progreso circular y el cierre descendente. El final invita a volver a Proyectos.
+
+Comprobadas 26 vistas en Chrome, cuatro portales en ambos sentidos entre 390 y 1920px, continuidad de la fotografía, scroll rápido, resize, cierre por teclado y lectura natural con movimiento reducido. Sin errores JavaScript, imágenes faltantes ni desbordes horizontales en las pruebas. Contacto, Archivo y proyectos conservan su contenido.
+
 ## Sobre mí · continuidad y ritmo · 3 de diciembre de 2026
 
 Entradas de texto e imágenes sincronizadas con los portales del logo, pausas en los extremos de la galería y menor giro. El retrato empieza a aparecer mientras se retira la solapa; al retroceder, el contenido permanece hasta quedar cubierto. Capítulo junto al progreso circular y una sola marca discreta en credenciales, sin logos repetidos de fondo.

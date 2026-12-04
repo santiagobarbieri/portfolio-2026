@@ -1762,10 +1762,14 @@
         beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', '#03b047');
         const journey = el('div','about-journey'); pageContent.append(journey);
         const image = (src,w,h,alt) => ({src,w,h,alt});
-        const work = catalogue.map(item => ({
-          slug:item.slug, name:item.title, detail:item.type, year:item.year,
-          image:image('./'+item.cover,item.w,item.h,item.alt)
-        }));
+        const work = ['apolo-studios','wildfolk'].map(slug => {
+          const item=catalogue.find(project=>project.slug===slug);
+          return {slug:item.slug,name:item.title,year:item.year,
+            detail:slug==='apolo-studios'?'Cofundador y director creativo. Identidad, prendas y campañas.':'Proyecto personal de identidad, ilustración y packaging para una marca ficticia.',
+            image:image('./'+item.cover,item.w,item.h,item.alt)};
+        });
+        work.push({name:'Zapallar',detail:'Fotografías de paisaje y escenas de Zapallar, Chile.',
+          image:image('./assets/images/zapallar/IMG_4660-1600.webp',1600,898,'Costa de Zapallar, fotografía de Santiago Barbieri')});
         const poster = id => {
           const item = archiveItems.find(item=>item.id===id);
           return {...item.preview,alt:item.alt};
@@ -1776,7 +1780,7 @@
             lead:'Diseñador gráfico, director creativo, desarrollador web y fotógrafo.',
             paragraphs:[
               'Soy cofundador y director creativo de Apolo Studios, en Buenos Aires.',
-              'Trabajo en identidades visuales, gráficas de prendas, campañas y experiencias digitales. Este portfolio reúne esos proyectos y mis exploraciones personales.'
+              'Este portfolio reúne mi trabajo para marcas y mis exploraciones personales.'
             ]
           },
           credentials:[

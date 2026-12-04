@@ -120,6 +120,13 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 11. Sobre mí
 
+
+**Actualizado el 4 de diciembre — versión experimental:** selección de tres facetas (Apolo, Wildfolk y fotografía de Zapallar), en lugar de repetir todo el catálogo. La última foto de trabajos se convierte en la primera de Gustos; tres grupos laterales de Fotografía, Música y Cine y libros conservan las ocho piezas existentes. Descripción personal más breve, credenciales compactas y final con fotografía propia y regreso a Proyectos.
+
+**Validación de esta versión:** 26 capturas de lectura en 320×568, 390×844, 1024×650 y 1440×900. Prueba real de oclusión de los cuatro portales en ambos sentidos en 390×844, 768×1024, 1440×900 y 1920×1080; 782 frames adicionales de continuidad, fotografía compartida con desviación inferior a 1px en sus dos capas, reversión rápida, rutas, resize entre lectura dirigida y natural, cierre por teclado y repetido, CTA final, limpieza y apertura posterior de Contacto. Movimiento reducido conserva los cinco capítulos en flujo. Sin errores JavaScript ni recursos faltantes.
+
+**Correcciones durante la prueba:** los grupos internos heredan visibility para no pintar por encima de un capítulo oculto. La foto compartida atraviesa el borde de la galería únicamente durante su enlace. La fotografía final conserva altura y proporción naturales para no invadir la firma y el cierre. Evidencia local temporal en `/private/tmp/portfolio-about-story/`, `/private/tmp/portfolio-about-layer-regression/` y `/private/tmp/portfolio-about-story-continuity/`.
+
 **Actualizado el 3 de diciembre:** una sola coreografía para máscara y contenido, con entradas terminadas antes de la lectura y pausa en ambos extremos de la tira horizontal. El contenido no se desvanece al regresar mientras siga descubierto por el portal. Presentación preparada durante la retirada de la solapa; menor giro, medidas del rail cacheadas, capítulo junto al círculo y una única marca ambiental en credenciales. En lectura natural, base opaca del indicador para separar el texto que pasa detrás.
 
 **Regresión de capas (DA-09):** la comprobación anterior de opacidad/visibilidad no detectaba títulos pintados encima de otra escena. Se añadió hit testing en puntos de texto ya cubiertos por la geometría del portal: avance y retroceso por los cuatro portales en 390 × 844, 768 × 1024, 1440 × 900 y 1920 × 1080. Sin fugas de texto tras la corrección. Lectura natural en 320 × 568 y movimiento reducido conservados.
@@ -127,7 +134,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Verificación anterior de continuidad:** seis tamaños de 320 a 1920px, cinco escenas, cuatro portales hacia adelante y atrás (782 frames observados), reversión rápida del scroll, rutas, conservación de capítulo al pasar entre lectura dirigida/natural, cierre descendente con Enter/Escape repetido, limpieza y apertura posterior de Contacto. Sin errores de consola ni recursos faltantes. Esta prueba no sustituye Safari, dispositivo real ni lector de pantalla.
 
 
-**Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, seis proyectos, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.
+**Presentación vigente:** retrato real de REF (**400 × 576 px**), biografía breve, una selección de tres facetas de trabajo, ocho piezas personales, gustos generales y dos credenciales. El retrato ya está incorporado; las notas históricas que lo marcaban pendiente quedaron superadas.
 
 **Actualizado el 30 de noviembre:** separar apertura, movimiento y lectura; reservar recorrido proporcional al ancho de los trabajos, reducir giros y zooms, conservar la escena saliente hasta cubrirla. Progreso circular ligado al scroll pintado, incluido retroceso y lectura vertical. Los controles bajan con la vista y el cierre repetido no corta la animación. Se comprobaron avance/retroceso del progreso, rutas, teclado, resize y movimiento reducido entre 320 y 1920px; se corrigieron los solapes del collage en ventanas de 600–700px de alto mediante una grilla contenida. Sin errores de consola ni recursos faltantes.
 

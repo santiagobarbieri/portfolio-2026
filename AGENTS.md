@@ -1,5 +1,16 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+
+## Sobre mí · selección editorial y fotografía compartida · 4 de diciembre de 2026
+
+La experimentación aprobada mantiene cinco escenas y organiza Mi trabajo en tres facetas: Apolo Studios (cofundador y director creativo), Wildfolk (identidad personal) y fotografía de Zapallar. No convertir Sobre mí en otra copia del catálogo completo. Gustos conserva las ocho piezas existentes, agrupadas en Fotografía, Música y Cine y libros, sin atribuir favoritos ni datos biográficos nuevos.
+
+La última foto de Mi trabajo se transforma en la primera de Gustos, conservando proporción y encuadre. Medir su origen con la tira al final y cachear ambos rectángulos; permitir overflow del deck solamente durante ese enlace. Los grupos de Gustos se cubren lateralmente y mantienen el anterior hasta quedar tapado. Usar visibility:inherit en los grupos: visible liberaría descendientes de una escena oculta. Conservar contexto y orden de apilamiento permanentes por escena.
+
+Mantener pausas de lectura independientes, entradas cortas opacas y scroll nativo amortiguado sin sobrepaso. Credenciales reúne solo los dos títulos confirmados. El final usa una foto propia y una salida clara a Proyectos; firma, cierre persistente, progreso circular y descenso de la vista conservan su comportamiento. En lectura natural se muestran todos los grupos en flujo. No alterar Contacto, Archivo ni interiores de proyectos en esta revisión.
+
+Verificado en Chrome: 26 vistas de lectura entre 320×568 y 1440×900; los cuatro portales en ambos sentidos hasta 1920×1080 mediante hit testing de textos cubiertos; continuidad de la foto compartida, reversión rápida, rutas, resize, teclado, cierre repetido, regreso a Contacto y movimiento reducido. Sin errores JavaScript, imágenes faltantes ni overflow horizontal en los puntos probados. Safari y dispositivos físicos siguen pendientes.
+
 ## Sobre mí · coreografía continua · 3 de diciembre de 2026
 
 Mantener las cinco escenas, el retrato con biografía al inicio y las superficies neutras; el verde queda en la solapa de apertura y pequeños detalles. Preparar la presentación durante la retirada de la hoja. Coordinar títulos, imágenes y credenciales con el mismo reloj de los portales: completar su entrada antes de la lectura, sin abrir superficies vacías. Reducir los giros y conservar el contenido ya leído al retroceder hasta que la máscara lo oculte físicamente.
