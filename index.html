@@ -1106,7 +1106,7 @@
       let sectionLoadSequence = 0;
 
       function sectionSurface(kind) {
-        return kind === 'about' ? '#ededed' : ['contact','posters'].includes(kind) ? '#111111' : '#ffffff';
+        return kind === 'about' ? '#ededed' : kind === 'contact' ? '#111111' : '#ffffff';
       }
 
       function sectionLoadInk(surface) {
@@ -2008,7 +2008,7 @@
             // Global chrome is gone; reveal only the archive and its own commands.
             const wall = page.querySelector('.poster-wall');
             const content = play(wall, [{ opacity: 0, translate: '0 48px' }, { opacity: 1, translate: '0 0' }], 400);
-            await Promise.all([content, ...[...page.querySelectorAll('.poster-tools,.study-page-close')].map(node => play(node, [{ opacity: 0 }, { opacity: 1 }], 280))]);
+            await Promise.all([content, ...[...page.querySelectorAll('.study-page-close')].map(node => play(node, [{ opacity: 0 }, { opacity: 1 }], 280))]);
             if (!current()) return false;
             return true;
           } catch (error) {
@@ -2024,36 +2024,20 @@
         return state.done;
       }
 
-      const posterPreferences = { density: 4, query: '' };
       function openArchive(kind = 'posters', prepared = false) {
-        if(kind==='photos')return;
-        if(!prepared){return openArchiveEntry();}
-        beginPage('posters','PÓSTERS V.1','#111');
-        const tools=el('nav','poster-tools');tools.setAttribute('aria-label','Explorar pósters');
-        const searchGroup=el('div','poster-tools__group'),label=el('label','','Buscar un afiche');label.htmlFor='poster-search';
-        const search=el('input');search.id='poster-search';search.type='search';search.name='poster-search';search.autocomplete='off';search.value=posterPreferences.query;
-        searchGroup.append(label,search);
-        const densityGroup=el('div','poster-tools__group');densityGroup.append(el('span','poster-tools__caption','Columnas'));
-        const densities=el('div','poster-tools__density');densityGroup.append(densities);
-        const count=el('p','poster-tools__count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
-        tools.append(searchGroup,densityGroup,count);
-        const wall=el('section','poster-wall');wall.setAttribute('aria-label','Afiches personales. Desplazamiento continuo');
-        pageContent.append(tools,wall);
-        const gallery=createPosterWall({scroller:page,root:wall,initialDensity:posterPreferences.density,initialQuery:posterPreferences.query,items:archiveItems.filter(item=>item.kind==='poster'),makeImage:imageNode,
-          openImage:item=>openLightbox(item.src,item.alt||item.name),
-          isActive:()=>!lightbox.open&&!mobileMenuOpen&&!activeSectionLoad&&!activeArchiveEntry,
-          onResults:({total,columns,density})=>{
-            count.textContent=`${total} ${total===1?'afiche':'afiches'} · ${columns} ${columns===1?'columna':'columnas'}`;
-            densities.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.density)===density)));
-          }
+        if (kind === 'photos') return;
+        if (!prepared) return openArchiveEntry();
+        beginPage('posters', 'PÓSTERS V.1');
+        const wall = el('section', 'poster-wall');
+        wall.setAttribute('aria-label', 'Afiches personales. Desplazamiento continuo');
+        pageContent.append(wall);
+        const gallery = createPosterWall({
+          scroller: page, root: wall, items: archiveItems.filter(item => item.kind === 'poster'),
+          makeImage: imageNode, openImage: item => openLightbox(item.src, item.alt || item.name),
+          isActive: () => !lightbox.open && !mobileMenuOpen && !activeSectionLoad && !activeArchiveEntry,
+          onResults: () => {}
         });
-        [4,6].forEach(value=>{
-          const button=el('button','',String(value));button.type='button';button.dataset.density=String(value);button.setAttribute('aria-label',`${value} columnas`);button.setAttribute('aria-pressed',String(value===posterPreferences.density));
-          button.addEventListener('click',()=>{posterPreferences.density=value;gallery.setDensity(value)});densities.append(button);
-        });
-        let searchTimer=0;
-        search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{posterPreferences.query=search.value;gallery.setQuery(search.value)},120)});
-        clearPageExtras=()=>{clearTimeout(searchTimer);gallery.destroy()};
+        clearPageExtras = () => gallery.destroy();
       }
 
       document.querySelector('[data-lightbox-close]').addEventListener('click', closeLightbox);

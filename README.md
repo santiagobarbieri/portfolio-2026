@@ -1,10 +1,10 @@
 # Santiago Barbieri — Portfolio
 
-## Archivo de afiches · nueva entrada · 6 de diciembre de 2026
+## Archivo de afiches · lienzo blanco · 6 de diciembre de 2026
 
-El stack sale hacia arriba antes de desvanecer la interfaz. Después aparece la grilla de afiches desde abajo, sin corredor ni cargador intermedio. Archivo conserva su propio cierre, búsqueda y densidad; cerrar vuelve directamente al proyecto seleccionado sin repetir la entrada del home.
+Los pósters ocupan el lienzo blanco que deja el stack, sin barra lateral, búsqueda, selector de columnas ni contador. Solo queda Cerrar. Se mantienen la entrada por empuje, el scroll continuo, la ampliación y el regreso directo al proyecto seleccionado. Cuatro columnas en escritorio y dos en móvil.
 
-Verificado en Chrome entre 320 y 1920px: apertura y cierre, cancelación, rutas e historial, selección conservada, búsqueda, cuatro/seis columnas y movimiento reducido. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
+Verificado en Chrome entre 320 y 1920px: fondo, controles, scroll, ampliación, cierre, rutas, historial y movimiento reducido. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
 ## Interfaz monocromática · 6 de diciembre de 2026
 

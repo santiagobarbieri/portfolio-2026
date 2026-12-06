@@ -1,12 +1,12 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
-## Archivo de afiches · entrada por desplazamiento · 6 de diciembre de 2026
+## Archivo de afiches · lienzo blanco sin herramientas · 6 de diciembre de 2026
 
-Archivo → Pósters V.1 desplaza el stack real hacia arriba durante 740ms; después retira la navegación, firma, índice y controles durante 200ms. Preparar la grilla con sus dimensiones finales y decodificar las imágenes visibles antes de revelarla, con una entrada corta desde abajo. No utilizar corredor, cargador de sección ni pantalla intermedia. Esta decisión sustituye las reglas históricas de carga de Pósters; Contacto y Sobre mí conservan sus aperturas.
+Archivo → Pósters V.1 ocupa el mismo lienzo blanco del inicio, a todo el ancho disponible con márgenes del shell. El stack sube y luego se desvanece la interfaz antes de revelar los afiches. Sin corredor ni cargador intermedio. Preparar las imágenes visibles antes de revelar y limpiar efectos al interrumpir.
 
-Archivo usa su propio Cerrar visible, búsqueda y selector de cuatro/seis columnas; en móvil conserva dos columnas. Ocultar el chrome global. Cerrar vuelve directamente al loop y mantiene el proyecto seleccionado, sin repetir la entrada de tarjetas. Conservar búsqueda/densidad al reabrir. Escape, historial y navegación interrumpida limpian efectos y estados de interacción. Al reutilizar el scroller de otra sección, cancelar su desplazamiento antes de preparar la grilla. Ruta directa y movimiento reducido omiten el empuje.
+La vista conserva únicamente Cerrar: no mostrar búsqueda, selector de columnas, contador, firma, navegación global ni controles del stack. Grilla de cuatro columnas en escritorio y dos en móvil, con proporciones de imagen y scroll continuo amortiguado existentes. Las imágenes siguen ampliables. Cerrar vuelve directamente al proyecto seleccionado sin repetir la entrada del home. Escape e historial conservan limpieza y navegación; ruta directa y movimiento reducido omiten el empuje. Pósters usa fondo blanco también en rutas alternativas.
 
-Verificado en Chrome entre 320 y 1920px: fases de entrada en escritorio/móvil, cierre inmediato, selección, búsqueda/densidad, rutas directas, Atrás/Adelante, cancelación durante el empuje, apertura desde Contacto y movimiento reducido. Sin errores JavaScript, imágenes faltantes ni desbordes horizontales en las vistas probadas. Safari y dispositivos físicos pendientes.
+Verificado en Chrome entre 320 y 1920px: fondo y ancho, ausencia de herramientas, scroll continuo, ampliación, cierre con selección conservada, rutas, historial y movimiento reducido. Sin errores JavaScript, imágenes faltantes ni desbordes horizontales en las vistas probadas. Safari y dispositivos físicos pendientes.
 
 ## Interfaz monocromática · 6 de diciembre de 2026
 
