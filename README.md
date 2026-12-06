@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo de afiches · nueva entrada · 6 de diciembre de 2026
+
+El stack sale hacia arriba antes de desvanecer la interfaz. Después aparece la grilla de afiches desde abajo, sin corredor ni cargador intermedio. Archivo conserva su propio cierre, búsqueda y densidad; cerrar vuelve directamente al proyecto seleccionado sin repetir la entrada del home.
+
+Verificado en Chrome entre 320 y 1920px: apertura y cierre, cancelación, rutas e historial, selección conservada, búsqueda, cuatro/seis columnas y movimiento reducido. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
+
 ## Interfaz monocromática · 6 de diciembre de 2026
 
 Navegación, botones, firma, etiquetas y cargas unificados en blanco, negro y grises. Se conservan las animaciones de interacción y los colores originales de las imágenes, portadas y paletas de los proyectos.

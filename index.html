@@ -494,7 +494,7 @@
       // Widen the support; the original 4:5 cover stays centered at its native ratio.
       const coverWidth = config.size * .80, coverHeight = config.size * .60;
       let enteredAt = Infinity, infoSequence = null, pageName = '', lastFocus = null, openingToken = 0, pageVideoObserver = null;
-      let clearCaseJourney = null, clearPageExtras = null, activeProjectTransition = null;
+      let clearCaseJourney = null, clearPageExtras = null, activeProjectTransition = null, activeArchiveEntry = null;
       let homeEntranceSeen = false;
       try { homeEntranceSeen = sessionStorage.getItem('portfolio.home-entrance') === 'seen'; } catch {}
       function rememberHomeEntrance() {
@@ -508,7 +508,7 @@
       const menuClose = document.querySelector('.study-menu-close'), mobileCaption = document.querySelector('.study-mobile-caption');
       let mobileSequence = 0;
       function syncMobileShell() {
-        const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad) || document.body.hasAttribute('data-loop-arriving');
+        const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad || activeArchiveEntry) || document.body.hasAttribute('data-loop-arriving');
         document.querySelector('.nav-controls').inert = loading || Boolean(pageName) || Boolean(activeProjectTransition);
         stage.setAttribute('aria-busy', String(loading));
         menuPanel.inert = loading || smallScreen.matches && !modal;
@@ -524,7 +524,7 @@
         menuToggle.setAttribute('aria-label', modal ? 'Cerrar menú' : 'Abrir menú');
       }
       function setMobileMenu(open, restoreFocus = true) {
-        if (open && (activeSectionLoad || document.body.hasAttribute('data-loop-arriving'))) return;
+        if (open && (activeSectionLoad || activeArchiveEntry || document.body.hasAttribute('data-loop-arriving'))) return;
         const wasOpen = mobileMenuOpen;
         mobileMenuOpen = open && smallScreen.matches;
         if (mobileMenuOpen) {
@@ -1414,6 +1414,7 @@
         }
       }
       async function loadPanel(kind, render) {
+        cancelArchiveEntry();
         const surface = sectionSurface(kind);
         const load = beginSectionLoad({ key: kind, label: kind === 'about' ? 'Sobre mí' : kind === 'posters' ? 'Pósters' : 'Contacto', surface, live: true,
           entrance: pageName ? 'fade' : 'curtain', onCancel: closePageImmediately });
@@ -1435,6 +1436,15 @@
             const opened = await opening;
             addressReady = true;
             if (opened) rememberPageAddress();
+          } finally { startupPreparing = false; stage.removeAttribute('aria-busy'); syncSectionLoading(); }
+          return;
+        }
+        if (route.view === 'posters') {
+          document.querySelector('.study-loader')?.remove();
+          try {
+            enteredAt = performance.now(); document.body.classList.remove('study-loading');
+            await openArchiveEntry({ skipPush: true });
+            addressReady = true; rememberPageAddress();
           } finally { startupPreparing = false; stage.removeAttribute('aria-busy'); syncSectionLoading(); }
           return;
         }
@@ -1508,7 +1518,7 @@
       function revealPanel(kind) {
         const version = panelVersion;
         requestAnimationFrame(() => {
-          if (pageName !== kind || version !== panelVersion || preference.matches || activeSectionLoad) return;
+          if (pageName !== kind || version !== panelVersion || preference.matches || activeSectionLoad || activeArchiveEntry || kind === 'posters') return;
           const animation = page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); panelAnimation = animation;
           animation.finished.then(() => { if (panelAnimation === animation) panelAnimation = null; }).catch(() => {});
         });
@@ -1544,6 +1554,9 @@
         }
       }
       async function closePage() {
+        if (activeArchiveEntry || pageName === 'posters') {
+          closePageImmediately(true); stage.focus({ preventScroll: true }); return;
+        }
         if (pageName === 'about' && document.body.hasAttribute('data-about-returning')) return;
         cancelCoverWait();
         if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'close'); closePageImmediately(); return; }
@@ -1647,10 +1660,24 @@
       async function restorePageAddress(state) {
         if (!addressReady) return;
         const route = readPageAddress(), version = ++historyVersion; handlingHistory = true;
+        const wasArchiveEntering = Boolean(activeArchiveEntry); cancelArchiveEntry();
         const returning = !route.view && route.project < 0 && ['about','contact','posters'].includes(pageName);
         const returnSurface = sectionSurface(pageName);
         try {
           const historyItem = catalogue[route.project];
+          if (!historyItem && route.view === 'posters') {
+            await openArchiveEntry();
+            if (version === historyVersion && pageName === 'posters' && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
+            return;
+          }
+          if (!historyItem && !route.view && (pageName === 'posters' || wasArchiveEntering)) {
+            closePageImmediately(true);
+            if (Number.isFinite(state?.portfolio?.position)) {
+              position = state.portfolio.position; focusLoop?.move(position);
+              offset = target = position - drift(); draw();
+            }
+            stage.focus({ preventScroll: true }); return;
+          }
           if (!historyItem && !route.view && pageName === 'project') {
             await closePage(); return;
           }
@@ -1710,6 +1737,7 @@
         });
       }
       function beginPage(kind, title, color = '') {
+        if (kind !== 'posters') cancelArchiveEntry();
         setTouchSelection(null);
         setMobileMenu(false,false);
         rememberPageAddress();
@@ -1736,6 +1764,7 @@
         }
       }
       function closePageImmediately(keepPosition = false, transition = null, retainedLoad = null) {
+        cancelArchiveEntry();
         focusLoop?.cancelEntrance(); delete document.body.dataset.loopArriving;
         if (activeSectionLoad !== retainedLoad) cancelSectionLoad(activeSectionLoad, 'navigation');
         if (!retainedLoad) document.body.removeAttribute('data-section-loading');
@@ -1773,11 +1802,11 @@
       document.querySelector('.study-home').addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        if (pageName || activeProjectTransition || pendingCover) closePage();
+        if (pageName || activeProjectTransition || activeArchiveEntry || pendingCover) closePage();
         else stage.focus({ preventScroll: true });
       });
       document.querySelector('.study-page-close').addEventListener('click', closePage);
-      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
+      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
       document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
         const kind = button.dataset.view;
         if (pageName === kind || kind === 'about' && pageName.startsWith('about')) { closePage(); return; }
@@ -1914,10 +1943,91 @@
         paint(); pageContent.append(form);
       }
 
+      // Archive enters through the live scene, without an intermediate loader.
+      function cancelArchiveEntry() {
+        const state = activeArchiveEntry;
+        if (!state) return;
+        activeArchiveEntry = null; state.cancelled = true; state.release();
+        clearTimeout(state.timer); state.effects.forEach(effect => effect.cancel());
+        delete document.body.dataset.archiveEntering;
+        state.source?.removeAttribute('aria-busy');
+        syncMobileShell();
+      }
+      async function openArchiveEntry({ skipPush = false } = {}) {
+        if (activeArchiveEntry) return activeArchiveEntry.done;
+        cancelSectionLoad(activeSectionLoad, 'archive'); syncSectionLoading(); cancelCoverWait();
+        setMobileMenu(false, false); stopPreview();
+        const state = { effects: new Set(), cancelled: false, timer: 0,
+          source: pageName ? page : stage, release: null, done: null };
+        state.aborted = new Promise(resolve => { state.release = resolve; });
+        activeArchiveEntry = state;
+        const current = () => activeArchiveEntry === state && !state.cancelled;
+        const visible = node => node && getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden' && node.getBoundingClientRect().height > 0;
+        const play = (node, frames, duration) => {
+          if (!node || preference.matches || !current()) return Promise.resolve(current());
+          const effect = node.animate(frames, { duration, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+          state.effects.add(effect);
+          return effect.finished.then(() => current(), () => false);
+        };
+        document.body.dataset.archiveEntering = skipPush || preference.matches ? 'preparing' : 'push';
+        state.source.setAttribute('aria-busy','true'); pointer.inside = false; hovered = null;
+        syncMobileShell();
+        state.done = (async () => {
+          try {
+            if (!skipPush && !preference.matches) {
+              const moving = [state.source];
+              if (state.source === stage) moving.push(...document.querySelectorAll('.focus-meta,.study-mobile-caption'));
+              const distance = Math.max(innerHeight, state.source.getBoundingClientRect().bottom) + 32;
+              const pushed = await Promise.all(moving.filter(visible).map(node => play(node,
+                [{ translate: '0 0' }, { translate: `0 -${distance}px` }], 740)));
+              if (!current() || pushed.some(result => !result)) return false;
+              document.body.dataset.archiveEntering = 'chrome';
+              const chrome = document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.nav-controls');
+              await Promise.all([...chrome].filter(visible).map(node => play(node, [{ opacity: 1 }, { opacity: 0 }], 200)));
+              if (!current()) return false;
+            }
+            // Give the gallery its final dimensions before preparing the visible thumbnails.
+            document.body.dataset.archiveEntering = 'preparing';
+            // The page scroller is reused when opening from another section.
+            state.effects.forEach(effect => { if (effect.effect.target === page) { effect.cancel(); state.effects.delete(effect); } });
+            openArchive('posters', true);
+            state.source.removeAttribute('aria-busy');
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            if (!current()) return false;
+            const bounds = page.getBoundingClientRect();
+            const images = [...page.querySelectorAll('.poster-piece img')].filter(image => {
+              const rect = image.getBoundingClientRect();
+              return rect.bottom > bounds.top && rect.top < bounds.bottom;
+            });
+            images.forEach(image => { image.loading = 'eager'; });
+            const media = Promise.allSettled([...images.map(image => image.decode()), document.fonts.ready]);
+            await Promise.race([media, state.aborted, new Promise(resolve => { state.timer = setTimeout(resolve, 2500); })]);
+            clearTimeout(state.timer);
+            if (!current()) return false;
+            document.body.dataset.archiveEntering = 'revealing';
+            // Global chrome is gone; reveal only the archive and its own commands.
+            const wall = page.querySelector('.poster-wall');
+            const content = play(wall, [{ opacity: 0, translate: '0 48px' }, { opacity: 1, translate: '0 0' }], 400);
+            await Promise.all([content, ...[...page.querySelectorAll('.poster-tools,.study-page-close')].map(node => play(node, [{ opacity: 0 }, { opacity: 1 }], 280))]);
+            if (!current()) return false;
+            return true;
+          } catch (error) {
+            if (current()) closePageImmediately(true);
+            return false;
+          } finally {
+            if (current()) {
+              cancelArchiveEntry(); syncSectionLoading();
+              if (pageName === 'posters') page.querySelector('.study-page-close').focus({ preventScroll: true });
+            }
+          }
+        })();
+        return state.done;
+      }
+
       const posterPreferences = { density: 4, query: '' };
       function openArchive(kind = 'posters', prepared = false) {
         if(kind==='photos')return;
-        if(!prepared&&!handlingHistory){loadPanel('posters',()=>openArchive('posters',true));return;}
+        if(!prepared){return openArchiveEntry();}
         beginPage('posters','PÓSTERS V.1','#111');
         const tools=el('nav','poster-tools');tools.setAttribute('aria-label','Explorar pósters');
         const searchGroup=el('div','poster-tools__group'),label=el('label','','Buscar un afiche');label.htmlFor='poster-search';
@@ -1931,7 +2041,7 @@
         pageContent.append(tools,wall);
         const gallery=createPosterWall({scroller:page,root:wall,initialDensity:posterPreferences.density,initialQuery:posterPreferences.query,items:archiveItems.filter(item=>item.kind==='poster'),makeImage:imageNode,
           openImage:item=>openLightbox(item.src,item.alt||item.name),
-          isActive:()=>!lightbox.open&&!mobileMenuOpen&&!activeSectionLoad,
+          isActive:()=>!lightbox.open&&!mobileMenuOpen&&!activeSectionLoad&&!activeArchiveEntry,
           onResults:({total,columns,density})=>{
             count.textContent=`${total} ${total===1?'afiche':'afiches'} · ${columns} ${columns===1?'columna':'columnas'}`;
             densities.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.density)===density)));
@@ -2591,7 +2701,7 @@
         measure(); wake(); syncCaseVideos();
       });
       focusLoop=window.createPortfolioFocusLoop({stage,cam:camera,idx:index,items:catalogue,planes,createPlane,
-        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
+        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||activeArchiveEntry||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
         seek:()=>{setMobileMenu(false,false);if(pageName||activeProjectTransition)closePageImmediately();},
         open:sequence=>openProject(sequence),
         hover:sequence=>{if(sequence!==null)hoverSound(sequence);},

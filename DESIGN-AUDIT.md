@@ -6,6 +6,8 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
+- Archivo de afiches: entrada mediante empuje del stack hacia arriba, seguida de retirada del chrome y aparición de la grilla. Sin corredor ni cargador de sección. Cerrar vuelve directamente a la selección del loop; búsqueda y densidad se conservan. Verificado en Chrome de 320 a 1920px, incluyendo historial y cancelación, sin errores ni desbordes.
+
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.

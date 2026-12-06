@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo de afiches · entrada por desplazamiento · 6 de diciembre de 2026
+
+Archivo → Pósters V.1 desplaza el stack real hacia arriba durante 740ms; después retira la navegación, firma, índice y controles durante 200ms. Preparar la grilla con sus dimensiones finales y decodificar las imágenes visibles antes de revelarla, con una entrada corta desde abajo. No utilizar corredor, cargador de sección ni pantalla intermedia. Esta decisión sustituye las reglas históricas de carga de Pósters; Contacto y Sobre mí conservan sus aperturas.
+
+Archivo usa su propio Cerrar visible, búsqueda y selector de cuatro/seis columnas; en móvil conserva dos columnas. Ocultar el chrome global. Cerrar vuelve directamente al loop y mantiene el proyecto seleccionado, sin repetir la entrada de tarjetas. Conservar búsqueda/densidad al reabrir. Escape, historial y navegación interrumpida limpian efectos y estados de interacción. Al reutilizar el scroller de otra sección, cancelar su desplazamiento antes de preparar la grilla. Ruta directa y movimiento reducido omiten el empuje.
+
+Verificado en Chrome entre 320 y 1920px: fases de entrada en escritorio/móvil, cierre inmediato, selección, búsqueda/densidad, rutas directas, Atrás/Adelante, cancelación durante el empuje, apertura desde Contacto y movimiento reducido. Sin errores JavaScript, imágenes faltantes ni desbordes horizontales en las vistas probadas. Safari y dispositivos físicos pendientes.
+
 ## Interfaz monocromática · 6 de diciembre de 2026
 
 La interfaz usa únicamente blanco, negro y grises. Esta decisión sustituye los acentos históricos de navegación y secciones: botones, desplegables, firma y logo de interfaz, etiquetas, estados activos, foco, errores de formulario y cargas son neutros. Mantener contraste claro/oscuro y señales de movimiento existentes; no depender del color para identificar una sección. El favicon sigue siendo transparente y monocromático según el tema del navegador.
