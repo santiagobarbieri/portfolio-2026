@@ -30,7 +30,7 @@
   border: 1px solid #111; background: #fff; color: #111; text-align: left;
 }
 .study-page-index[role="tablist"] button::before { content: none; }
-.study-page-index[role="tablist"] button[aria-selected="true"] { color: #fff; background: #03b047; }
+.study-page-index[role="tablist"] button[aria-selected="true"] { color: #fff; background: var(--ui-ink); }
 .focus-open { margin-top: 4px; }
 .study-contact-submit:disabled { color: #666; }
 .wildfolk-tags { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }

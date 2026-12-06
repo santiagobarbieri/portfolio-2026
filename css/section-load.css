@@ -1,4 +1,4 @@
-/* An opaque section-colored gate; the reader is prepared behind it. */
+/* A neutral loading gate; the reader is prepared behind it. */
 .study-section-loader {
   position: fixed;
   z-index: 120;

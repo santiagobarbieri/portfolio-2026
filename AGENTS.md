@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Interfaz monocromática · 6 de diciembre de 2026
+
+La interfaz usa únicamente blanco, negro y grises. Esta decisión sustituye los acentos históricos de navegación y secciones: botones, desplegables, firma y logo de interfaz, etiquetas, estados activos, foco, errores de formulario y cargas son neutros. Mantener contraste claro/oscuro y señales de movimiento existentes; no depender del color para identificar una sección. El favicon sigue siendo transparente y monocromático según el tema del navegador.
+
+Los colores de los trabajos son contenido: conservar fotografías, artes, portadas, paletas, fondos y marcas de cada presentación. No aplicar un filtro global ni modificar el catálogo de proyectos. Las cargas de Contacto/Pósters y sus retornos usan negro; Sobre mí conserva el fundido al retrato sobre gris, sin solapa ni corredor. El logo de interfaz corre en blanco sobre negro, sin adoptar el acento del destino.
+
+Verificado en Chrome en 1440×900 y 390×844: inicio, Sobre mí, Contacto, Pósters y seis proyectos, menús, estado activo móvil, foco de teclado, hover del logo y navegación entre vistas. 43 estados revisados; sin colores cromáticos en controles, sin desbordes horizontales, errores JavaScript ni recursos faltantes. Las paletas y fotografías mantienen el color original. Safari y dispositivos físicos siguen pendientes.
+
 ## Sobre mí · apertura integrada sin solapa · 4 de diciembre de 2026
 
 La apertura verde que subía queda sustituida por un fundido breve desde la vista saliente al retrato y la presentación sobre gris #EDEDED. El verde se reserva para detalles. No usar corredor, solapa ni un tiempo mínimo artificial en esta entrada; preparar y decodificar el contenido antes de revelar. Esta decisión sustituye únicamente las reglas históricas sobre la apertura de Sobre mí.

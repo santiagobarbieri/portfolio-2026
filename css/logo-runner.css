@@ -1,5 +1,5 @@
 /* Animation geometry supplied by Santiago; scoped to the header logo. */
-.lr{display:inline-block;position:relative;line-height:0;flex:0 0 auto;color:var(--logo-section-color,currentColor);-webkit-tap-highlight-color:transparent}
+.lr{display:inline-block;position:relative;line-height:0;flex:0 0 auto;color:inherit;-webkit-tap-highlight-color:transparent}
 .lr svg{display:block;width:var(--logo-size,28px);height:var(--logo-size,28px);overflow:visible;pointer-events:none;color:inherit}
 .lr .b{fill:var(--runner-fill,currentColor);stroke:var(--runner-fill,currentColor);stroke-width:.03;fill-rule:evenodd}
 .lr .k{fill:var(--runner-ink,currentColor)}
@@ -13,8 +13,8 @@
 .lr[data-state=on] .logo{transform:scaleY(0.9755474452554745)}
 .lr[data-state=on] .runner{opacity:1;transform:none;transition:opacity .09s ease-out,transform .38s cubic-bezier(.34,1.56,.64,1)}
 
-.study-home.lr { --logo-size: 17px; color: var(--logo-section-color,currentColor); }
-body[data-study-page="project"].study-case-on-cover .study-home.lr { --runner-ink: var(--case-cover-ink); }
+.study-home.lr { --logo-size: 17px; --runner-fill: #fff; --runner-ink: #111; color: inherit; }
+
 body[data-study-page="project"].study-case-on-cover .lr .mark { stroke: var(--case-cover-ink); stroke-width: 1.6; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) {
   .lr .mark, .lr .logo, .lr .runner { transition: none !important; }

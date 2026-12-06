@@ -1,4 +1,4 @@
-/* Compact interface follows the supplied black index and color-strip references. */
+/* Compact interface follows the supplied black index and neutral navigation strips. */
 .study-menu-panel { display: contents; }
 .study-menu-toggle, .study-menu-close, .study-mobile-caption, .study-menu-brand,
 .study-menu-colophon, .study-about-selector { display: none; }
@@ -19,8 +19,8 @@
     gap: 7px; background: #000; color: #fff; font-size: clamp(16px,4.8vw,20px); line-height: 1.2;
   }
   .study-heading > span, body[data-study-page="project"] .study-heading > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-  body[data-study-page="about"] .study-heading { background: #03b047; font-size: clamp(14px,4.35vw,18px); }
-  body[data-study-page="contact"] .study-heading { background: #ef3333; }
+  body[data-study-page="about"] .study-heading { background: var(--ui-ink); font-size: clamp(14px,4.35vw,18px); }
+  body[data-study-page="contact"] .study-heading { background: var(--ui-ink); }
   .study-home { display: inline-flex !important; align-items: center; justify-content: center; width: 24px; min-width: 24px; height: 38px; padding: 0; margin: 0; }
   body:not([data-study-page="project"]) .study-home { color: #fff; }
   .study-mark { width: 17px; height: 17px; }
@@ -35,7 +35,7 @@
   .study-menu-close { position: absolute; top: calc(25px + env(safe-area-inset-top,0px)); right: max(4px,env(safe-area-inset-right,0px)); display: grid; place-items: center; width: 44px; height: 44px; font-size: 28px; color: #fff; }
   body[data-mobile-menu="open"] .study-navigation, body[data-mobile-menu="open"][data-study-page="project"] .study-navigation { position: static; display: flex !important; flex-direction: column; width: 100%; max-width: none; margin: 0; gap: 0; flex-shrink: 0; transform: none; visibility: visible !important; }
   .study-nav-group { width: 100%; min-width: 0; flex: none; }
-  .study-nav-trigger { min-height: 40px; height: auto; padding: 5px 12px; border: 1px solid #000; border-bottom: 0; background: var(--nav-color); color: #fff; font-size: 20px; line-height: 1.25; justify-content: space-between; }
+  .study-nav-trigger { min-height: 40px; height: auto; padding: 5px 12px; border: 1px solid #000; border-bottom: 0; background: var(--nav-color); color: var(--ui-ink); font-size: 20px; line-height: 1.25; justify-content: space-between; }
   .study-nav-trigger::before { content: none; }
   .study-nav-trigger svg { width: 14px; height: 14px; stroke-width: 1.4; }
   .study-nav-trigger .study-chevron { transform: rotate(-90deg); }

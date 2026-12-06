@@ -33,7 +33,7 @@
 .study-contact-status:empty { display: none; }
 .study-contact-submit { display: inline-block; margin-top: 25px; font-size: 14px; }
 .study-contact-submit:disabled { color: #777; cursor: default; }
-.study-contact-error { color: #a52b23; }
+.study-contact-error { color: var(--ui-ink); font-weight: 600; }
 @media (min-width: 901px) and (max-width: 1100px) {
   .study-projects { width: 180px; }
   .study-archive-tools { top: 155px; }

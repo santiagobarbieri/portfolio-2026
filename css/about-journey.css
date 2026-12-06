@@ -1,8 +1,8 @@
-/* Five chapters, one reading rhythm. Green belongs to small details. */
+/* Five chapters, one reading rhythm. Monochrome details leave color to the work. */
 body[data-about-journey] :is(.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-page-close,.study-mobile-project-nav,.study-mobile-caption) { display:none!important; }
 body[data-about-journey] .study-page { inset:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#ededed;scroll-behavior:auto; }
 body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
-.about-journey { --about-green:#03b047;--about-ink:#111;--about-paper:#ededed;--about-screen:100dvh;color:var(--about-ink); }
+.about-journey { --about-detail:#111;--about-ink:#111;--about-paper:#ededed;--about-screen:100dvh;color:var(--about-ink); }
 .about-model-defs { position:absolute;width:0;height:0;pointer-events:none; }
 .about-model-track { position:relative;height:var(--about-distance,calc(var(--about-screen)*18)); }
 .about-model-stage { position:sticky;top:0;height:var(--about-screen);overflow:hidden; }
@@ -29,7 +29,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-intro { display:grid;grid-template-columns:1.15fr 1fr;gap:7vw;width:min(1200px,84vw);align-items:center;padding-block:100px 115px;box-sizing:border-box; }
 .about-model-copy { display:grid;gap:22px;min-width:0; }
 .about-model-copy > * { margin:0; }
-.about-model-kicker { margin:0;color:#007a30;font-size:14px;text-transform:uppercase;line-height:1.3; }
+.about-model-kicker { margin:0;color:#555;font-size:14px;text-transform:uppercase;line-height:1.3; }
 .about-model-title { margin:0;font-size:clamp(38px,5vw,76px);font-weight:500;line-height:1.02;letter-spacing:-.045em;text-wrap:balance; }
 .about-model-lead { max-width:24em;font-size:clamp(20px,1.8vw,27px);line-height:1.3; }
 .about-model-paragraph { max-width:32em;font-size:clamp(16px,1.3vw,20px);line-height:1.45; }
@@ -38,7 +38,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .is-ready .about-model-copy,.is-ready .about-model-portrait { animation:about-intro-arrive 850ms cubic-bezier(.2,.7,.1,1) both; }
 @keyframes about-intro-arrive { from { opacity:.75;translate:0 12px; } to { opacity:1;translate:0 0; } }
 .about-model-scroll-hint { position:absolute;bottom:86px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--about-ink);font-size:14px;line-height:1.3; }
-.about-model-scroll-hint::before { content:'';width:5px;height:5px;background:var(--about-green); }
+.about-model-scroll-hint::before { content:'';width:5px;height:5px;background:var(--about-detail); }
 .about-model-scene-heading,.about-model-tastes-heading { position:absolute;z-index:2;left:8vw;right:8vw;top:100px;display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin:0; }
 .about-model-scene-heading h2,.about-model-tastes-heading h2 { margin:0;font-size:clamp(26px,2.5vw,38px);font-weight:500;line-height:1.1;letter-spacing:-.025em; }
 .about-model-scene-heading p,.about-model-tastes-heading p { margin:0;font-size:16px;line-height:1.3;max-width:28em; }
@@ -56,7 +56,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-gallery { position:absolute;left:8vw;right:8vw;top:185px;bottom:105px;overflow:hidden; }
 .about-model-gallery-group { position:absolute;inset:0;display:grid;grid-template-columns:minmax(130px,.65fr) minmax(0,2fr);gap:5vw;align-items:center;background:var(--about-paper);isolation:isolate;will-change:transform; }
 .about-model-gallery-copy { display:grid;gap:16px;align-self:center; }
-.about-model-gallery-count { font-size:13px;font-variant-numeric:tabular-nums;color:#007a30; }
+.about-model-gallery-count { font-size:13px;font-variant-numeric:tabular-nums;color:#555; }
 .about-model-gallery-copy h3 { margin:0;font-size:clamp(28px,3.2vw,48px);font-weight:500;line-height:1.05;letter-spacing:-.04em; }
 .about-model-gallery-copy p { margin:0;max-width:18em;font-size:17px;line-height:1.4;color:#555; }
 .about-model-gallery-grid { min-width:0;min-height:0;width:100%;height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:center;justify-self:end; }

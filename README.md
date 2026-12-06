@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Interfaz monocromática · 6 de diciembre de 2026
+
+Navegación, botones, firma, etiquetas y cargas unificados en blanco, negro y grises. Se conservan las animaciones de interacción y los colores originales de las imágenes, portadas y paletas de los proyectos.
+
+Comprobados 43 estados de la interfaz en Chrome de escritorio y móvil: diez rutas, menús, foco de teclado, logo, apertura y retorno. Sin errores de consola, recursos faltantes ni overflow horizontal en 1440×900 y 390×844. Safari y dispositivos físicos pendientes.
+
 ## Sobre mí · nueva apertura · 4 de diciembre de 2026
 
 La solapa verde se reemplaza por un fundido desde la vista anterior al retrato y la presentación sobre gris. Una retirada lateral mínima acompaña el cambio, sin corredor ni espera artificial. El contenido se prepara antes de aparecer; se conservan el recorrido y el cierre descendente.

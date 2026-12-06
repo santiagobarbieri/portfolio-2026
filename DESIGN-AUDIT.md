@@ -6,10 +6,12 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
+- Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
+
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
-- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Verde solo en detalles pequeños; superficies negras/grises, firma, cierre y progreso persistentes. Entrar funde la vista anterior hacia el retrato sobre gris; cerrar baja la vista existente para revelar el loop.
+- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Superficies y detalles monocromáticos, firma, cierre y progreso persistentes. Entrar funde la vista anterior hacia el retrato sobre gris; cerrar baja la vista existente para revelar el loop.
 - Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre Pósters V.1; Fotografía sigue bloqueada por decisión del usuario.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.

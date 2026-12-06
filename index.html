@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./css/logo-runner.css">
   <script src="./assets/scripts/logo-runner.js" defer></script>
   <style>
-    :root { font: 12px/1.3 Arial, "Helvetica Neue", sans-serif; color: #111; background: #fff; color-scheme: light; --ui-time: 180ms; --ui-ease: cubic-bezier(.2, .75, .2, 1); }
+    :root { font: 12px/1.3 Arial, "Helvetica Neue", sans-serif; color: #111; background: #fff; color-scheme: light; --ui-ink: #111; --ui-paper: #fff; --ui-surface: #ededed; --ui-muted: #666; --ui-time: 180ms; --ui-ease: cubic-bezier(.2, .75, .2, 1); }
     * { box-sizing: border-box; }
     body { margin: 0; height: 100dvh; overflow: hidden; }
     button, input, summary { font: inherit; }
@@ -23,11 +23,7 @@
     .study-mark { display: block; flex: 0 0 auto; width: 17px; height: 17px; color: #111; transform-origin: center; transition: transform 260ms var(--ui-ease); }
     .study-navigation { position: fixed; z-index: 10; top: 46px; left: 50%; display: flex; gap: 7px; transform: translateX(-50%); }
     .study-nav-group { position: relative; width: 104px; }
-    .study-nav-group--about { --nav-color: #03b047; }
-    .study-nav-group--contact { --nav-color: #ef3333; }
-    .study-nav-group--shop { --nav-color: #01a2f2; }
-    .study-nav-group--social { --nav-color: #f9a507; }
-    .study-nav-group--archive { --nav-color: #ff6b2c; }
+    .study-nav-group { --nav-color: var(--ui-paper); }
     .study-nav-trigger { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 18px; margin: 0; padding: 0 5px; border: 0; background: var(--nav-color); color: #000; font-size: 12px; line-height: 16px; text-transform: uppercase; list-style: none; transform-origin: center; transition: transform var(--ui-time) var(--ui-ease); }
     .study-nav-trigger::before { content: ""; position: absolute; inset: -10px 0 0; }
     .study-nav-trigger::-webkit-details-marker { display: none; }
@@ -38,7 +34,7 @@
     details[open] > .study-nav-trigger .study-chevron { transform: rotate(180deg); }
     .study-submenu { display: grid; margin: 0; padding: 0; list-style: none; }
     .study-submenu li { margin: 0; }
-    .study-submenu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 18px; padding: 0 3px; border: 1px solid var(--nav-color); border-top: 0; color: #111; background: #fff; font-size: 12px; line-height: 15px; text-align: left; text-transform: uppercase; }
+    .study-submenu button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 18px; padding: 0 3px; border: 1px solid var(--ui-ink); border-top: 0; color: #111; background: #fff; font-size: 12px; line-height: 15px; text-align: left; text-transform: uppercase; }
     .study-submenu button svg { width: 9px; height: 9px; transition: transform var(--ui-time) var(--ui-ease); }
     .study-submenu button > span { display: inline-block; transform-origin: left center; transition: transform var(--ui-time) var(--ui-ease); }
     .study-submenu button:is(:hover, :focus-visible) > span { transform: translateX(3px); }
@@ -130,7 +126,7 @@
     .study-page-index { position: fixed; top: 46%; left: 16px; display: grid; gap: 6px; width: 180px; }
     .study-page-index button { position: relative; width: max-content; max-width: 100%; text-align: left; font-size: 12px; text-transform: uppercase; transition: transform 160ms var(--ui-ease); }
     .study-page-index button:is(:hover,:focus-visible) { transform: translateX(4px); }
-    .study-page-index [aria-selected=true] { color: #039b3e; }
+    .study-page-index [aria-selected=true] { color: var(--ui-ink); }
     .study-page-index [aria-selected=true]::before { content: "◇"; position: absolute; left: -11px; }
     .study-about-testament { display: grid; grid-template-columns: .7fr 1fr 1fr; gap: 32px; align-items: start; }
     .study-about-testament > h2 { align-self: center; }
@@ -336,7 +332,7 @@
     .study-portrait-pending { max-height: 420px; color: #666; }
     .study-page-index[role="tablist"] { gap: 4px; }
     .study-page-index[role="tablist"] button { min-height: 28px; font-size: 13px; line-height: 1.4; }
-    .study-page-index [aria-selected="true"] { color: #087e35; }
+    .study-page-index [aria-selected="true"] { color: var(--ui-ink); }
     .study-about-panel { min-width: 0; }
     .study-credentials { padding-top: clamp(40px,10vh,100px); gap: 36px; }
     .study-credential { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr); gap: 24px; }
@@ -477,7 +473,7 @@
       projects.forEach((button,id) => {
         const item = catalogue[id], detail = document.createElement('small');
         detail.className = 'study-project-meta'; detail.textContent = `${item.type} · ${item.year}`;
-        button.append(detail); button.style.setProperty('--project-ink',item.surface);
+        button.append(detail); button.style.setProperty('--project-ink','#111');
         button.setAttribute('aria-label',`${item.title}. ${item.type}, ${item.year}`);
       });
       const notice = document.querySelector('[data-notice]');
@@ -1105,9 +1101,13 @@
         syncCaseVideos();
       });
 
-      // Prepare each destination behind an opaque, section-colored loading layer.
+      // Prepare destinations behind neutral interface layers; project artwork keeps its own color.
       let activeSectionLoad = null;
       let sectionLoadSequence = 0;
+
+      function sectionSurface(kind) {
+        return kind === 'about' ? '#ededed' : ['contact','posters'].includes(kind) ? '#111111' : '#ffffff';
+      }
 
       function sectionLoadInk(surface) {
         const match = /^#([0-9a-f]{6})$/i.exec(surface);
@@ -1414,7 +1414,7 @@
         }
       }
       async function loadPanel(kind, render) {
-        const surface = kind === 'about' ? '#03b047' : kind === 'posters' ? '#ff6b2c' : '#ef3333';
+        const surface = sectionSurface(kind);
         const load = beginSectionLoad({ key: kind, label: kind === 'about' ? 'Sobre mí' : kind === 'posters' ? 'Pósters' : 'Contacto', surface, live: true,
           entrance: pageName ? 'fade' : 'curtain', onCancel: closePageImmediately });
         setMobileMenu(false, false); syncSectionLoading(); load.node.tabIndex = -1; load.node.focus({ preventScroll: true });
@@ -1438,7 +1438,7 @@
           } finally { startupPreparing = false; stage.removeAttribute('aria-busy'); syncSectionLoading(); }
           return;
         }
-        const surface = item?.surface || (route.view === 'about' ? '#03b047' : route.view === 'contact' ? '#ef3333' : route.view==='posters'?'#ff6b2c':'#ffffff');
+        const surface = item?.surface || sectionSurface(route.view);
         const load = beginSectionLoad({ key: item?.slug || route.view || 'home', label: item?.title || (route.view === 'about' ? 'Sobre mí' : route.view === 'contact' ? 'Contacto' : route.view==='posters'?'Pósters':'Proyectos'), surface, runner: Boolean(route.view),
           onCancel: () => { startupPreparing = false; document.body.classList.remove('study-loading'); enteredAt = performance.now(); closePageImmediately(); addressReady = true; measure(); syncSectionLoading(); }
         });
@@ -1550,7 +1550,7 @@
         if (activeProjectTransition || !pageName || preference.matches || panelAnimation) { closePageImmediately(); return; }
         if (pageName === 'about') { await closeAboutView(); return; }
         if (pageName !== 'project') {
-          const surface = pageName === 'about' ? '#03b047' : pageName === 'posters' ? '#ff6b2c' : '#ef3333';
+          const surface = sectionSurface(pageName);
           const load = beginSectionLoad({ key: 'home', label: 'Proyectos', surface, returning: true, live: true, onCancel: closePageImmediately });
           syncSectionLoading();
           try {
@@ -1648,7 +1648,7 @@
         if (!addressReady) return;
         const route = readPageAddress(), version = ++historyVersion; handlingHistory = true;
         const returning = !route.view && route.project < 0 && ['about','contact','posters'].includes(pageName);
-        const returnSurface = pageName === 'about' ? '#03b047' : pageName === 'posters' ? '#ff6b2c' : '#ef3333';
+        const returnSurface = sectionSurface(pageName);
         try {
           const historyItem = catalogue[route.project];
           if (!historyItem && !route.view && pageName === 'project') {
@@ -1668,7 +1668,7 @@
             }
             return;
           }
-          const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : (route.view === 'about' ? '#03b047' : route.view === 'contact' ? '#ef3333' : route.view==='posters'?'#ff6b2c':'#ffffff'), runner: returning || Boolean(route.view), returning, live: true, onCancel: closePageImmediately });
+          const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : sectionSurface(route.view), runner: returning || Boolean(route.view), returning, live: true, onCancel: closePageImmediately });
           syncSectionLoading();
           const opened = await finishSectionLoad(load, { prepare: async () => {
             closePageImmediately(true, null, load);
@@ -1695,7 +1695,7 @@
         if (['about','contact'].includes(document.body.dataset.studyPage)) heading.style.removeProperty('background-color');
         const logo = document.querySelector('[data-logo-runner]');
         logo.dispatchEvent(new Event('logo-runner:reset'));
-        logo.style.setProperty('--logo-section-color', color || '#111');
+        logo.style.removeProperty('--logo-section-color');
       }
       function activeMenu(kind) {
         navMenuRequest += 1; desiredNavMenu = null;
@@ -1791,7 +1791,7 @@
       function openAbout(tab = 'opening', prepared = false) {
         if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true)); return; }
         activeAboutTab = ['opening','testament','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
-        beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', '#03b047');
+        beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', '#111');
         const journey = el('div','about-journey'); pageContent.append(journey);
         const image = (src,w,h,alt) => ({src,w,h,alt});
         const work = ['apolo-studios','wildfolk'].map(slug => {
@@ -1839,7 +1839,7 @@
       const contactSettings = Object.freeze({ endpoint: '', email: '' });
       function openContact(prepared = false) {
         if (!prepared && !handlingHistory) { loadPanel('contact', () => openContact(true)); return; }
-        beginPage('contact','¡TRABAJEMOS JUNTOS!','#ef3333');
+        beginPage('contact','¡TRABAJEMOS JUNTOS!','#111');
         const form = el('form','study-contact'); form.noValidate = true;
         form.innerHTML = '<p class="study-form-progress" aria-live="polite" data-form-progress></p><div data-form-step></div><div class="study-form-actions"><button class="study-text-button" type="button" data-form-back>Anterior</button><button class="study-text-button" type="submit" data-form-next>Continuar</button></div>';
         const data = {kind:'Un proyecto',brand:'',idea:'',deadline:'',budget:'',name:'',email:''};
@@ -1918,7 +1918,7 @@
       function openArchive(kind = 'posters', prepared = false) {
         if(kind==='photos')return;
         if(!prepared&&!handlingHistory){loadPanel('posters',()=>openArchive('posters',true));return;}
-        beginPage('posters','PÓSTERS V.1','#ff6b2c');
+        beginPage('posters','PÓSTERS V.1','#111');
         const tools=el('nav','poster-tools');tools.setAttribute('aria-label','Explorar pósters');
         const searchGroup=el('div','poster-tools__group'),label=el('label','','Buscar un afiche');label.htmlFor='poster-search';
         const search=el('input');search.id='poster-search';search.type='search';search.name='poster-search';search.autocomplete='off';search.value=posterPreferences.query;
@@ -2165,7 +2165,7 @@
         heading.textContent = item.title; heading.title = `${item.title} | ${item.type}`;
         page.dataset.projectId = String(id); syncPageAddress('project', item.slug); document.title = `${item.title} | ${item.type} — Santiago Barbieri`;
         page.style.setProperty('--case-surface', item.surface);
-        document.querySelector('[data-logo-runner]').style.setProperty('--logo-section-color', item.surface);
+        document.querySelector('[data-logo-runner]').style.removeProperty('--logo-section-color');
         const rgb = item.surface.slice(1).match(/../g).map(v => parseInt(v, 16) / 255);
         const luminance = rgb.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
         const brightness = luminance[0] * .2126 + luminance[1] * .7152 + luminance[2] * .0722;
@@ -2232,8 +2232,8 @@
           button.replaceChildren();
           if(isReferenceCase(catalogue[id])){
             button.append(el('span','case-nav__default',direction<0?'Anterior':'Siguiente'),el('span','case-nav__destination',destination.title));
-            button.style.setProperty('--destination-color',destination.presentation?.accent||destination.surface);
-            button.style.setProperty('--destination-ink',sectionLoadInk(destination.presentation?.accent||destination.surface));
+            button.style.setProperty('--destination-color','#111');
+            button.style.setProperty('--destination-ink','#fff');
             requestAnimationFrame(()=>{const text=button.querySelector('.case-nav__destination');if(text)button.style.setProperty('--destination-width',`${Math.max(128,Math.ceil(text.getBoundingClientRect().width+24))}px`)});
           }else{
             button.insertAdjacentHTML('beforeend',`<svg class="ui-arrow ui-arrow--${direction<0?'left':'right'}" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg>`);
@@ -2345,38 +2345,35 @@
           if (!target) return neutral;
           const control = target.closest(interactive);
           if (control?.matches(':disabled,[aria-disabled="true"]') || control?.closest('[inert]')) return neutral;
-          const group = target.closest('.study-nav-group');
-          const groupColor = group ? getComputedStyle(group).getPropertyValue('--nav-color').trim() : '';
-          const project = pageName === 'project' ? catalogue[Number(page.dataset.projectId)] : null;
-          const color = groupColor || project?.surface || '#111';
+          const color = '#111';
           if (lightbox.open) {
-            if (control?.matches('[data-lightbox-close]') || target === lightbox) return { mode: 'action', text: 'Cerrar imagen', color: project?.surface || '#ff6b2c' };
+            if (control?.matches('[data-lightbox-close]') || target === lightbox) return { mode: 'action', text: 'Cerrar imagen', color: color };
             return neutral;
           }
           if (control?.matches('.is-media-error')) return { mode: 'action', text: 'Reintentar imagen', color };
           if (control?.matches('[data-pending]')) return { mode: 'action', text: 'En preparación', color };
           if (control?.closest('.study-card-info')) {
             const item = catalogue[modulo(infoSequence ?? 0, catalogue.length)];
-            return { mode: 'action', text: 'Abrir proyecto', color: item.surface };
+            return { mode: 'action', text: 'Abrir proyecto', color };
           }
           if (control?.matches('[data-project]')) {
             const item = catalogue[Number(control.dataset.project)];
-            return { mode: 'action', text: `Ver ${item.title}`, color: item.surface };
+            return { mode: 'action', text: `Ver ${item.title}`, color };
           }
           if (control?.matches('[data-case-previous],[data-case-next],[data-case-step],[data-wildfolk-step]')) return { mode: 'action', text: control.getAttribute('aria-label') || control.textContent.trim(), color };
           if (control?.matches('.study-page-close,.study-transition-close,.study-case-end button')) return { mode: 'action', text: 'Volver a proyectos', color };
           if (control?.matches('.study-case-guide__arrow')) return { mode: 'action', text: control.getAttribute('aria-label'), color };
-          if (control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open')) return { mode: 'action', text: 'Ampliar imagen', color: project?.surface || '#ff6b2c' };
+          if (control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open')) return { mode: 'action', text: 'Ampliar imagen', color: color };
           if (control?.matches('summary')) return { mode: 'action', text: `${control.parentElement.open ? 'Cerrar' : 'Abrir'} ${control.textContent.trim().toLocaleLowerCase('es')}`, color };
           if (control?.matches('[data-view]')) return { mode: 'action', text: control.closest('.is-page-active') ? 'Volver a proyectos' : control.getAttribute('aria-label') || control.textContent.trim(), color };
-          if (control?.matches('[data-about-project]')) return {mode:'action',text:'Abrir proyecto',color:'#03b047'};
-          if (control?.matches('[data-about-tab]')) return { mode: 'action', text: control.textContent.trim(), color: '#03b047' };
+          if (control?.matches('[data-about-project]')) return {mode:'action',text:'Abrir proyecto',color};
+          if (control?.matches('[data-about-tab]')) return { mode: 'action', text: control.textContent.trim(), color };
           if (control) return { mode: 'action', text: control.textContent.trim().replace(/[↑↓↗︎×]/g, '').trim() || control.getAttribute('aria-label') || 'Abrir', color };
           if (!pageName && stage.contains(target)) {
             if (dragging) return { mode: 'drag', text: 'Deslizando', color: '#111' };
             const plane = target.closest('.study-plane');
             const sequence = plane ? Number(plane.dataset.sequence) : hovered;
-            if (sequence !== null) return { mode: 'action', text: focusLoop?.isFocused(sequence) ? 'Abrir proyecto' : 'Ver en foco', color: catalogue[modulo(sequence, catalogue.length)].surface };
+            if (sequence !== null) return { mode: 'action', text: focusLoop?.isFocused(sequence) ? 'Abrir proyecto' : 'Ver en foco', color };
             return { mode: 'drag', text: 'Deslizar', color: '#111' };
           }
           return neutral;

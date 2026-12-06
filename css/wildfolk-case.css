@@ -52,7 +52,7 @@ body[data-case-project="wildfolk"] .case-type-sheet__subtitle { font-family:"Int
 /* Three independent command zones. Expanded labels cannot invade another zone. */
 body[data-case-layout="reference"] .study-heading,
 body[data-case-layout="reference"] .study-page-close { z-index:76; }
-body[data-case-layout="reference"] .study-page-close { background:var(--presentation-accent); color:#111; }
+body[data-case-layout="reference"] .study-page-close { background:#111; color:#fff; }
 body[data-case-layout="reference"] .study-case-navigation { position:fixed; z-index:75; inset:auto; top:var(--shell-top); left:50%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; width:min(660px,calc(100vw - 750px)); height:auto; transform:translateX(-50%); pointer-events:none; }
 body[data-case-layout="reference"] .study-case-navigation button { position:relative; inset:auto; display:grid; grid-template-columns:minmax(0,1fr); align-items:center; justify-items:center; justify-self:start; width:110px; max-width:100%; min-width:0; height:auto; min-height:var(--ui-box-height); padding:4px 8px; border:1px solid #111; background:#ededed; color:#111; transform:none; font-size:var(--ui-box-font); font-weight:500; line-height:1.15; text-transform:uppercase; pointer-events:auto; transition:width 260ms cubic-bezier(.2,.7,.2,1),background-color 180ms,color 180ms; }
 body[data-case-layout="reference"] .study-case-navigation button:first-child { justify-self:end; }
@@ -61,7 +61,7 @@ body[data-case-layout="reference"] .study-case-navigation button:first-child { j
 .case-top-tags { position:fixed; z-index:75; top:var(--shell-top); right:var(--shell-edge); display:flex; max-width:calc(100vw - 32px); }
 .case-top-tags .case-label { min-width:0; white-space:nowrap; }
 .case-top-tags .case-label + .case-label { border-left:0; }
-.case-top-tags .case-label:first-child { background:var(--presentation-accent); }
+.case-top-tags .case-label:first-child { background:#111; }
 .case-top-tags .case-label:nth-child(2) { background:#202020; color:#fff; }
 body[data-case-layout="reference"][data-case-ready="false"] :is(.study-heading,.study-page-close,.study-case-navigation,.case-top-tags) { opacity:0; pointer-events:none; }
 body[data-case-layout="reference"][data-case-ready="true"] :is(.study-heading,.study-page-close,.study-case-navigation,.case-top-tags) { animation:case-command-in 420ms cubic-bezier(.2,.7,.2,1) backwards; }
@@ -120,5 +120,5 @@ body[data-case-layout="reference"] .study-case-navigation button:focus-visible .
 .case-feature__label { position:absolute; right:12px; bottom:12px; }
 .case-description__mark--field { padding:18px; }
 body[data-case-layout="reference"] .study-page-close,
-.case-top-tags .case-label:first-child { color:var(--presentation-accent-ink,#111); }
+.case-top-tags .case-label:first-child { color:#fff; }
 .case-feature:has(.case-feature__video) { height:auto; aspect-ratio:16/9; }
