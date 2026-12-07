@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo, actualizado el 7 de diciembre: botón directo y grilla mixta de 67 pósters y seis fotos. Salida del stack y entrada de la grilla simultáneas, sin pausa blanca. Cruz en margen izquierdo y filtro en el derecho; filtros por tipo/tema/número. Avance suave tras 2,5 s de inactividad, con pausa al interactuar y con movimiento reducido. Visor simple de una imagen y dos flechas sobre la selección filtrada. Conservar 73 referencias y regreso a la selección del home.
+- Archivo, actualizado el 7 de diciembre: botón directo y grilla mixta de 67 pósters y seis fotos. Los proyectos se retiran primero; la navegación se desvanece durante la llegada escalonada de la grilla. Los controles aparecen al asentarse las imágenes. Cruz en margen izquierdo y filtro en el derecho; filtros por tipo/tema/número. Avance suave tras 2,5 s de inactividad, con pausa al interactuar y con movimiento reducido. Visor simple de una imagen y dos flechas sobre la selección filtrada. Conservar 73 referencias y regreso a la selección del home.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -34,8 +34,9 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-10 | El borde de controles y un outline exterior separado producían dobles recuadros en varias vistas. | Foco de 2px interior y del color del texto; el escenario refuerza el anillo de progreso existente. Conservar señal visible de teclado. | `index.html`, `css/mobile.css`, `css/focus-loop.css`, `css/about-journey.css`, `css/wildfolk-case.css`, `css/section-load.css`, `css/poster-wall.css` |
 | DA-11 | Archivo reservaba una franja superior para Cerrar y no disponía de un margen para una cruz independiente. | Scroll de alto completo; márgenes laterales con reserva de safe area y cierre accesible de 44px dentro del margen izquierdo. Foco inicial en la sección y primer Tab al cierre. | `css/poster-wall.css`, `index.html` |
 | DA-12 | Faltaban referencias estables y filtros para indicar qué afiches retirar. | 67 números permanentes asociados al ID, títulos en grilla/visor y panel de categorías/búsqueda con estado conservado. | `index.html`, `assets/scripts/poster-wall.js`, `css/poster-wall.css` |
-| DA-13 | Archivo esperaba que el stack saliera para comenzar a entrar, dejando dos momentos separados. | Preparar detrás del fotograma saliente y desplazar ambos con un mismo reloj/borde durante 920 ms; limpiar al cancelar o redimensionar. | `index.html`, `css/poster-wall.css` |
+| DA-13 | La apertura separaba momentos o movía proyectos y navegación rígidamente al mismo tiempo. | Proyectos primero, navegación fundida durante la llegada de columnas y controles al terminar. Recorte y desplazamiento base de grilla coordinados, con fill:both en retrasos. | `index.html`, `css/poster-wall.css` |
 | DA-14 | El área transparente del contenedor de Filtrar interceptaba clics sobre fotos en móvil. | Solo summary y panel reciben puntero; la zona sin contenido deja pasar el clic. Filtro desplazado al margen derecho. | `css/poster-wall.css` |
+| DA-15 | La copia visual incluía Cerrar de una página oculta porque solo se comprobaba el display propio del botón. | Excluir ancestros hidden y elementos sin rectángulos de layout. Verificado en Archivo y Sobre mí. | `index.html` |
 
 ## Revisión por pantalla
 
@@ -172,7 +173,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 13. Archivo / Pósters V.1 y ampliación
 
-**Último ajuste del 7 de diciembre — movimiento y visor:** una única transferencia vertical de 920 ms une salida de proyectos y entrada de Archivo, con imágenes preparadas antes de empezar y borde compartido sin hueco. Filtrar queda en el margen derecho, sobresaliendo de la grilla; su área vacía ya no bloquea clics. Autoavance de 18 px/s tras 2,5 s sin interacción, pausado por controles, visor, lectura con teclado y pestaña oculta; movimiento reducido sin autoavance.
+**Última coreografía del 7 de diciembre:** proyectos adelantados, navegación que se desvanece mientras entran los pósters y controles posteriores a la llegada. Grilla desde 180ms, desfases de 32ms por columna y botones separados 70ms; los efectos retrasados conservan su primer estado antes de empezar. La copia ya no incorpora cierres de vistas ocultas. Se mantienen autoavance, filtros, carrusel simple y referencias.
+
+**Validación:** ocho fotogramas de entrada y dos estados de comandos en 1440×900/390×844; proyecto en movimiento antes de entrar la grilla, fundido de navegación superpuesto, recorte/base alineados y controles todavía ocultos hasta completar las columnas. Transform del motor intacto, limpieza final, cierre/cancelación temprana, resize a 768×1024, apertura desde Contacto y movimiento reducido a 320×568. Regresión de Sobre mí al compartir la utilidad de copia. Sin errores JavaScript, imágenes faltantes ni overflow horizontal. Evidencia temporal en `/private/tmp/portfolio-archive-staggered-entry/`.
+
+**Base anterior del 7 de diciembre — movimiento y visor:** una única transferencia vertical de 920 ms une salida de proyectos y entrada de Archivo, con imágenes preparadas antes de empezar y borde compartido sin hueco. Filtrar queda en el margen derecho, sobresaliendo de la grilla; su área vacía ya no bloquea clics. Autoavance de 18 px/s tras 2,5 s sin interacción, pausado por controles, visor, lectura con teclado y pestaña oculta; movimiento reducido sin autoavance.
 
 **Visor vigente:** una sola imagen completa, flechas laterales de 44 px y teclado; recorrido circular de la selección filtrada, fotos incluidas, sin flechas para un único resultado. Sustitución de imagen/título tras decodificar, control de solicitudes rápidas y error/reintento explícito. Cerrar cancela pendientes y devuelve foco sin desplazar el archivo. Se conserva el visor individual de los proyectos.
 

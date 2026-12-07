@@ -31,12 +31,14 @@ body[data-study-page="posters"] .study-page::-webkit-scrollbar { display:none; }
  .poster-piece__open:is(:hover,:focus-visible) img { scale:1; }
 }
 
-/* A single vertical transfer joins the frozen outgoing scene to the archive. */
+/* Projects leave first; the archive arrives under the fading navigation. */
 body[data-archive-entering] .study-cursor { visibility:hidden; }
 .archive-entry-snapshot { position:fixed;z-index:85;inset:0;pointer-events:none; }
+.archive-entry-scene,.archive-entry-chrome { position:absolute;inset:0;pointer-events:none; }
+.archive-entry-chrome { z-index:1; }
 body[data-archive-entering] > .study-page { z-index:86; }
 body[data-archive-entering="sliding"] > .study-page { clip-path:inset(100% 0 0 0); }
-body[data-archive-entering="sliding"] .poster-wall { will-change:translate; }
+body[data-archive-entering="sliding"] :is(.archive-entry-scene,.poster-wall,.poster-column) { will-change:translate; }
 body[data-archive-entering]:not([data-archive-entering="revealing"]) > .study-page :is(.study-page-close,.poster-tools) { visibility:hidden; }
 body[data-archive-entering="preparing"][data-study-page="posters"] .study-page { visibility:hidden; }
 body[data-study-page="posters"] :is(.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta) { display:none!important; }

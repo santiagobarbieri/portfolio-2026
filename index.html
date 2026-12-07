@@ -1206,7 +1206,7 @@
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
         const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
-          .filter(source => !source.hidden && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
+          .filter(source => !source.closest('[hidden]') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources);
         // Freeze the small UI shell, including its context-dependent descendants.
         // The card scene keeps its existing classes and inline geometry.
@@ -2020,7 +2020,7 @@
         paint(); pageContent.append(form);
       }
 
-      // A shared vertical movement joins the outgoing scene to the prepared archive.
+      // Projects lead, the old navigation fades, then the settled archive reveals its controls.
       function cancelArchiveEntry() {
         const state = activeArchiveEntry;
         if (!state) return;
@@ -2035,17 +2035,23 @@
         cancelSectionLoad(activeSectionLoad, 'archive'); syncSectionLoading(); cancelCoverWait();
         setMobileMenu(false, false); stopPreview();
         const snapshot = !skipPush && !preference.matches ? snapshotSectionSource() : null;
+        let scene = null, chrome = null;
         if (snapshot) {
-          snapshot.classList.add('archive-entry-snapshot'); document.body.append(snapshot); snapshot.restoreScroll();
+          scene = el('div', 'archive-entry-scene'); chrome = el('div', 'archive-entry-chrome');
+          for (const node of [...snapshot.children]) {
+            (node.matches('.study-stage,.study-page,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
+          }
+          snapshot.append(scene, chrome); snapshot.classList.add('archive-entry-snapshot');
+          document.body.append(snapshot); snapshot.restoreScroll();
         }
         const state = { effects: new Set(), cancelled: false, timer: 0, snapshot, skipMotion: skipPush,
           controller: new AbortController(), source: pageName ? page : stage, release: null, done: null };
         state.aborted = new Promise(resolve => { state.release = resolve; });
         activeArchiveEntry = state;
         const current = () => activeArchiveEntry === state && !state.cancelled;
-        const play = (node, frames, duration, startTime) => {
+        const play = (node, frames, duration, startTime, { delay = 0, easing = 'cubic-bezier(.4,0,.2,1)' } = {}) => {
           if (!node || preference.matches || !current()) return Promise.resolve(current());
-          const effect = node.animate(frames, { duration, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+          const effect = node.animate(frames, { duration, delay, easing, fill: 'both' });
           if (startTime != null) effect.startTime = startTime;
           state.effects.add(effect);
           return effect.finished.then(() => current(), () => false);
@@ -2079,17 +2085,25 @@
             if (state.snapshot && !state.skipMotion && !preference.matches) {
               document.body.dataset.archiveEntering = 'sliding';
               const distance = innerHeight, startTime = document.timeline.currentTime;
+              const arrival = { delay: 180, easing: 'cubic-bezier(.22,.61,.36,1)' };
+              const columns = [...wall.querySelectorAll('.poster-column')];
               const moved = await Promise.all([
-                play(state.snapshot, [{ translate: '0 0' }, { translate: `0 -${distance}px` }], 920, startTime),
-                play(wall, [{ translate: `0 ${distance}px` }, { translate: '0 0' }], 920, startTime),
-                play(page, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], 920, startTime)
+                play(scene, [{ translate: '0 0' }, { translate: `0 -${distance + 24}px` }], 1080, startTime),
+                play(chrome, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -12px' }], 400, startTime, { delay: 140 }),
+                play(wall, [{ translate: `0 ${distance}px` }, { translate: '0 0' }], 1020, startTime, arrival),
+                play(page, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], 1020, startTime, arrival),
+                ...columns.map((column, index) => play(column,
+                  [{ translate: '0 56px' }, { translate: '0 0' }], 820, startTime,
+                  { delay: 180 + index * 32, easing: 'cubic-bezier(.22,.61,.36,1)' }))
               ]);
               if (!current() || moved.some(result => !result)) return false;
             }
             state.snapshot?.remove(); state.snapshot = null;
             document.body.dataset.archiveEntering = 'revealing';
-            await Promise.all([...page.querySelectorAll('.study-page-close,.poster-tools')].map(node =>
-              play(node, [{ opacity: 0 }, { opacity: 1 }], 180)));
+            const commandsStart = document.timeline.currentTime;
+            await Promise.all([...page.querySelectorAll('.study-page-close,.poster-tools')].map((node, index) =>
+              play(node, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 240, commandsStart,
+                { delay: index * 70, easing: 'cubic-bezier(.22,.61,.36,1)' })));
             return current();
           } catch {
             if (current()) closePageImmediately(true);

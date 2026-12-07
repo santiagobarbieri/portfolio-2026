@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo · apertura escalonada · 7 de diciembre de 2026
+
+Primero suben los proyectos. Los pósters entran después desde abajo, con pequeños desfases por columna, mientras se desvanece la navegación anterior. Cerrar y Filtrar aparecen únicamente cuando la grilla termina de entrar, con una llegada suave y breve.
+
+Se retira además un cierre de una vista oculta que podía aparecer en la copia de transición. Revisado en Chrome en escritorio/móvil, cancelación, resize, Contacto, movimiento reducido y apertura/cierre de Sobre mí. Sin errores de consola, recursos faltantes ni desbordes horizontales.
+
 ## Archivo · continuidad y recorrido · 7 de diciembre de 2026
 
 Los proyectos suben mientras el archivo entra desde abajo, en un único movimiento sin pausa intermedia. El filtro queda hacia el margen derecho. Tras 2,5 s sin interacción, la grilla avanza lentamente; filtros, visor, teclado y movimiento reducido conservan las pausas necesarias para leer.

@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo · proyectos primero y llegada escalonada · 7 de diciembre de 2026
+
+La nueva indicación reemplaza el movimiento idéntico y simultáneo anterior. Separar la copia saliente en contenido y navegación: los proyectos arrancan hacia arriba en t0 durante 1080ms; la navegación se desvanece desde 140ms durante 400ms, con retirada de 12px. La grilla comienza 180ms después durante 1020ms; su recorte y desplazamiento base comparten reloj/easing. Las columnas suman una entrada de 56px, desfase de 32ms y duración de 820ms, usando translate para conservar el transform del motor.
+
+Al terminar toda la llegada, revelar Cerrar y Filtrar con opacidad y 8px de desplazamiento durante 240ms, separados por 70ms. Nunca habilitar la interacción antes de finalizar los controles. Usar fill:both para que los elementos retrasados no salten desde su estado final al comenzar. Mantener la copia de fondo hasta que el archivo la cubra, sin una pausa blanca.
+
+Las copias de transición solo incluyen elementos con rectángulos pintados y sin ancestros hidden. Esto evita recuperar un Cerrar perteneciente a una página oculta. Conservar copias inert/aria-hidden sin IDs, restauración de scroll tras agrupar, cancelación, resize, acceso directo y movimiento reducido. Autoavance, filtros, visor, proyectos y sus assets conservan su comportamiento.
+
+Verificado en Chrome: ocho muestras de entrada y dos de controles en 1440×900 y 390×844, proyectos adelantados, navegación desvaneciéndose, columnas sin saltos, controles posteriores y ausencia de cierres ocultos. Escape en el arranque, resize a 768×1024, acceso desde Contacto, lectura reducida a 320×568 y regresión de apertura/cierre de Sobre mí. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
+
 ## Archivo · entrada continua, avance y visor simple · 7 de diciembre de 2026
 
 La entrada deja de separar salida del stack y llegada del archivo. Preparar la grilla y sus imágenes visibles detrás de una copia inert/aria-hidden de la vista saliente, sin IDs ni inicializadores. La copia sube un viewport y la grilla entra desde abajo durante 920ms, con el mismo startTime y easing; el recorte de la página sigue exactamente su borde común. No intercalar blanco ni un segundo fundido de contenido. Controles aparecen al completar el movimiento. Cancelación retira copia/efectos/listeners; resize o cambio de preferencia terminan la entrega. Entrada directa y movimiento reducido omiten el desplazamiento. Esta dirección reemplaza la apertura anterior por fases.
