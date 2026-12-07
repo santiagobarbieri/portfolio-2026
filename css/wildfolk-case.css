@@ -68,7 +68,7 @@ body[data-case-layout="reference"][data-case-ready="true"] :is(.study-heading,.s
 body[data-case-layout="reference"][data-case-ready="true"] .study-case-navigation { animation-delay:60ms; }
 body[data-case-layout="reference"][data-case-ready="true"] .case-top-tags { animation-delay:120ms; }
 @keyframes case-command-in { from { opacity:0; translate:0 -8px; } to { opacity:1; translate:0 0; } }
-body[data-case-layout="reference"] .study-case-navigation button:focus-visible { width:var(--destination-width,160px); background:var(--destination-color); color:var(--destination-ink); outline:2px solid #111; outline-offset:3px; }
+body[data-case-layout="reference"] .study-case-navigation button:focus-visible { width:var(--destination-width,160px); background:var(--destination-color); color:var(--destination-ink); outline:2px solid currentColor; outline-offset:-2px; }
 body[data-case-layout="reference"] .study-case-navigation button:focus-visible .case-nav__default { opacity:0; }
 body[data-case-layout="reference"] .study-case-navigation button:focus-visible .case-nav__destination { position:static; grid-area:1/1; max-width:100%; white-space:normal; opacity:1; }
 @media(hover:hover) and (pointer:fine) {

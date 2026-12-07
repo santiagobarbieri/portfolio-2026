@@ -1,8 +1,8 @@
 /* Pósters occupy the same white canvas as the project stack. */
-body[data-study-page="posters"] { background:#fff; }
+body[data-study-page="posters"] { --poster-margin:max(clamp(60px,5vw,96px),calc(44px + env(safe-area-inset-left,0px)),calc(44px + env(safe-area-inset-right,0px)));background:#fff; }
 body[data-study-page="posters"] .study-page {
- inset:calc(var(--shell-top) + var(--ui-box-height) + 24px) var(--shell-edge) 0;
- padding:0 0 24px;color:#111;background:#fff;
+ inset:0 var(--poster-margin);
+ padding:0;color:#111;background:#fff;
  scroll-behavior:auto;overscroll-behavior:contain;scrollbar-width:none;
 }
 body[data-study-page="posters"] .study-page::-webkit-scrollbar { display:none; }
@@ -13,12 +13,12 @@ body[data-study-page="posters"] .study-page::-webkit-scrollbar { display:none; }
 .poster-piece__open { display:block;width:100%;padding:0;border:0;background:transparent;overflow:hidden; }
 .poster-piece__open img { display:block;width:100%;height:auto;max-width:100%;transition:scale 240ms cubic-bezier(.2,.7,.2,1); }
 .poster-piece__open:is(:hover,:focus-visible) img { scale:1.025; }
-.poster-piece__open:focus-visible { outline:2px solid #111;outline-offset:4px; }
+.poster-piece__open:focus-visible { outline:2px solid currentColor;outline-offset:-2px; }
 .poster-piece figcaption { margin:10px 0 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere; }
 .poster-wall__empty { margin:60px auto;font-size:18px;color:#666; }
 .study-submenu button:disabled { opacity:.5;cursor:default; }
 @media(max-width:700px) {
- body[data-study-page="posters"] .study-page { inset:calc(76px + env(safe-area-inset-top,0px)) 12px 0;padding-bottom:20px; }
+ body[data-study-page="posters"] { --poster-margin:max(44px,calc(44px + env(safe-area-inset-left,0px)),calc(44px + env(safe-area-inset-right,0px))); }
  .poster-wall { gap:16px; }
  .poster-band { gap:24px; }
  .poster-piece figcaption { font-size:12px; }
@@ -35,20 +35,21 @@ body[data-archive-entering="preparing"] .study-stage { visibility:hidden!importa
 body[data-archive-entering="preparing"][data-study-page="posters"] .study-page { visibility:hidden; }
 body[data-study-page="posters"] :is(.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta) { display:none!important; }
 body[data-study-page="posters"] .study-page > .study-page-close {
- display:flex;align-items:center;justify-content:space-between;gap:16px;
- top:var(--shell-top);left:var(--shell-edge);right:auto;z-index:80;
- box-sizing:border-box;width:var(--ui-box-width);height:var(--ui-box-height);min-height:0;
- padding:4px 8px;margin:0;border:1px solid #111;background:#fff;color:#111;
- font:inherit;font-size:var(--ui-box-font);line-height:1.15;text-transform:uppercase;
- transition:translate 180ms;
+ display:flex;align-items:center;justify-content:center;
+ top:max(16px,env(safe-area-inset-top,0px));
+ left:max(env(safe-area-inset-left,0px),calc((var(--poster-margin) - 44px)/2));right:auto;z-index:80;
+ box-sizing:border-box;width:44px;height:44px;min-height:44px;
+ padding:0;margin:0;border:0;background:transparent;color:#111;
+ font:inherit;line-height:1;transition:translate 180ms;
 }
+/* Keep the accessible name while displaying only the close cross in the gutter. */
+body[data-study-page="posters"] .study-page-close > span:first-child {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+body[data-study-page="posters"] .study-page-close > span:last-child { font-size:28px;transition:rotate 180ms; }
 body[data-study-page="posters"] .study-page-close:is(:hover,:focus-visible) { translate:0 -2px; }
-body[data-study-page="posters"] .study-page-close:focus-visible { outline:2px solid #111;outline-offset:3px; }
-body[data-study-page="posters"] .study-page-close > span:last-child { transition:rotate 180ms; }
+body[data-study-page="posters"] .study-page-close:focus-visible { outline:2px solid currentColor;outline-offset:-2px; }
 body[data-study-page="posters"] .study-page-close:is(:hover,:focus-visible) > span:last-child { rotate:90deg; }
-@media(max-width:700px) {
- body[data-study-page="posters"] .study-page > .study-page-close { top:calc(20px + env(safe-area-inset-top,0px));left:12px;min-height:36px; }
-}
 @media(prefers-reduced-motion:reduce) {
  body[data-study-page="posters"] .study-page-close,body[data-study-page="posters"] .study-page-close > span:last-child { transition:none; }
 }

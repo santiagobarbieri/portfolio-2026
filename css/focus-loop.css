@@ -12,8 +12,8 @@
 .nav-progress{position:relative;width:44px;height:44px;display:grid;place-items:center;flex:none;--ring-a:var(--ink);--ring-b:color-mix(in srgb,var(--ink) 16%,var(--bg))}
 .nav-progress>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg);fill:none;stroke-width:1.8}
 /* Keep keyboard focus local to the navigation, never around the viewport. */
-.study-stage:focus-visible ~ .nav-controls .nav-progress { outline:1px solid var(--ink); outline-offset:4px; border-radius:50%; }
-.study-stage:focus-visible ~ .study-mobile-caption .study-mobile-selector { outline:1px solid #111; outline-offset:3px; }
+.study-stage:focus-visible ~ .nav-controls .nav-progress .ring-track { stroke:var(--ink);stroke-width:3; }
+.study-stage:focus-visible ~ .study-mobile-caption .study-mobile-selector { outline:2px solid currentColor; outline-offset:-2px; }
 .nav-progress .ring-track{stroke:var(--ring-b)}
 .nav-progress .ring-value{stroke:var(--ring-a);stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:100;transition:none}
 .nav-controls #closeFocus{position:absolute;inset:5px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);opacity:1;transition:opacity 180ms}
@@ -52,7 +52,7 @@
 body[data-study-page] .nav-controls,body[data-study-page] .focus-meta,body[data-project-transition] .nav-controls,body[data-project-transition] .focus-meta,body[data-section-loading]:not([data-section-underlay]) .nav-controls,body[data-section-loading]:not([data-section-underlay]) .focus-meta,body[data-mobile-menu="open"] .nav-controls,body[data-mobile-menu="open"] .focus-meta {visibility:hidden!important;pointer-events:none!important;}
 @media(max-width:700px){.focus-meta{grid-template-columns:50px 1fr;gap:6px}.focus-meta h2{font-size:17px}.focus-meta p{font-size:13px}.focus-kind{grid-column:2;text-align:left}}
 
-.study-plane__face,.focus-meta,.nav-controls button { border:0!important; outline-offset:3px; }
+.study-plane__face,.focus-meta,.nav-controls button { border:0!important; outline-offset:-2px; }
 
 /* All directional actions share the navigation's corner, without a shaft. */
 .ui-arrow {display:inline-block;width:12px;height:12px;flex:none;vertical-align:middle;stroke-width:1;transform-origin:center;}

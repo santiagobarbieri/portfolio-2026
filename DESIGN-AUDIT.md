@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo de afiches: lienzo blanco a todo el ancho disponible. Tras el empuje del stack se retira la interfaz y aparece la grilla, sin corredor. Solo Cerrar, sin búsqueda/densidad/contador. Mantener scroll continuo, imágenes ampliables y retorno directo a la selección. Verificado en Chrome de 320 a 1920px sin errores ni desbordes.
+- Archivo de afiches, actualizado el 7 de diciembre: lienzo blanco a toda la altura, con márgenes laterales ampliados y cruz fija dentro del margen izquierdo. Tras el empuje del stack se retira la interfaz y aparece la grilla, sin corredor. Sin caja de Cerrar, búsqueda, densidad ni contador. Mantener scroll continuo, imágenes ampliables y retorno directo a la selección. Verificado en Chrome de 320 a 1920px y con safe area lateral emulada, sin errores ni desbordes. Foco de teclado único e interior en toda la interfaz.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -31,6 +31,8 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-07 | Una búsqueda sin resultados conservaba la altura de las tres bandas anteriores y dejaba un recorrido vacío. | Reiniciar altura y período del loop en el estado vacío; usar «1 columna» en el contador singular. | `assets/scripts/poster-wall.js`, `index.html` |
 | DA-08 | El foco del carrusel dibujaba un marco negro alrededor de todo el viewport. | Quitar el contorno del escenario y mostrar el foco de teclado sobre el control de navegación, conservando el foco visible de botones. | `index.html`, `css/focus-loop.css` |
 | DA-09 | En Sobre mí, al pasar de `clip-path:url(...)` a `none`, los títulos con z-index propio escapaban de su escena y seguían encima del portal siguiente. Reproducido en «Mi trabajo» y «Gustos». | Contexto de apilamiento permanente por escena y orden ascendente explícito. La máscara cubre todo el contenido saliente como una sola capa. | `assets/scripts/about-journey.js`, `css/about-journey.css` |
+| DA-10 | El borde de controles y un outline exterior separado producían dobles recuadros en varias vistas. | Foco de 2px interior y del color del texto; el escenario refuerza el anillo de progreso existente. Conservar señal visible de teclado. | `index.html`, `css/mobile.css`, `css/focus-loop.css`, `css/about-journey.css`, `css/wildfolk-case.css`, `css/section-load.css`, `css/poster-wall.css` |
+| DA-11 | Archivo reservaba una franja superior para Cerrar y no disponía de un margen para una cruz independiente. | Scroll de alto completo; márgenes laterales con reserva de safe area y cierre accesible de 44px dentro del margen izquierdo. Foco inicial en la sección y primer Tab al cierre. | `css/poster-wall.css`, `index.html` |
 
 ## Revisión por pantalla
 
@@ -167,11 +169,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 13. Archivo / Pósters V.1 y ampliación
 
-**Presentación vigente:** 67 afiches personales, búsqueda, cuatro/seis columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
+**Presentación vigente, 7 de diciembre:** 67 afiches personales sobre blanco, cuatro columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Scroll de alto completo y márgenes laterales ampliados; cruz de cierre de 44px dentro del margen izquierdo. Sin búsqueda, selector de densidad, contador ni navegación global. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
 
-**Corregido:** búsqueda y densidad coherentes al reabrir, altura del estado sin resultados y singular del contador.
+**Corregido:** doble recuadro, franja superior vacía y espacio insuficiente para el cierre. Margen protegido también con safe area lateral; al entrar el foco anuncia la sección y Tab alcanza la cruz, sin outline exterior.
 
-**Revisado:** resultado filtrado, búsqueda sin resultados, cambio de densidad y cierre de ampliación con Escape.
+**Revisado:** 320×568, 390×844, 768×1024, 1024×768, 1440×900 y 1920×1080 en Chrome; safe area lateral emulada de 47px en vertical/horizontal, foco de teclado, scroll, ampliación con Escape y cierre con proyecto seleccionado conservado. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Evidencia temporal en `/private/tmp/portfolio-archive-gutters/`. Safari y dispositivos físicos pendientes.
 
 **Pendiente curatorial:** revisar nombres, duplicados y derechos de las piezas incorporadas en la búsqueda de carpetas. Separar versiones intencionales de exportaciones repetidas. No borrar originales ni mover assets por una búsqueda de texto aislada: algunas rutas se generan desde datos.
 

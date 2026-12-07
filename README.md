@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo a toda altura · 7 de diciembre de 2026
+
+Archivo usa todo el alto de la pantalla, con márgenes laterales más amplios y una cruz fija dentro del margen izquierdo. Se retira la caja de Cerrar. Los controles del portfolio conservan un único indicador de foco interior al usar el teclado, sin dobles recuadros.
+
+Comprobados scroll, ampliación, cierre con selección conservada, teclado y movimiento reducido en Chrome entre 320 y 1920px; márgenes con safe area lateral emulada en vertical/horizontal. Build sin errores, sin recursos faltantes ni desbordes horizontales. Safari y dispositivos físicos pendientes.
+
 ## Archivo de afiches · lienzo blanco · 6 de diciembre de 2026
 
 Los pósters ocupan el lienzo blanco que deja el stack, sin barra lateral, búsqueda, selector de columnas ni contador. Solo queda Cerrar. Se mantienen la entrada por empuje, el scroll continuo, la ampliación y el regreso directo al proyecto seleccionado. Cuatro columnas en escritorio y dos en móvil.

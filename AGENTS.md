@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo a toda altura y foco único · 7 de diciembre de 2026
+
+La última indicación elimina los dobles recuadros de foco en toda la interfaz. Usar un solo trazo interior de 2px con currentColor en botones, menús, formularios y visor; mantener una señal visible al navegar con teclado. El foco del escenario se comunica reforzando el anillo existente del progreso, sin otro círculo ni marco alrededor del viewport.
+
+Pósters recorre de arriba a abajo todo el viewport, sin reservar una franja superior. Ampliar los márgenes laterales: 60–96px en escritorio y 44px en móvil, sumando la reserva necesaria de safe area lateral para contener un objetivo táctil de 44px. El único cierre visible es una cruz fija en el margen izquierdo, sin caja permanente ni texto visible; conservar su nombre accesible Cerrar. Al entrar, enfocar la sección para anunciar su nombre y permitir que Tab llegue al cierre, sin recuadro automático sobre la cruz.
+
+Conservar fondo blanco, cuatro columnas en escritorio/dos en móvil, scroll continuo amortiguado, ampliación y regreso directo al proyecto seleccionado. Verificado en Chrome de 320 a 1920px, también con safe areas laterales emuladas de 47px en vertical y horizontal; cierre fuera de los afiches, altura completa, foco de teclado en inicio/Contacto/Sobre mí/proyectos/visor, scroll y movimiento reducido. Build correcto, sin errores JavaScript, recursos faltantes ni overflow horizontal en las vistas probadas. Safari y dispositivos físicos pendientes.
+
 ## Archivo de afiches · lienzo blanco sin herramientas · 6 de diciembre de 2026
 
 Archivo → Pósters V.1 ocupa el mismo lienzo blanco del inicio, a todo el ancho disponible con márgenes del shell. El stack sube y luego se desvanece la interfaz antes de revelar los afiches. Sin corredor ni cargador intermedio. Preparar las imágenes visibles antes de revelar y limpiar efectos al interrumpir.

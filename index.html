@@ -17,7 +17,7 @@
     button, summary { cursor: pointer; }
     button { color: inherit; border: 0; background: transparent; padding: 0; }
     button, summary { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 1px solid #111; outline-offset: 4px; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
     ::selection { color: #fff; background: #111; }
     .study-heading { position: fixed; z-index: 5; top: 46px; left: 16px; display: flex; align-items: center; gap: 9px; margin: 0; font-size: 12px; line-height: 16px; font-weight: 400; text-transform: uppercase; }
     .study-mark { display: block; flex: 0 0 auto; width: 17px; height: 17px; color: #111; transform-origin: center; transition: transform 260ms var(--ui-ease); }
@@ -2017,7 +2017,7 @@
           } finally {
             if (current()) {
               cancelArchiveEntry(); syncSectionLoading();
-              if (pageName === 'posters') page.querySelector('.study-page-close').focus({ preventScroll: true });
+              if (pageName === 'posters') page.focus({ preventScroll: true });
             }
           }
         })();

@@ -85,8 +85,8 @@
 }
 
 .study-section-loader__actions button:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -18,7 +18,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-close:is(:hover,:focus-visible),.about-model-return:is(:hover,:focus-visible) { translate:0 -2px; }
 .about-model-close > span:last-child { transition:rotate 180ms; }
 .about-model-close:is(:hover,:focus-visible) > span:last-child { rotate:90deg; }
-.about-model-close:focus-visible,.about-model-return:focus-visible { outline:2px solid #111;outline-offset:3px; }
+.about-model-close:focus-visible,.about-model-return:focus-visible { outline:2px solid currentColor;outline-offset:-2px; }
 .about-model-progress { position:absolute;left:calc(50% - 22px);bottom:max(20px,env(safe-area-inset-bottom));background:var(--about-paper);border-radius:50%;color:var(--about-ink);--ring-a:#111;--ring-b:#ccc; }
 .about-model-progress__value { font-size:14px;line-height:1;font-variant-numeric:tabular-nums; }
 .about-model-chapter { position:absolute;left:calc(50% + 34px);bottom:max(33px,calc(env(safe-area-inset-bottom) + 13px));max-width:145px;padding:2px 4px;background:var(--about-paper);font-size:12px;line-height:1.25;color:#555; }
