@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo directo y mixto · 7 de diciembre de 2026
+
+Archivo abre la grilla con un clic, sin desplegable. Los 67 pósters y las seis fotos de Zapallar se muestran intercalados, con filtros Pósters/Fotografía además de los temas existentes. Los números de pósters se conservan y las fotos usan #068–#073. Las rutas anteriores de Archivo, Pósters y Fotos llegan a la misma vista.
+
+Verificados acceso directo en móvil/escritorio, filtros, referencias, ampliación, scroll, cierre y movimiento reducido. 73 piezas, sin errores JavaScript, imágenes faltantes ni overflow horizontal en Chrome a 320, 390 y 1440px. Safari y dispositivos físicos pendientes.
+
 ## Pósters · filtros para la selección · 7 de diciembre de 2026
 
 Filtrar permite recorrer Todos, Cine, Música, Literatura y Gráfica, buscar por título o número y restablecer la selección. Cada afiche muestra un número permanente junto a su título, también al ampliar: por ejemplo, #002 · Carrie. Las referencias se conservan al filtrar y cuando se retiren piezas; los filtros se recuerdan al cerrar/reabrir en la misma visita.

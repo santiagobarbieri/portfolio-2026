@@ -1,4 +1,4 @@
-/* Pósters V.1 — native scrolling with independent, damped column lag.
+/* Mixed archive — native scrolling with independent, damped column lag.
    Artworks keep their proportions. Three bounded bands make a seamless loop. */
 (() => {
   window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive, initialDensity=4, initialQuery='', initialCategory='all', beforeRender=()=>{}}) => {
@@ -17,7 +17,7 @@
       rebuilding=true; cancelAnimationFrame(frame); frame=0;visible.disconnect();beforeRender();root.replaceChildren();columns=[];
       const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
       const selection=items.filter(item=>
-        (category==='all'||item.posterCategory===category)&&
+        (category==='all'||(category==='posters'?item.kind==='poster':item.posterCategory===category))&&
         (number?item.posterNumber===Number(number[1]):normalize(`${item.name||''} ${item.alt||''}`).includes(needle))
       );
       const count=Math.min(narrow.matches?2:density,Math.max(1,selection.length));
@@ -25,7 +25,7 @@
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
       if(!selection.length){
         period=0;last=0;lastScroll=0;root.style.height='auto';
-        const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No hay pósters con esos filtros.';
+        const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No hay piezas con esos filtros.';
         root.append(empty);scroller.scrollTop=0;rebuilding=false;return;
       }
       const pools=Array.from({length:count},()=>[]), heights=Array(count).fill(0);
@@ -65,9 +65,9 @@
       lastScroll=scroller.scrollTop;last=0;rebuilding=false;
     }
     function piece(item) {
-      const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;
+      const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.archiveKind=item.kind;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;
       const button=document.createElement('button');button.type='button';button.className='poster-piece__open';button.tabIndex=-1;
-      button.setAttribute('aria-label',`Ampliar póster ${reference(item)} · ${item.name||'Sin título'}`);button.setAttribute('aria-haspopup','dialog');
+      button.setAttribute('aria-label',`Ampliar ${item.kind==='photo'?'fotografía':'póster'} ${reference(item)} · ${item.name||'Sin título'}`);button.setAttribute('aria-haspopup','dialog');
       const thumb=item.thumbnail||item;const image=makeImage({src:thumb.src,alt:item.alt||item.name,w:thumb.w,h:thumb.h});
       if(item.preview){image.srcset=`${thumb.src} ${thumb.w}w, ${item.preview.src} ${item.preview.w}w`;image.sizes=`${Math.ceil(root.clientWidth/Number(root.dataset.columns))}px`;}
       button.append(image);

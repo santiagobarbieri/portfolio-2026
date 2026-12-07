@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo directo · fotos y pósters mezclados · 7 de diciembre de 2026
+
+Archivo es un botón directo: retirar el desplegable Pósters/Fotografía y el candado. El destino conserva la entrada por empuje del stack, pero presenta una sola grilla con los 67 pósters y las seis fotos existentes de Zapallar intercaladas. Esta solicitud reemplaza la restricción anterior de Fotografía bloqueada y la separación por vistas. No incorporar las tapas de libros del catálogo histórico.
+
+Conservar #001–#067 de los afiches; las fotos tienen referencias permanentes #068–#073, títulos Zapallar — Fotografía 01–06 y categoría photography. Mantener originales, proporciones y orden relativo de cada serie. Los filtros incluyen Todos, Pósters, Fotografía y los temas existentes, con búsqueda por título/número y conteo de piezas. Conservar ampliación con referencia, márgenes, cierre, teclado y movimiento reducido.
+
+El título público es Archivo. Las rutas view=archive/posters/photos abren el mismo archivo mixto; posters permanece como nombre interno compatible del renderer y del CSS. No recuperar una segunda vista fotográfica ni su bloqueo anterior. Verificado en Chrome: acceso con un clic desde escritorio/móvil, 73 referencias únicas, foto visible en el primer encuadre, filtros por tipo/tema, búsqueda, ampliación de foto, scroll, cierre conservando proyecto y tres aliases de ruta. Sin errores JavaScript, imágenes faltantes ni overflow horizontal a 320, 390 y 1440px; movimiento reducido conserva todas las piezas. Safari y dispositivos físicos pendientes.
+
 ## Pósters · filtros y referencias para curar · 7 de diciembre de 2026
 
 Santiago vuelve a habilitar filtros para seleccionar qué afiches conservar. Esta solicitud reemplaza la restricción anterior de Archivo sin búsqueda/filtros; mantener retirados densidad, navegación global y demás herramientas. Panel Filtrar compacto y desplegable, monocromático: Todos, Cine, Música, Literatura y Gráfica, búsqueda por título o número y Restablecer. El estado se conserva al cerrar/reabrir en la misma visita. Escape cierra primero el panel si tiene el foco, luego Archivo; el visor conserva su propio cierre.

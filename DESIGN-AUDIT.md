@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo de afiches, actualizado el 7 de diciembre: lienzo blanco a toda la altura, márgenes ampliados y cruz fija a la izquierda. El panel Filtrar vuelve por pedido de Santiago para curar la selección: Todos/Cine/Música/Literatura/Gráfica y búsqueda por título o número permanente. Mantener scroll continuo, imágenes ampliables y retorno directo a la selección; sin densidad ni navegación global. Verificado en Chrome de 320 a 1920px sin errores ni desbordes. Foco de teclado único e interior en toda la interfaz.
+- Archivo, actualizado el 7 de diciembre: botón directo sin desplegable; grilla mixta de 67 pósters y seis fotos de Zapallar, intercalados. Lienzo blanco a toda altura, márgenes ampliados y cruz fija a la izquierda. Filtros Todos/Pósters/Fotografía/Cine/Música/Literatura/Gráfica y búsqueda por referencia permanente. Mantener scroll, ampliación y regreso a la selección. Sin densidad ni navegación global.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -14,7 +14,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
 - Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Superficies y detalles monocromáticos, firma, cierre y progreso persistentes. Entrar funde la vista anterior hacia el retrato sobre gris; cerrar baja la vista existente para revelar el loop.
-- Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre Pósters V.1; Fotografía sigue bloqueada por decisión del usuario.
+- Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre directamente la grilla mixta de pósters y fotos, sin vista fotográfica separada.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
 
@@ -170,7 +170,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 13. Archivo / Pósters V.1 y ampliación
 
-**Presentación vigente, 7 de diciembre:** 67 afiches personales numerados sobre blanco, cuatro columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Scroll de alto completo y márgenes laterales ampliados; cruz de cierre de 44px dentro del margen izquierdo. Filtrar despliega categorías (Cine, Música, Literatura y Gráfica), búsqueda por título/número, resultados y Restablecer; recuerda el estado al volver durante la misma visita. Sin selector de densidad ni navegación global. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
+**Última dirección, 7 de diciembre:** acceso directo desde el botón Archivo, sin desplegable ni Fotografía bloqueada. Una sola grilla mezcla 67 pósters y seis fotos existentes de Zapallar. Referencias #001–#067 conservadas; #068–#073 para las fotos. El filtro Pósters reúne los afiches y Fotografía las seis fotos; Todos vuelve a la mezcla. Las tapas históricas siguen fuera de esta selección. Las rutas view=archive/posters/photos convergen en la misma vista.
+
+**Verificación de la mezcla:** Chrome 1440×900 y 390×844, apertura con un clic (incluido menú móvil), primera foto visible sin buscarla, 73 IDs/números únicos, filtros, búsqueda de #068 y #002, original de foto ampliado con título, scroll y cierre conservando selección. Comprobados los tres aliases, 320×568 y movimiento reducido. Sin errores de consola, recursos faltantes ni overflow horizontal. Evidencia temporal en `/private/tmp/portfolio-mixed-archive/`.
+
+**Base previa a la mezcla:** 67 afiches personales numerados sobre blanco, cuatro columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Scroll de alto completo y márgenes laterales ampliados; cruz de cierre de 44px dentro del margen izquierdo. Filtrar despliega categorías (Cine, Música, Literatura y Gráfica), búsqueda por título/número, resultados y Restablecer; recuerda el estado al volver durante la misma visita. Sin selector de densidad ni navegación global. Movimiento reducido conserva una grilla estática y finita. La dirección posterior incorpora únicamente las seis fotos a esta selección; las tapas históricas permanecen fuera.
 
 **Curación habilitada:** #001–#067 son referencias explícitas permanentes, asociadas al ID del afiche y visibles en grilla y visor. Al retirar piezas no renumerar las restantes ni borrar originales. La clasificación conservadora reúne 17 piezas de Cine, 8 de Música, 4 de Literatura y 38 de Gráfica; este último grupo admite temas ambiguos sin inventar atribuciones.
 
@@ -182,7 +186,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Pendiente curatorial:** revisar nombres, duplicados y derechos de las piezas incorporadas en la búsqueda de carpetas. Separar versiones intencionales de exportaciones repetidas. No borrar originales ni mover assets por una búsqueda de texto aislada: algunas rutas se generan desde datos.
 
-**Pendiente de rendimiento:** comprobar carga en móvil real y la selección de `srcset` en pantallas densas. No cargar originales de todos los afiches para construir la grilla. Fotografía permanece cerrada.
+**Pendiente de rendimiento:** comprobar carga en móvil real y la selección de `srcset` en pantallas densas. No cargar originales de todos los afiches para construir la grilla. Las seis fotos existentes ya forman parte de Archivo; cualquier ampliación de la selección fotográfica requiere una nueva selección de contenido.
 
 ## Pendientes transversales, en orden
 
