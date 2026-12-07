@@ -14,7 +14,9 @@ body[data-study-page="posters"] .study-page::-webkit-scrollbar { display:none; }
 .poster-piece__open img { display:block;width:100%;height:auto;max-width:100%;transition:scale 240ms cubic-bezier(.2,.7,.2,1); }
 .poster-piece__open:is(:hover,:focus-visible) img { scale:1.025; }
 .poster-piece__open:focus-visible { outline:2px solid currentColor;outline-offset:-2px; }
-.poster-piece figcaption { margin:10px 0 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere; }
+.poster-piece figcaption { display:flex;align-items:baseline;gap:10px;margin:10px 0 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere; }
+.poster-piece__number { flex:none;font-variant-numeric:tabular-nums;color:#666; }
+.poster-piece__title { min-width:0; }
 .poster-wall__empty { margin:60px auto;font-size:18px;color:#666; }
 .study-submenu button:disabled { opacity:.5;cursor:default; }
 @media(max-width:700px) {
@@ -52,4 +54,42 @@ body[data-study-page="posters"] .study-page-close:focus-visible { outline:2px so
 body[data-study-page="posters"] .study-page-close:is(:hover,:focus-visible) > span:last-child { rotate:90deg; }
 @media(prefers-reduced-motion:reduce) {
  body[data-study-page="posters"] .study-page-close,body[data-study-page="posters"] .study-page-close > span:last-child { transition:none; }
+}
+
+/* Optional curation controls float above the canvas; the wall keeps its full height. */
+.poster-tools {
+ position:fixed;z-index:79;top:max(16px,env(safe-area-inset-top,0px));right:var(--poster-margin);
+ width:min(360px,calc(100vw - var(--poster-margin)*2));max-height:calc(100dvh - 32px);color:#111;
+}
+.poster-tools__trigger {
+ display:flex;align-items:center;gap:12px;box-sizing:border-box;width:var(--ui-box-width);max-width:100%;
+ min-height:var(--ui-box-height);margin-left:auto;padding:4px 8px;border:1px solid #111;background:#fff;
+ font-size:var(--ui-box-font);line-height:1.15;list-style:none;
+}
+.poster-tools__trigger::-webkit-details-marker { display:none; }
+.poster-tools__count { margin-left:auto;font-variant-numeric:tabular-nums;color:#666; }
+.poster-tools__icon { font-size:18px;line-height:1;transition:rotate 180ms; }
+.poster-tools[open] .poster-tools__icon { rotate:45deg; }
+.poster-tools__trigger[data-filtered="true"] { color:#fff;background:#111; }
+.poster-tools__trigger[data-filtered="true"] .poster-tools__count { color:#ccc; }
+.poster-tools__panel { box-sizing:border-box;max-height:calc(100dvh - 100px);overflow-y:auto;padding:12px;border:1px solid #111;background:#fff; }
+.poster-tools__label { display:block;margin-bottom:6px;font-size:12px;line-height:1.4; }
+.poster-tools__search { box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:inherit;font-size:14px; }
+.poster-tools__categories { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0; }
+.poster-tools__category { min-height:var(--ui-box-height);padding:6px 8px;border:1px solid #111;background:#fff;color:#111;font:inherit;font-size:var(--ui-box-font);line-height:1.2;text-align:left; }
+.poster-tools__category[aria-pressed="true"] { background:#111;color:#fff; }
+.poster-tools__footer { display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 12px; }
+.poster-tools__results { margin:0;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums; }
+.poster-tools__reset { min-height:36px;font:inherit;font-size:12px; }
+.poster-tools__reset:disabled { color:#888;cursor:default; }
+.poster-tools__category:not(:disabled):hover,.poster-tools__reset:not(:disabled):hover { translate:0 -1px; }
+body[data-study-page="posters"] .study-lightbox-caption { position:absolute;bottom:max(20px,env(safe-area-inset-bottom,0px));left:var(--poster-margin);right:var(--poster-margin);margin:0;font-size:13px;line-height:1.4;text-align:center;overflow-wrap:anywhere; }
+body[data-archive-entering="preparing"] .poster-tools { visibility:hidden; }
+@media(max-width:700px) {
+ .poster-tools__trigger,.poster-tools__category { min-height:44px; }
+ .poster-tools__panel { padding:10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .poster-tools__icon { transition:none; }
+ .poster-tools__category:not(:disabled):hover,.poster-tools__reset:not(:disabled):hover { translate:none; }
 }

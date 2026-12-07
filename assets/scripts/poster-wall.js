@@ -1,31 +1,37 @@
 /* Pósters V.1 — native scrolling with independent, damped column lag.
    Artworks keep their proportions. Three bounded bands make a seamless loop. */
 (() => {
-  window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive, initialDensity=4, initialQuery=''}) => {
+  window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive, initialDensity=4, initialQuery='', initialCategory='all', beforeRender=()=>{}}) => {
     const controller = new AbortController(), {signal} = controller;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = matchMedia('(max-width: 700px)');
-    let density=initialDensity, query=initialQuery, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
+    let density=initialDensity, query=initialQuery, category=initialCategory, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
     let resizeFrame=0, width=0;
+    const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+    const reference=item=>`#${String(item.posterNumber).padStart(3,'0')}`;
     const visible = new IntersectionObserver(entries => entries.forEach(({target,isIntersecting}) => {
       target.querySelector('button').tabIndex=isIntersecting?0:-1;
     }), {root:scroller,rootMargin:'0px',threshold:.05});
     function render() {
       if(disposed)return;
-      rebuilding=true; cancelAnimationFrame(frame); frame=0;visible.disconnect();root.replaceChildren();columns=[];
-      const needle=query.trim().toLocaleLowerCase('es');
-      const selection=items.filter(item=>`${item.name||''} ${item.alt||''}`.toLocaleLowerCase('es').includes(needle));
+      rebuilding=true; cancelAnimationFrame(frame); frame=0;visible.disconnect();beforeRender();root.replaceChildren();columns=[];
+      const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
+      const selection=items.filter(item=>
+        (category==='all'||item.posterCategory===category)&&
+        (number?item.posterNumber===Number(number[1]):normalize(`${item.name||''} ${item.alt||''}`).includes(needle))
+      );
       const count=Math.min(narrow.matches?2:density,Math.max(1,selection.length));
-      onResults({total:selection.length,columns:count,density});
+      onResults({total:selection.length,available:items.length,columns:count,density,category,query});
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
       if(!selection.length){
         period=0;last=0;lastScroll=0;root.style.height='auto';
-        const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No encontré afiches con esa búsqueda.';
+        const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No hay pósters con esos filtros.';
         root.append(empty);scroller.scrollTop=0;rebuilding=false;return;
       }
       const pools=Array.from({length:count},()=>[]), heights=Array(count).fill(0);
       // Assign to the shortest column; staggered starts prevent a row-like rhythm.
-      const colWidth=(root.clientWidth-(count-1)*20)/count;
+      const gap=parseFloat(getComputedStyle(root).columnGap)||0;
+      const colWidth=(root.clientWidth-(count-1)*gap)/count;
       selection.forEach(item=>{const col=heights.indexOf(Math.min(...heights));pools[col].push(item);heights[col]+=colWidth*item.h/item.w+62;});
       pools.forEach((pool,col)=>{
         if(!pool.length)pool.push(selection[col%selection.length]);
@@ -59,14 +65,17 @@
       lastScroll=scroller.scrollTop;last=0;rebuilding=false;
     }
     function piece(item) {
-      const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;
+      const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;
       const button=document.createElement('button');button.type='button';button.className='poster-piece__open';button.tabIndex=-1;
-      button.setAttribute('aria-label',`Ampliar ${item.name||'afiche'}`);button.setAttribute('aria-haspopup','dialog');
+      button.setAttribute('aria-label',`Ampliar póster ${reference(item)} · ${item.name||'Sin título'}`);button.setAttribute('aria-haspopup','dialog');
       const thumb=item.thumbnail||item;const image=makeImage({src:thumb.src,alt:item.alt||item.name,w:thumb.w,h:thumb.h});
-      if(item.preview){image.srcset=`${thumb.src} ${thumb.w}w, ${item.preview.src} ${item.preview.w}w`;image.sizes=`${Math.ceil(root.clientWidth/(narrow.matches?2:density))}px`;}
+      if(item.preview){image.srcset=`${thumb.src} ${thumb.w}w, ${item.preview.src} ${item.preview.w}w`;image.sizes=`${Math.ceil(root.clientWidth/Number(root.dataset.columns))}px`;}
       button.append(image);
       button.addEventListener('click',()=>openImage(item));
-      const caption=document.createElement('figcaption');caption.textContent=item.name||'Sin título';
+      const caption=document.createElement('figcaption');
+      const number=document.createElement('span');number.className='poster-piece__number';number.textContent=reference(item);
+      const title=document.createElement('span');title.className='poster-piece__title';title.textContent=item.name||'Sin título';
+      caption.append(number,title);
       figure.append(button,caption);return figure;
     }
     function tick(now) {
@@ -99,6 +108,8 @@
     return {
       setDensity(value){density=value;render()},
       setQuery(value){query=value;render()},
+      setCategory(value){category=value;render()},
+      setFilters(value){query=value.query??query;category=value.category??category;render()},
       destroy(){disposed=true;controller.abort();observer.disconnect();visible.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);}
     };
   };

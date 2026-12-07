@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Pósters · filtros y referencias para curar · 7 de diciembre de 2026
+
+Santiago vuelve a habilitar filtros para seleccionar qué afiches conservar. Esta solicitud reemplaza la restricción anterior de Archivo sin búsqueda/filtros; mantener retirados densidad, navegación global y demás herramientas. Panel Filtrar compacto y desplegable, monocromático: Todos, Cine, Música, Literatura y Gráfica, búsqueda por título o número y Restablecer. El estado se conserva al cerrar/reabrir en la misma visita. Escape cierra primero el panel si tiene el foco, luego Archivo; el visor conserva su propio cierre.
+
+Los 67 afiches tienen posterNumber explícito y permanente (1–67) y posterCategory en archiveItems. Mostrar #001 + título bajo cada imagen, en su nombre accesible y al ampliar. El número pertenece al ID: nunca recalcular desde posición, filtro, columna o cantidad restante. Al retirar piezas en futuras selecciones, conservar números e IDs de las demás y sus originales. Los temas dudosos quedan en Gráfica sin inventar atribuciones. No mezclar libros/fotografías del catálogo histórico con los pósters.
+
+Mantener scroll de alto completo, cruz en el margen y cuatro/dos columnas. Filtros y búsqueda se combinan; un número exacto encuentra su referencia, con o sin #/ceros iniciales. Liberar imágenes antes de reconstruir, usar el número real de columnas para sizes y devolver foco a Filtrar si la imagen de origen se retiró durante el visor. Conservar lectura finita con movimiento reducido.
+
+Verificado en Chrome de 320 a 1920px: 67 referencias únicas, cinco filtros, búsqueda por número/título sin depender de tildes, combinación y estado vacío, restablecer, cierre/reapertura, teclado y Escape, búsqueda rápida con visor, scroll, títulos sin solapes y movimiento reducido. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
+
 ## Archivo a toda altura y foco único · 7 de diciembre de 2026
 
 La última indicación elimina los dobles recuadros de foco en toda la interfaz. Usar un solo trazo interior de 2px con currentColor en botones, menús, formularios y visor; mantener una señal visible al navegar con teclado. El foco del escenario se comunica reforzando el anillo existente del progreso, sin otro círculo ni marco alrededor del viewport.

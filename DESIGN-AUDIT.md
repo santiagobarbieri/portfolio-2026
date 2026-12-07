@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo de afiches, actualizado el 7 de diciembre: lienzo blanco a toda la altura, con márgenes laterales ampliados y cruz fija dentro del margen izquierdo. Tras el empuje del stack se retira la interfaz y aparece la grilla, sin corredor. Sin caja de Cerrar, búsqueda, densidad ni contador. Mantener scroll continuo, imágenes ampliables y retorno directo a la selección. Verificado en Chrome de 320 a 1920px y con safe area lateral emulada, sin errores ni desbordes. Foco de teclado único e interior en toda la interfaz.
+- Archivo de afiches, actualizado el 7 de diciembre: lienzo blanco a toda la altura, márgenes ampliados y cruz fija a la izquierda. El panel Filtrar vuelve por pedido de Santiago para curar la selección: Todos/Cine/Música/Literatura/Gráfica y búsqueda por título o número permanente. Mantener scroll continuo, imágenes ampliables y retorno directo a la selección; sin densidad ni navegación global. Verificado en Chrome de 320 a 1920px sin errores ni desbordes. Foco de teclado único e interior en toda la interfaz.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -33,6 +33,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-09 | En Sobre mí, al pasar de `clip-path:url(...)` a `none`, los títulos con z-index propio escapaban de su escena y seguían encima del portal siguiente. Reproducido en «Mi trabajo» y «Gustos». | Contexto de apilamiento permanente por escena y orden ascendente explícito. La máscara cubre todo el contenido saliente como una sola capa. | `assets/scripts/about-journey.js`, `css/about-journey.css` |
 | DA-10 | El borde de controles y un outline exterior separado producían dobles recuadros en varias vistas. | Foco de 2px interior y del color del texto; el escenario refuerza el anillo de progreso existente. Conservar señal visible de teclado. | `index.html`, `css/mobile.css`, `css/focus-loop.css`, `css/about-journey.css`, `css/wildfolk-case.css`, `css/section-load.css`, `css/poster-wall.css` |
 | DA-11 | Archivo reservaba una franja superior para Cerrar y no disponía de un margen para una cruz independiente. | Scroll de alto completo; márgenes laterales con reserva de safe area y cierre accesible de 44px dentro del margen izquierdo. Foco inicial en la sección y primer Tab al cierre. | `css/poster-wall.css`, `index.html` |
+| DA-12 | Faltaban referencias estables y filtros para indicar qué afiches retirar. | 67 números permanentes asociados al ID, títulos en grilla/visor y panel de categorías/búsqueda con estado conservado. | `index.html`, `assets/scripts/poster-wall.js`, `css/poster-wall.css` |
 
 ## Revisión por pantalla
 
@@ -169,7 +170,11 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ### 13. Archivo / Pósters V.1 y ampliación
 
-**Presentación vigente, 7 de diciembre:** 67 afiches personales sobre blanco, cuatro columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Scroll de alto completo y márgenes laterales ampliados; cruz de cierre de 44px dentro del margen izquierdo. Sin búsqueda, selector de densidad, contador ni navegación global. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
+**Presentación vigente, 7 de diciembre:** 67 afiches personales numerados sobre blanco, cuatro columnas en escritorio y dos en móvil, loop acotado y original individual al ampliar. Scroll de alto completo y márgenes laterales ampliados; cruz de cierre de 44px dentro del margen izquierdo. Filtrar despliega categorías (Cine, Música, Literatura y Gráfica), búsqueda por título/número, resultados y Restablecer; recuerda el estado al volver durante la misma visita. Sin selector de densidad ni navegación global. Movimiento reducido conserva una grilla estática y finita. Los datos históricos también contienen fotos y tapas; no significa que deban mostrarse en Pósters.
+
+**Curación habilitada:** #001–#067 son referencias explícitas permanentes, asociadas al ID del afiche y visibles en grilla y visor. Al retirar piezas no renumerar las restantes ni borrar originales. La clasificación conservadora reúne 17 piezas de Cine, 8 de Música, 4 de Literatura y 38 de Gráfica; este último grupo admite temas ambiguos sin inventar atribuciones.
+
+**Validación de filtros:** categorías, número exacto con/sin # y ceros iniciales, título sin depender de tildes, combinación, estado vacío y recuperación, números constantes, reapertura, teclado/Escape, búsqueda rápida mientras se amplía, captions sin invadir la imagen, scroll y movimiento reducido en Chrome de 320 a 1920px. Sin errores de consola ni recursos faltantes. Evidencia temporal en `/private/tmp/portfolio-poster-filters/`.
 
 **Corregido:** doble recuadro, franja superior vacía y espacio insuficiente para el cierre. Margen protegido también con safe area lateral; al entrar el foco anuncia la sección y Tab alcanza la cruz, sin outline exterior.
 

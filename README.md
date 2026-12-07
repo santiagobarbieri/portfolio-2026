@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Pósters · filtros para la selección · 7 de diciembre de 2026
+
+Filtrar permite recorrer Todos, Cine, Música, Literatura y Gráfica, buscar por título o número y restablecer la selección. Cada afiche muestra un número permanente junto a su título, también al ampliar: por ejemplo, #002 · Carrie. Las referencias se conservan al filtrar y cuando se retiren piezas; los filtros se recuerdan al cerrar/reabrir en la misma visita.
+
+Comprobados 67 números únicos, categorías, búsqueda combinada, estado vacío, teclado, ampliación, scroll y responsive entre 320 y 1920px en Chrome, además de movimiento reducido. Build correcto, sin errores de consola, imágenes faltantes ni desbordes horizontales. Safari y dispositivos físicos pendientes.
+
 ## Archivo a toda altura · 7 de diciembre de 2026
 
 Archivo usa todo el alto de la pantalla, con márgenes laterales más amplios y una cruz fija dentro del margen izquierdo. Se retira la caja de Cerrar. Los controles del portfolio conservan un único indicador de foco interior al usar el teclado, sin dobles recuadros.
