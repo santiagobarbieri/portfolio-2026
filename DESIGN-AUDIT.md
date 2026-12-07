@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo, actualizado el 7 de diciembre: botón directo sin desplegable; grilla mixta de 67 pósters y seis fotos de Zapallar, intercalados. Lienzo blanco a toda altura, márgenes ampliados y cruz fija a la izquierda. Filtros Todos/Pósters/Fotografía/Cine/Música/Literatura/Gráfica y búsqueda por referencia permanente. Mantener scroll, ampliación y regreso a la selección. Sin densidad ni navegación global.
+- Archivo, actualizado el 7 de diciembre: botón directo y grilla mixta de 67 pósters y seis fotos. Salida del stack y entrada de la grilla simultáneas, sin pausa blanca. Cruz en margen izquierdo y filtro en el derecho; filtros por tipo/tema/número. Avance suave tras 2,5 s de inactividad, con pausa al interactuar y con movimiento reducido. Visor simple de una imagen y dos flechas sobre la selección filtrada. Conservar 73 referencias y regreso a la selección del home.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -34,6 +34,8 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-10 | El borde de controles y un outline exterior separado producían dobles recuadros en varias vistas. | Foco de 2px interior y del color del texto; el escenario refuerza el anillo de progreso existente. Conservar señal visible de teclado. | `index.html`, `css/mobile.css`, `css/focus-loop.css`, `css/about-journey.css`, `css/wildfolk-case.css`, `css/section-load.css`, `css/poster-wall.css` |
 | DA-11 | Archivo reservaba una franja superior para Cerrar y no disponía de un margen para una cruz independiente. | Scroll de alto completo; márgenes laterales con reserva de safe area y cierre accesible de 44px dentro del margen izquierdo. Foco inicial en la sección y primer Tab al cierre. | `css/poster-wall.css`, `index.html` |
 | DA-12 | Faltaban referencias estables y filtros para indicar qué afiches retirar. | 67 números permanentes asociados al ID, títulos en grilla/visor y panel de categorías/búsqueda con estado conservado. | `index.html`, `assets/scripts/poster-wall.js`, `css/poster-wall.css` |
+| DA-13 | Archivo esperaba que el stack saliera para comenzar a entrar, dejando dos momentos separados. | Preparar detrás del fotograma saliente y desplazar ambos con un mismo reloj/borde durante 920 ms; limpiar al cancelar o redimensionar. | `index.html`, `css/poster-wall.css` |
+| DA-14 | El área transparente del contenedor de Filtrar interceptaba clics sobre fotos en móvil. | Solo summary y panel reciben puntero; la zona sin contenido deja pasar el clic. Filtro desplazado al margen derecho. | `css/poster-wall.css` |
 
 ## Revisión por pantalla
 
@@ -169,6 +171,12 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Decisión pendiente:** si se conservará un borrador al cerrar la vista. Hoy los datos viven mientras el formulario permanece abierto. No agregar persistencia ni confirmaciones de salida sin definir antes el comportamiento deseado.
 
 ### 13. Archivo / Pósters V.1 y ampliación
+
+**Último ajuste del 7 de diciembre — movimiento y visor:** una única transferencia vertical de 920 ms une salida de proyectos y entrada de Archivo, con imágenes preparadas antes de empezar y borde compartido sin hueco. Filtrar queda en el margen derecho, sobresaliendo de la grilla; su área vacía ya no bloquea clics. Autoavance de 18 px/s tras 2,5 s sin interacción, pausado por controles, visor, lectura con teclado y pestaña oculta; movimiento reducido sin autoavance.
+
+**Visor vigente:** una sola imagen completa, flechas laterales de 44 px y teclado; recorrido circular de la selección filtrada, fotos incluidas, sin flechas para un único resultado. Sustitución de imagen/título tras decodificar, control de solicitudes rápidas y error/reintento explícito. Cerrar cancela pendientes y devuelve foco sin desplazar el archivo. Se conserva el visor individual de los proyectos.
+
+**Validación de este ajuste:** ocho muestras coordinadas en 1440×900 y 390×844 con diferencia de borde inferior a 1,5 px; avance automático y pausas, filtro lateral, activación real de fotos, recorrido por flechas/teclado, clics rápidos, una pieza, ampliación de proyecto, resize a 768×1024 y movimiento reducido en 320×568. También apertura desde Contacto conservando campos, cancelación durante preparación con red lenta y durante desplazamiento, historial, error 503 controlado con reintento, cierre durante carga y safe areas de 47 px en 844×390. Sin errores de runtime ni recursos faltantes en el recorrido normal. Evidencia temporal en `/private/tmp/portfolio-archive-motion/`. Safari/dispositivos físicos pendientes.
 
 **Última dirección, 7 de diciembre:** acceso directo desde el botón Archivo, sin desplegable ni Fotografía bloqueada. Una sola grilla mezcla 67 pósters y seis fotos existentes de Zapallar. Referencias #001–#067 conservadas; #068–#073 para las fotos. El filtro Pósters reúne los afiches y Fotografía las seis fotos; Todos vuelve a la mezcla. Las tapas históricas siguen fuera de esta selección. Las rutas view=archive/posters/photos convergen en la misma vista.
 

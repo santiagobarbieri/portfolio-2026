@@ -1,5 +1,17 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo · entrada continua, avance y visor simple · 7 de diciembre de 2026
+
+La entrada deja de separar salida del stack y llegada del archivo. Preparar la grilla y sus imágenes visibles detrás de una copia inert/aria-hidden de la vista saliente, sin IDs ni inicializadores. La copia sube un viewport y la grilla entra desde abajo durante 920ms, con el mismo startTime y easing; el recorte de la página sigue exactamente su borde común. No intercalar blanco ni un segundo fundido de contenido. Controles aparecen al completar el movimiento. Cancelación retira copia/efectos/listeners; resize o cambio de preferencia terminan la entrega. Entrada directa y movimiento reducido omiten el desplazamiento. Esta dirección reemplaza la apertura anterior por fases.
+
+Filtrar se alinea con el margen derecho siguiendo la cruz izquierda, sobresaliendo del borde de la grilla sin salirse del viewport/safe area. Solo el trigger y el panel interceptan puntero: el espacio transparente del contenedor debe dejar pasar clics a los trabajos.
+
+Archivo avanza a 18px/s tras 2,5 s sin interacción. Rueda, touch/puntero y teclado reinician la espera; foco visible en una pieza, filtros abiertos, visor, transición y pestaña oculta pausan el avance. Movimiento reducido mantiene lectura estática/finita. Diferenciar scroll propio del manual y limpiar RAF/timers al salir. El loop de proyectos conserva su propia lógica.
+
+La ampliación de Archivo es un carrusel de una sola imagen original, dos flechas laterales y teclado izquierda/derecha. Recorrer circularmente la selección filtrada sin duplicados, incluidas las fotos. Mantener imagen y título anteriores hasta decodificar destino; clic rápido más reciente gana. Con una pieza no mostrar flechas. Error/reintento identifica el destino fallido y cerrar cancela cargas. Devolver foco a la pieza actual visible o al origen/Filtrar sin mover el scroll. Hover desplaza únicamente el icono dentro de un objetivo fijo de 44px. Los visores de proyectos y Sobre mí conservan su comportamiento.
+
+Verificado en Chrome: ocho muestras del borde de transferencia en 1440×900 y 390×844, avance/pausas, filtros en el margen, visor por flechas/teclado, clics rápidos, una pieza, apertura desde Contacto, Escape durante preparación y desplazamiento, resize e historial. También error 503 controlado/reintento, cierre con carga pendiente, movimiento reducido a 320×568 y safe areas laterales emuladas en 844×390. Sin errores JavaScript ni recursos faltantes en el recorrido normal; originales y 73 referencias intactos. Safari y dispositivos físicos pendientes.
+
 ## Archivo directo · fotos y pósters mezclados · 7 de diciembre de 2026
 
 Archivo es un botón directo: retirar el desplegable Pósters/Fotografía y el candado. El destino conserva la entrada por empuje del stack, pero presenta una sola grilla con los 67 pósters y las seis fotos existentes de Zapallar intercaladas. Esta solicitud reemplaza la restricción anterior de Fotografía bloqueada y la separación por vistas. No incorporar las tapas de libros del catálogo histórico.
@@ -250,7 +262,7 @@ Abrir, cambiar o cerrar un desplegable no altera posición, tamaño ni metadatos
 
 ## Entrada lateral escalonada del inicio · 26 de noviembre de 2026
 
-Al terminar el loader del inicio, despejar primero a una pantalla completamente blanca. Las tarjetas entran desde fuera del borde derecho conservando la cámara y diagonal aprobadas; ningún elemento debe aparecer ya colocado en el primer cuadro. Reservar unos 2,5s para las tarjetas, después revelar firma/logo, navegación e índice durante 320ms, y finalmente flechas/contador/control de foco durante 280ms. Habilitar rueda, arrastre, teclado y controles solo al completar esta última aparición; descartar los gestos recibidos durante la entrada, sin acelerarla ni dejar movimientos pendientes. Esta indicación reemplaza la aceleración anterior ante interacción. Pausar la secuencia al ocultar la pestaña y conservar movimiento reducido sin desplazamientos. No repetir la presentación al cerrar un proyecto ni alterar el foco, aperturas o interiores existentes.
+Al terminar el loader del inicio, despejar primero a una pantalla completamente blanca. Las tarjetas entran desde fuera del borde derecho conservando la cámara y diagonal aprobadas; ningún elemento debe aparecer ya colocado en el primer cuadro. Reservar unos 2,5 s para las tarjetas, después revelar firma/logo, navegación e índice durante 320ms, y finalmente flechas/contador/control de foco durante 280ms. Habilitar rueda, arrastre, teclado y controles solo al completar esta última aparición; descartar los gestos recibidos durante la entrada, sin acelerarla ni dejar movimientos pendientes. Esta indicación reemplaza la aceleración anterior ante interacción. Pausar la secuencia al ocultar la pestaña y conservar movimiento reducido sin desplazamientos. No repetir la presentación al cerrar un proyecto ni alterar el foco, aperturas o interiores existentes.
 
 ## Corredor unido al color y apertura propia de proyectos · 26 de noviembre de 2026
 

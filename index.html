@@ -1043,49 +1043,118 @@
       function openingMedia(item) {
         return { ...item.openingArt, isLogo: true };
       }
+      let archiveCarousel = null, lightboxImageAnimation = null;
+      const archiveCaption = item => `#${String(item.posterNumber).padStart(3, '0')} · ${item.name || 'Sin título'}`;
+      function clearArchiveCarousel() {
+        archiveCarousel?.controller.abort(); archiveCarousel = null;
+        lightbox.querySelectorAll('.archive-viewer__nav').forEach(node => node.remove());
+        lightbox.classList.remove('is-archive-carousel');
+        lightbox.setAttribute('aria-label', 'Imagen ampliada');
+        for (const key of ['archiveItem', 'archiveCount', 'archivePosition']) delete lightbox.dataset[key];
+      }
+      function openArchiveCarousel(item, items) {
+        const selection = [...new Map(items.filter(piece => piece?.id).map(piece => [piece.id, piece])).values()];
+        if (!selection.some(piece => piece.id === item.id)) selection.unshift(item);
+        clearArchiveCarousel();
+        const controller = new AbortController();
+        archiveCarousel = { items: selection, index: selection.findIndex(piece => piece.id === item.id), shownId: null, controller };
+        lightbox.classList.add('is-archive-carousel');
+        lightbox.setAttribute('aria-label', 'Archivo · Visor de imágenes');
+        lightbox.dataset.archiveCount = String(selection.length);
+        if (selection.length > 1) {
+          for (const [direction, label] of [[-1, 'Imagen anterior'], [1, 'Imagen siguiente']]) {
+            const button = el('button', `archive-viewer__nav archive-viewer__nav--${direction < 0 ? 'previous' : 'next'}`);
+            button.type = 'button'; button.setAttribute('aria-label', label); button.dataset.archiveStep = String(direction);
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor'); icon.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', direction < 0 ? 'M8 2 4 6l4 4' : 'm4 2 4 4-4 4'); icon.append(path); button.append(icon);
+            button.addEventListener('click', () => stepArchiveCarousel(direction), { signal: controller.signal });
+            lightbox.append(button);
+          }
+        }
+        lightbox.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select')) return;
+          event.preventDefault(); event.stopPropagation(); stepArchiveCarousel(event.key === 'ArrowRight' ? 1 : -1);
+        }, { signal: controller.signal });
+        return showArchiveCarousel();
+      }
+      function showArchiveCarousel(direction = 0) {
+        const state = archiveCarousel; if (!state) return;
+        const item = state.items[state.index];
+        return openLightbox(item.src, item.alt || item.name, false, archiveCaption(item), { carousel: state, item, index: state.index, direction });
+      }
+      function stepArchiveCarousel(direction) {
+        const state = archiveCarousel;
+        if (!state || state.items.length < 2 || !lightbox.open || lightbox.hasAttribute('data-closing')) return;
+        state.index = (state.index + direction + state.items.length) % state.items.length;
+        return showArchiveCarousel(direction);
+      }
       function fitLightbox() {
         const image = lightbox.querySelector('img'); if (!image.naturalWidth) return;
         const caption = lightbox.querySelector('.study-lightbox-caption');
         const verticalSpace = Math.max(smallScreen.matches ? 104 : 100, caption ? (caption.offsetHeight + 32) * 2 : 0);
-        const ratio = Math.min(1 / (devicePixelRatio || 1), (innerWidth - (smallScreen.matches ? 32 : 80)) / image.naturalWidth, (innerHeight - verticalSpace) / image.naturalHeight);
+        let horizontalSpace = smallScreen.matches ? 32 : 80;
+        const previous = lightbox.querySelector('.archive-viewer__nav--previous'), next = lightbox.querySelector('.archive-viewer__nav--next');
+        if (archiveCarousel && previous && next) horizontalSpace = Math.max(horizontalSpace, 2 * Math.max(previous.getBoundingClientRect().right + 12, innerWidth - next.getBoundingClientRect().left + 12));
+        const ratio = Math.max(0, Math.min(1 / (devicePixelRatio || 1), (innerWidth - horizontalSpace) / image.naturalWidth, (innerHeight - verticalSpace) / image.naturalHeight));
         image.style.width = `${image.naturalWidth * ratio}px`; image.style.height = `${image.naturalHeight * ratio}px`;
       }
-      async function openLightbox(src, alt, monochrome = false, caption = '') {
+      async function openLightbox(src, alt, monochrome = false, caption = '', options = {}) {
+        const carousel = options.carousel;
+        if (!carousel && archiveCarousel) clearArchiveCarousel();
         const fresh = !lightbox.open; if (fresh) lightboxFocus = document.activeElement;
-        let label = lightbox.querySelector('.study-lightbox-caption');
-        if (caption) {
-          if (!label) { label = el('p', 'study-lightbox-caption'); label.id = 'lightbox-caption'; lightbox.append(label); }
-          label.textContent = caption; lightbox.setAttribute('aria-describedby', label.id);
-        } else { label?.remove(); lightbox.removeAttribute('aria-describedby'); }
-        const request = ++lightboxRequest; lightboxAnimation?.cancel(); lightboxAnimation = null; clearTimeout(lightboxTimer);
+        let image = lightbox.querySelector('img');
+        // Keep the displayed artwork until the requested original is decoded.
+        const retaining = Boolean(carousel && !fresh && image.getAttribute('src') && image.style.visibility !== 'hidden');
+        function updateCaption() {
+          let label = lightbox.querySelector('.study-lightbox-caption');
+          if (caption) {
+            if (!label) { label = el('p', 'study-lightbox-caption'); label.id = 'lightbox-caption'; lightbox.append(label); }
+            label.textContent = caption; label.setAttribute('aria-live', carousel ? 'polite' : 'off'); label.setAttribute('aria-atomic', 'true'); lightbox.setAttribute('aria-describedby', label.id);
+          } else { label?.remove(); lightbox.removeAttribute('aria-describedby'); }
+        }
+        if (!retaining) updateCaption();
+        const request = ++lightboxRequest; lightboxAnimation?.cancel(); lightboxAnimation = null; lightboxImageAnimation?.cancel(); lightboxImageAnimation = null; clearTimeout(lightboxTimer);
+        const removingFocusedError = lightbox.querySelector('.study-lightbox-error')?.contains(document.activeElement);
         lightbox.removeAttribute('data-closing'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
-        const image = lightbox.querySelector('img'); image.classList.toggle('is-monochrome', monochrome); image.style.visibility = 'hidden'; image.removeAttribute('src'); image.alt = alt || '';
+        if (removingFocusedError) (lightbox.querySelector('.archive-viewer__nav--next') || lightbox.querySelector('[data-lightbox-close]')).focus({ preventScroll: true });
+        if (!retaining) { image.style.visibility = 'hidden'; image.removeAttribute('src'); image.alt = alt || ''; image.classList.toggle('is-monochrome', monochrome); }
         if (fresh) lightbox.showModal(); syncCaseVideos();
         if (fresh && !preference.matches) lightboxAnimation = lightbox.animate([{ opacity: 0 },{ opacity: 1 }],{ duration: 120, easing: 'ease-out' });
         lightbox.setAttribute('aria-busy','true');
         lightboxTimer = setTimeout(() => {
-          if (request !== lightboxRequest || !lightbox.open) return;
+          if (request !== lightboxRequest || !lightbox.open || retaining) return;
           const runner = loadingMark(); lightbox.append(runner);
         }, 160);
         try {
           const decoded = await decodedImage(src);
           if (request !== lightboxRequest || !lightbox.open) return;
-          image.src = decoded.src; await image.decode();
-          if (request !== lightboxRequest || !lightbox.open) return;
+          if (carousel) {
+            // Swap the decoded node and its caption together; stale requests never touch the displayed image.
+            decoded.style.visibility = 'hidden'; decoded.draggable = false; image.replaceWith(decoded); image = decoded;
+          } else {
+            image.src = decoded.src; await image.decode();
+            if (request !== lightboxRequest || !lightbox.open) return;
+          }
+          image.alt = alt || ''; image.classList.toggle('is-monochrome', monochrome); updateCaption();
+          if (carousel && archiveCarousel === carousel) {
+            carousel.shownId = options.item.id; lightbox.dataset.archiveItem = options.item.id; lightbox.dataset.archivePosition = String(options.index + 1);
+          }
           fitLightbox(); image.style.visibility = 'visible';
-          if (!preference.matches) image.animate([{ opacity: 0 },{ opacity: 1 }],{ duration: 140, easing: 'ease-out' });
+          if (!preference.matches) lightboxImageAnimation = image.animate(carousel ? [{ opacity: .85, translate: `${(options.direction || 0) * 12}px 0` },{ opacity: 1, translate: '0 0' }] : [{ opacity: 0 },{ opacity: 1 }],{ duration: 140, easing: 'ease-out' });
         } catch {
           if (request !== lightboxRequest || !lightbox.open) return;
           const error = el('div','study-lightbox-error'); error.setAttribute('role','status');
-          const retry = el('button','study-text-button','Reintentar'); retry.type = 'button'; retry.addEventListener('click', () => openLightbox(src, alt, monochrome, caption));
-          error.append(el('p','','No se pudo cargar esta imagen.'), retry); lightbox.append(error);
+          const retry = el('button','study-text-button','Reintentar'); retry.type = 'button'; retry.addEventListener('click', () => openLightbox(src, alt, monochrome, caption, options));
+          error.append(el('p','',carousel ? `No se pudo cargar ${caption}.` : 'No se pudo cargar esta imagen.'), retry); lightbox.append(error);
         } finally {
           if (request === lightboxRequest) { clearTimeout(lightboxTimer); lightbox.querySelectorAll('.study-logo-loader').forEach(node => node.remove()); lightbox.removeAttribute('aria-busy'); }
         }
       }
       async function closeLightbox() {
         if (!lightbox.open || lightbox.hasAttribute('data-closing')) return;
-        const request = ++lightboxRequest; clearTimeout(lightboxTimer); lightbox.setAttribute('data-closing',''); lightboxAnimation?.cancel();
+        const request = ++lightboxRequest; clearTimeout(lightboxTimer); lightbox.setAttribute('data-closing',''); lightboxAnimation?.cancel(); lightboxImageAnimation?.cancel();
         if (!preference.matches) {
           lightboxAnimation = lightbox.animate([{ opacity: 1 },{ opacity: 0 }],{ duration: 90, easing: 'ease-out', fill: 'both' });
           await lightboxAnimation.finished.catch(() => {});
@@ -1094,10 +1163,22 @@
       }
       lightbox.addEventListener('cancel', event => { event.preventDefault(); closeLightbox(); });
       lightbox.addEventListener('close', () => {
-        lightboxRequest += 1; clearTimeout(lightboxTimer); lightboxAnimation?.cancel(); lightboxAnimation = null;
+        lightboxRequest += 1; clearTimeout(lightboxTimer); lightboxAnimation?.cancel(); lightboxAnimation = null; lightboxImageAnimation?.cancel(); lightboxImageAnimation = null;
         lightbox.removeAttribute('data-closing'); lightbox.removeAttribute('aria-busy'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
+        const carousel = archiveCarousel;
+        let returnFocus = lightboxFocus;
+        if (carousel) {
+          const bounds = page.getBoundingClientRect();
+          const visible = node => {
+            if (!node?.isConnected || node.closest('[hidden],[inert]')) return false;
+            const rect = node.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom;
+          };
+          const current = [...page.querySelectorAll('.poster-piece')].find(node => node.dataset.posterId === carousel.shownId && visible(node));
+          returnFocus = current?.querySelector('button') || (visible(lightboxFocus) ? lightboxFocus : page.querySelector('.poster-tools__trigger'));
+        }
+        clearArchiveCarousel();
         const image = lightbox.querySelector('img'); image.classList.remove('is-monochrome'); image.style.visibility = 'hidden'; image.removeAttribute('src');
-        if (lightboxFocus?.isConnected && !lightboxFocus.closest('[hidden],[inert]')) lightboxFocus.focus({ preventScroll: true });
+        if (returnFocus?.isConnected && !returnFocus.closest('[hidden],[inert]')) returnFocus.focus({ preventScroll: true });
         else if (pageName === 'posters') page.querySelector('.poster-tools__trigger')?.focus({ preventScroll: true });
         lightbox.querySelector('.study-lightbox-caption')?.remove(); lightbox.removeAttribute('aria-describedby');
         syncCaseVideos();
@@ -1939,12 +2020,12 @@
         paint(); pageContent.append(form);
       }
 
-      // Archive enters through the live scene, without an intermediate loader.
+      // A shared vertical movement joins the outgoing scene to the prepared archive.
       function cancelArchiveEntry() {
         const state = activeArchiveEntry;
         if (!state) return;
-        activeArchiveEntry = null; state.cancelled = true; state.release();
-        clearTimeout(state.timer); state.effects.forEach(effect => effect.cancel());
+        activeArchiveEntry = null; state.cancelled = true; state.release(); state.controller.abort();
+        clearTimeout(state.timer); state.effects.forEach(effect => effect.cancel()); state.snapshot?.remove();
         delete document.body.dataset.archiveEntering;
         state.source?.removeAttribute('aria-busy');
         syncMobileShell();
@@ -1953,41 +2034,35 @@
         if (activeArchiveEntry) return activeArchiveEntry.done;
         cancelSectionLoad(activeSectionLoad, 'archive'); syncSectionLoading(); cancelCoverWait();
         setMobileMenu(false, false); stopPreview();
-        const state = { effects: new Set(), cancelled: false, timer: 0,
-          source: pageName ? page : stage, release: null, done: null };
+        const snapshot = !skipPush && !preference.matches ? snapshotSectionSource() : null;
+        if (snapshot) {
+          snapshot.classList.add('archive-entry-snapshot'); document.body.append(snapshot); snapshot.restoreScroll();
+        }
+        const state = { effects: new Set(), cancelled: false, timer: 0, snapshot, skipMotion: skipPush,
+          controller: new AbortController(), source: pageName ? page : stage, release: null, done: null };
         state.aborted = new Promise(resolve => { state.release = resolve; });
         activeArchiveEntry = state;
         const current = () => activeArchiveEntry === state && !state.cancelled;
-        const visible = node => node && getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden' && node.getBoundingClientRect().height > 0;
-        const play = (node, frames, duration) => {
+        const play = (node, frames, duration, startTime) => {
           if (!node || preference.matches || !current()) return Promise.resolve(current());
           const effect = node.animate(frames, { duration, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+          if (startTime != null) effect.startTime = startTime;
           state.effects.add(effect);
           return effect.finished.then(() => current(), () => false);
         };
-        document.body.dataset.archiveEntering = skipPush || preference.matches ? 'preparing' : 'push';
+        const finishMotion = () => {
+          state.skipMotion = true;
+          state.effects.forEach(effect => { try { effect.finish(); } catch {} });
+        };
+        window.addEventListener('resize', finishMotion, { signal: state.controller.signal });
+        preference.addEventListener('change', finishMotion, { signal: state.controller.signal });
+        document.body.dataset.archiveEntering = 'preparing';
         state.source.setAttribute('aria-busy','true'); pointer.inside = false; hovered = null;
         syncMobileShell();
         state.done = (async () => {
           try {
-            if (!skipPush && !preference.matches) {
-              const moving = [state.source];
-              if (state.source === stage) moving.push(...document.querySelectorAll('.focus-meta,.study-mobile-caption'));
-              const distance = Math.max(innerHeight, state.source.getBoundingClientRect().bottom) + 32;
-              const pushed = await Promise.all(moving.filter(visible).map(node => play(node,
-                [{ translate: '0 0' }, { translate: `0 -${distance}px` }], 740)));
-              if (!current() || pushed.some(result => !result)) return false;
-              document.body.dataset.archiveEntering = 'chrome';
-              const chrome = document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.nav-controls');
-              await Promise.all([...chrome].filter(visible).map(node => play(node, [{ opacity: 1 }, { opacity: 0 }], 200)));
-              if (!current()) return false;
-            }
-            // Give the gallery its final dimensions before preparing the visible thumbnails.
-            document.body.dataset.archiveEntering = 'preparing';
-            // The page scroller is reused when opening from another section.
-            state.effects.forEach(effect => { if (effect.effect.target === page) { effect.cancel(); state.effects.delete(effect); } });
+            // Keep the outgoing frame visible while the archive obtains its final geometry.
             openArchive('posters', true);
-            state.source.removeAttribute('aria-busy');
             await new Promise(resolve => requestAnimationFrame(resolve));
             if (!current()) return false;
             const bounds = page.getBoundingClientRect();
@@ -2000,14 +2075,23 @@
             await Promise.race([media, state.aborted, new Promise(resolve => { state.timer = setTimeout(resolve, 2500); })]);
             clearTimeout(state.timer);
             if (!current()) return false;
-            document.body.dataset.archiveEntering = 'revealing';
-            // Global chrome is gone; reveal only the archive and its own commands.
             const wall = page.querySelector('.poster-wall');
-            const content = play(wall, [{ opacity: 0, translate: '0 48px' }, { opacity: 1, translate: '0 0' }], 400);
-            await Promise.all([content, ...[...page.querySelectorAll('.study-page-close,.poster-tools')].map(node => play(node, [{ opacity: 0 }, { opacity: 1 }], 280))]);
-            if (!current()) return false;
-            return true;
-          } catch (error) {
+            if (state.snapshot && !state.skipMotion && !preference.matches) {
+              document.body.dataset.archiveEntering = 'sliding';
+              const distance = innerHeight, startTime = document.timeline.currentTime;
+              const moved = await Promise.all([
+                play(state.snapshot, [{ translate: '0 0' }, { translate: `0 -${distance}px` }], 920, startTime),
+                play(wall, [{ translate: `0 ${distance}px` }, { translate: '0 0' }], 920, startTime),
+                play(page, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], 920, startTime)
+              ]);
+              if (!current() || moved.some(result => !result)) return false;
+            }
+            state.snapshot?.remove(); state.snapshot = null;
+            document.body.dataset.archiveEntering = 'revealing';
+            await Promise.all([...page.querySelectorAll('.study-page-close,.poster-tools')].map(node =>
+              play(node, [{ opacity: 0 }, { opacity: 1 }], 180)));
+            return current();
+          } catch {
             if (current()) closePageImmediately(true);
             return false;
           } finally {
@@ -2065,10 +2149,9 @@
           beforeRender: () => releasePageMedia(wall),
           makeImage: imageNode, openImage: item => {
             tools.open = false;
-            const label = `#${String(item.posterNumber).padStart(3, '0')} · ${item.name || 'Sin título'}`;
-            openLightbox(item.src, item.alt || item.name, false, label);
+            openArchiveCarousel(item, gallery.getItems());
           },
-          isActive: () => !lightbox.open && !mobileMenuOpen && !activeSectionLoad && !activeArchiveEntry,
+          isActive: () => !lightbox.open && !tools.open && !mobileMenuOpen && !activeSectionLoad && !activeArchiveEntry,
           onResults: ({ total, available, category, query }) => {
             triggerCount.textContent = String(total);
             trigger.setAttribute('aria-label', `Filtrar archivo: ${categoryLabels[category]}, ${total} ${total === 1 ? 'resultado' : 'resultados'}`);
@@ -2504,6 +2587,7 @@
           if (control?.matches(':disabled,[aria-disabled="true"]') || control?.closest('[inert]')) return neutral;
           const color = '#111';
           if (lightbox.open) {
+            if (control?.matches('[data-archive-step]')) return { mode: 'action', text: control.getAttribute('aria-label'), color };
             if (control?.matches('[data-lightbox-close]') || target === lightbox) return { mode: 'action', text: 'Cerrar imagen', color: color };
             return neutral;
           }
@@ -2544,8 +2628,8 @@
           // Text controls already explain themselves; do not repeat their labels.
           const words = control?.textContent.replace(/[↑↓←→↗︎×+]/g, '').trim();
           if (words) return '';
-          if (control?.matches('[data-case-previous],#prev')) return 'Anterior';
-          if (control?.matches('[data-case-next],#next')) return 'Siguiente';
+          if (control?.matches('[data-archive-step="-1"],[data-case-previous],#prev')) return 'Anterior';
+          if (control?.matches('[data-archive-step="1"],[data-case-next],#next')) return 'Siguiente';
           if (control?.matches('#closeFocus')) return control.dataset.focus === 'true' ? 'Salir del foco' : 'Enfocar';
           if (control?.matches('.study-menu-toggle')) return 'Abrir menú';
           if (control?.matches('.study-menu-close,[data-lightbox-close]')) return 'Cerrar';

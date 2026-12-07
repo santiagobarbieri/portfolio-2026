@@ -6,7 +6,21 @@
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = matchMedia('(max-width: 700px)');
     let density=initialDensity, query=initialQuery, category=initialCategory, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
-    let resizeFrame=0, width=0;
+    let resizeFrame=0, width=0, idleTimer=0, lastInput=performance.now();
+    let selection=[], ownScroll=NaN, autoPosition=0, autoplaying=false, touchHeld=false;
+    const heldPointers=new Set(), idleDelay=2500, autoSpeed=18;
+    const keyboardReading=()=>root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+    const canAdvance=now=>period>0&&!document.hidden&&!motion.matches&&isActive()&&!heldPointers.size&&!touchHeld&&!keyboardReading()&&now-lastInput>=idleDelay;
+    function wake() { if(!disposed&&!rebuilding&&!motion.matches&&!document.hidden&&!frame)frame=requestAnimationFrame(tick); }
+    function armIdle(delay=Math.max(0,idleDelay-(performance.now()-lastInput))) {
+      clearTimeout(idleTimer);idleTimer=0;
+      if(disposed||motion.matches||document.hidden||!period)return;
+      idleTimer=setTimeout(()=>{idleTimer=0;if(canAdvance(performance.now()))wake();else armIdle(250);},delay);
+    }
+    function interact() {
+      lastInput=performance.now();autoplaying=false;autoPosition=scroller.scrollTop;armIdle(idleDelay);
+    }
+    function writeScroll(value) { scroller.scrollTop=value;ownScroll=scroller.scrollTop;return ownScroll; }
     const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
     const reference=item=>`#${String(item.posterNumber).padStart(3,'0')}`;
     const visible = new IntersectionObserver(entries => entries.forEach(({target,isIntersecting}) => {
@@ -14,19 +28,19 @@
     }), {root:scroller,rootMargin:'0px',threshold:.05});
     function render() {
       if(disposed)return;
-      rebuilding=true; cancelAnimationFrame(frame); frame=0;visible.disconnect();beforeRender();root.replaceChildren();columns=[];
+      rebuilding=true; cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;autoplaying=false;lastInput=performance.now();visible.disconnect();beforeRender();root.replaceChildren();columns=[];
       const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
-      const selection=items.filter(item=>
+      selection=items.filter(item=>
         (category==='all'||(category==='posters'?item.kind==='poster':item.posterCategory===category))&&
         (number?item.posterNumber===Number(number[1]):normalize(`${item.name||''} ${item.alt||''}`).includes(needle))
       );
       const count=Math.min(narrow.matches?2:density,Math.max(1,selection.length));
-      onResults({total:selection.length,available:items.length,columns:count,density,category,query});
+      onResults({total:selection.length,available:items.length,columns:count,density,category,query,selection:[...selection]});
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
       if(!selection.length){
         period=0;last=0;lastScroll=0;root.style.height='auto';
         const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No hay piezas con esos filtros.';
-        root.append(empty);scroller.scrollTop=0;rebuilding=false;return;
+        root.append(empty);writeScroll(0);autoPosition=0;rebuilding=false;return;
       }
       const pools=Array.from({length:count},()=>[]), heights=Array(count).fill(0);
       // Assign to the shortest column; staggered starts prevent a row-like rhythm.
@@ -61,8 +75,8 @@
         col.node.style.transform=`translateY(${motion.matches?0:col.base}px)`;
       });
       root.style.height=motion.matches?'auto':(period*3)+'px';
-      scroller.scrollTop=motion.matches?0:period;
-      lastScroll=scroller.scrollTop;last=0;rebuilding=false;
+      writeScroll(motion.matches?0:period);
+      autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;armIdle();
     }
     function piece(item) {
       const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.archiveKind=item.kind;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;
@@ -79,38 +93,64 @@
       figure.append(button,caption);return figure;
     }
     function tick(now) {
-      frame=0;if(disposed||rebuilding||motion.matches)return;
+      frame=0;if(disposed||rebuilding||motion.matches||document.hidden)return;
       const dt=Math.min(.05,(now-(last||now-16))/1000);last=now;
       let scroll=scroller.scrollTop;
+      const advancing=canAdvance(now);
+      if(advancing){
+        if(!autoplaying)autoPosition=scroll;
+        autoPosition+=autoSpeed*dt;
+        scroll=writeScroll(autoPosition);autoplaying=true;
+      }else{autoplaying=false;autoPosition=scroll;}
       if(period&&(scroll<period*.35||scroll>period*1.65)){
         const shift=scroll<period*.35?period:-period;
-        scroller.scrollTop=scroll+shift;scroll=scroller.scrollTop;lastScroll+=shift;
+        scroll=writeScroll(scroll+shift);lastScroll+=shift;autoPosition+=shift;
       }
       const delta=scroll-lastScroll;lastScroll=scroll;
-      const active=!document.hidden&&isActive();let unsettled=false;
+      const active=isActive();let unsettled=false;
       columns.forEach(col=>{
         const impulse=active?Math.max(-70,Math.min(70,delta*(.22+col.edge*.35))):0;
         col.lag=active?Math.max(-100,Math.min(100,(col.lag+impulse)*Math.exp(-dt*(10-col.edge*3)))):0;
         if(Math.abs(col.lag)>.05)unsettled=true;else col.lag=0;
         col.node.style.transform=`translateY(${col.base+col.lag}px)`;
       });
-      if(unsettled){frame=requestAnimationFrame(tick)}else last=0;
+      if(unsettled||advancing)wake();else{last=0;armIdle();}
     }
-    function scroll(){if(!rebuilding&&!frame&&!motion.matches)frame=requestAnimationFrame(tick);}
+    function scroll() {
+      if(disposed||rebuilding)return;
+      // Scroll events from our own advance/rebase must not restart the idle clock.
+      if(!Number.isFinite(ownScroll)||Math.abs(scroller.scrollTop-ownScroll)>.5)interact();
+      ownScroll=NaN;wake();
+    }
     scroller.addEventListener('scroll',scroll,{passive:true,signal});
+    document.addEventListener('wheel',interact,{passive:true,signal});
+    document.addEventListener('keydown',interact,{signal});
+    document.addEventListener('pointerdown',event=>{heldPointers.add(event.pointerId);interact();},{passive:true,signal});
+    for(const type of ['pointerup','pointercancel'])document.addEventListener(type,event=>{heldPointers.delete(event.pointerId);interact();},{passive:true,signal});
+    scroller.addEventListener('pointermove',event=>{if(event.movementX||event.movementY)interact();},{passive:true,signal});
+    document.addEventListener('touchstart',()=>{touchHeld=true;interact();},{passive:true,signal});
+    for(const type of ['touchend','touchcancel'])document.addEventListener(type,event=>{touchHeld=Boolean(event.touches.length);interact();},{passive:true,signal});
+    root.addEventListener('focusin',interact,{signal});root.addEventListener('focusout',interact,{signal});
+    window.addEventListener('blur',()=>{heldPointers.clear();touchHeld=false;interact();},{signal});
     const observer=new ResizeObserver(()=>{
       const next=root.clientWidth;if(Math.abs(next-width)<1)return;width=next;
       cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);
     });observer.observe(root);
     motion.addEventListener('change',render,{signal});narrow.addEventListener('change',render,{signal});
-    document.addEventListener('visibilitychange',()=>{if(!frame)frame=requestAnimationFrame(tick)},{signal});
+    document.addEventListener('visibilitychange',()=>{
+      cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;last=0;
+      heldPointers.clear();touchHeld=false;autoplaying=false;autoPosition=lastScroll=scroller.scrollTop;
+      columns.forEach(col=>{col.lag=0;col.node.style.transform=`translateY(${col.base}px)`;});
+      lastInput=performance.now();if(!document.hidden){wake();armIdle();}
+    },{signal});
     width=root.clientWidth;render();
     return {
+      getItems(){return [...selection]},
       setDensity(value){density=value;render()},
       setQuery(value){query=value;render()},
       setCategory(value){category=value;render()},
       setFilters(value){query=value.query??query;category=value.category??category;render()},
-      destroy(){disposed=true;controller.abort();observer.disconnect();visible.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);}
+      destroy(){disposed=true;controller.abort();observer.disconnect();visible.disconnect();clearTimeout(idleTimer);cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);heldPointers.clear();}
     };
   };
 })();

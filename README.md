@@ -1,5 +1,13 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo · continuidad y recorrido · 7 de diciembre de 2026
+
+Los proyectos suben mientras el archivo entra desde abajo, en un único movimiento sin pausa intermedia. El filtro queda hacia el margen derecho. Tras 2,5 s sin interacción, la grilla avanza lentamente; filtros, visor, teclado y movimiento reducido conservan las pausas necesarias para leer.
+
+La ampliación muestra una imagen por vez, con dos flechas laterales y teclado. Recorre la selección filtrada, conserva número/título y carga el destino antes de sustituir la imagen. Fotos y pósters mantienen sus referencias y originales.
+
+Comprobados continuidad, avance, móvil/escritorio, interrupciones, historial, resize, errores/reintentos, clics rápidos y movimiento reducido en Chrome. Sin errores JavaScript ni recursos faltantes en el recorrido normal. Safari y dispositivos físicos pendientes.
+
 ## Archivo directo y mixto · 7 de diciembre de 2026
 
 Archivo abre la grilla con un clic, sin desplegable. Los 67 pósters y las seis fotos de Zapallar se muestran intercalados, con filtros Pósters/Fotografía además de los temas existentes. Los números de pósters se conservan y las fotos usan #068–#073. Las rutas anteriores de Archivo, Pósters y Fotos llegan a la misma vista.
