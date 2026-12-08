@@ -1206,7 +1206,7 @@
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
         const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
-          .filter(source => !source.closest('[hidden]') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
+          .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources);
         // Freeze the small UI shell, including its context-dependent descendants.
         // The card scene keeps its existing classes and inline geometry.
@@ -1637,7 +1637,7 @@
       }
       async function closePage() {
         if (activeArchiveEntry || pageName === 'posters') {
-          closePageImmediately(true); stage.focus({ preventScroll: true }); return;
+          await closeArchiveEntry(); return;
         }
         if (pageName === 'about' && document.body.hasAttribute('data-about-returning')) return;
         cancelCoverWait();
@@ -1741,7 +1741,9 @@
       async function restorePageAddress(state) {
         if (!addressReady) return;
         const route = readPageAddress(), version = ++historyVersion; handlingHistory = true;
-        const wasArchiveEntering = Boolean(activeArchiveEntry); cancelArchiveEntry();
+        const wasArchiveEntering = Boolean(activeArchiveEntry);
+        const archiveReturn = !route.view && route.project < 0 && (pageName === 'posters' || wasArchiveEntering);
+        if (!archiveReturn) cancelArchiveEntry();
         const returning = !route.view && route.project < 0 && ['about','contact','posters'].includes(pageName);
         const returnSurface = sectionSurface(pageName);
         try {
@@ -1752,12 +1754,7 @@
             return;
           }
           if (!historyItem && !route.view && (pageName === 'posters' || wasArchiveEntering)) {
-            closePageImmediately(true);
-            if (Number.isFinite(state?.portfolio?.position)) {
-              position = state.portfolio.position; focusLoop?.move(position);
-              offset = target = position - drift(); draw();
-            }
-            stage.focus({ preventScroll: true }); return;
+            await closeArchiveEntry({ homePosition: state?.portfolio?.position }); return;
           }
           if (!historyItem && !route.view && pageName === 'project') {
             await closePage(); return;
@@ -2026,7 +2023,7 @@
         if (!state) return;
         activeArchiveEntry = null; state.cancelled = true; state.release(); state.controller.abort();
         clearTimeout(state.timer); state.effects.forEach(effect => effect.cancel());
-        state.arrivals.forEach(node => node.classList.remove('is-archive-arriving')); state.snapshot?.remove();
+        state.arrivals.forEach(node => node.classList.remove('is-archive-arriving')); state.snapshot?.remove(); state.destination?.remove();
         delete document.body.dataset.archiveEntering;
         state.source?.removeAttribute('aria-busy');
         syncMobileShell();
@@ -2045,7 +2042,7 @@
           snapshot.append(scene, chrome); snapshot.classList.add('archive-entry-snapshot');
           document.body.append(snapshot); snapshot.restoreScroll();
         }
-        const state = { effects: new Set(), arrivals: [], cancelled: false, timer: 0, snapshot, skipMotion: skipPush,
+        const state = { direction: 'open', effects: new Set(), arrivals: [], cancelled: false, timer: 0, snapshot, skipMotion: skipPush,
           controller: new AbortController(), source: pageName ? page : stage, release: null, done: null };
         state.aborted = new Promise(resolve => { state.release = resolve; });
         activeArchiveEntry = state;
@@ -2107,6 +2104,7 @@
                   { delay, easing: 'cubic-bezier(.22,.61,.36,1)' }))
               ]);
               if (!current() || moved.some(result => !result)) return false;
+              if (state.direction === 'close') { returnFromArchive(state.homePosition); stage.focus({ preventScroll: true }); return false; }
             }
             state.snapshot?.remove(); state.snapshot = null;
             document.body.dataset.archiveEntering = 'revealing';
@@ -2122,6 +2120,98 @@
             if (current()) {
               cancelArchiveEntry(); syncSectionLoading();
               if (pageName === 'posters') page.focus({ preventScroll: true });
+            }
+          }
+        })();
+        return state.done;
+      }
+
+      function returnFromArchive(homePosition) {
+        closePageImmediately(true);
+        if (Number.isFinite(homePosition)) {
+          position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
+        }
+      }
+      async function closeArchiveEntry({ homePosition } = {}) {
+        if (activeArchiveEntry) {
+          const opening = activeArchiveEntry;
+          if (opening.direction === 'close') {
+            await opening.done;
+            if (!pageName && Number.isFinite(homePosition)) returnFromArchive(homePosition);
+            return;
+          }
+          if (document.body.dataset.archiveEntering === 'sliding') {
+            // Rewind the live entrance from this exact frame, including its outgoing stack.
+            opening.direction = 'close'; opening.homePosition = homePosition;
+            opening.effects.forEach(effect => effect.reverse());
+            return opening.done;
+          }
+          if (document.body.dataset.archiveEntering === 'revealing') {
+            await opening.done;
+            if (pageName !== 'posters') return;
+          }
+        }
+        if (pageName !== 'posters' || preference.matches || activeArchiveEntry) {
+          returnFromArchive(homePosition); stage.focus({ preventScroll: true }); return;
+        }
+        // Freeze the current reading position before destroying the wall and its column lag.
+        const snapshot = snapshotSectionSource();
+        returnFromArchive(homePosition);
+        if (!snapshot) return;
+        const destination = snapshotSectionSource();
+        const scene = el('div', 'archive-entry-scene'), chrome = el('div', 'archive-entry-chrome');
+        for (const node of [...destination.children]) {
+          (node.matches('.study-stage,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
+        }
+        destination.append(scene, chrome); destination.classList.add('archive-entry-snapshot');
+        snapshot.classList.add('archive-exit-snapshot');
+        snapshot.querySelector('.study-page').style.setProperty('background', 'transparent', 'important');
+        document.body.append(destination, snapshot); destination.restoreScroll(); snapshot.restoreScroll();
+        const viewport = { top: 0, bottom: innerHeight };
+        const departures = [...snapshot.querySelectorAll('.poster-column')].flatMap((column, columnIndex) => {
+          const figures = [...column.querySelectorAll('.poster-piece')].map(node => ({ node, rect: node.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.bottom > viewport.top && rect.top < viewport.bottom);
+          const offset = viewport.bottom + 24 - Math.min(viewport.top, ...figures.map(({ rect }) => rect.top));
+          return figures.map(({ node }, rowIndex) => ({ node, offset, delay: 180 + columnIndex * 32 + rowIndex * 26 }));
+        });
+        const empty = snapshot.querySelector('.poster-wall__empty');
+        if (empty) departures.push({ node: empty, offset: innerHeight + 24 - empty.getBoundingClientRect().top, delay: 180 });
+        const duration = Math.max(1080, ...departures.map(piece => piece.delay + 980));
+        // The snapshot's frozen translate is inline-important; release only that property for motion.
+        departures.forEach(({ node }) => node.style.removeProperty('translate'));
+        const state = { direction: 'close', effects: new Set(), arrivals: [], cancelled: false, snapshot, destination,
+          controller: new AbortController(), source: stage, release() {}, done: null };
+        activeArchiveEntry = state;
+        const current = () => activeArchiveEntry === state && !state.cancelled;
+        const play = (node, frames, milliseconds, startTime, delay = 0, easing = 'cubic-bezier(.8,0,.6,1)') => {
+          if (!current()) return Promise.resolve(false);
+          const effect = node.animate(frames, { duration: milliseconds, delay, easing, fill: 'both' });
+          effect.startTime = startTime; state.effects.add(effect);
+          return effect.finished.then(current, () => false);
+        };
+        const finishMotion = () => state.effects.forEach(effect => { try { effect.finish(); } catch {} });
+        window.addEventListener('resize', finishMotion, { signal: state.controller.signal });
+        preference.addEventListener('change', finishMotion, { signal: state.controller.signal });
+        document.body.dataset.archiveEntering = 'closing-controls'; syncMobileShell();
+        const start = document.timeline.currentTime, commands = [...snapshot.querySelectorAll('.study-page-close,.poster-tools')];
+        // Prime the return scene synchronously so the live home never flashes behind the posters.
+        const motion = [
+          play(scene, [{ translate: `0 -${innerHeight + 24}px` }, { translate: '0 0' }], 1080, start, 310 + duration - 1080),
+          play(chrome, [{ opacity: 0, translate: '0 -12px' }, { opacity: 1, translate: '0 0' }], 400, start, 310 + duration - 540),
+          ...departures.map(({ node, offset, delay }) => play(node,
+            [{ translate: '0 0' }, { translate: `0 ${offset}px` }], 980, start,
+            310 + duration - delay - 980, 'cubic-bezier(.64,0,.78,.39)')),
+          ...commands.map((node, i) => {
+            node.style.removeProperty('translate'); node.style.removeProperty('opacity');
+            return play(node, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 8px' }], 240, start,
+              (commands.length - 1 - i) * 70, 'cubic-bezier(.64,0,.78,.39)');
+          })
+        ];
+        state.done = (async () => {
+          try { await Promise.all(motion); }
+          finally {
+            if (current()) {
+              cancelArchiveEntry(); syncSectionLoading(); stage.focus({ preventScroll: true });
             }
           }
         })();

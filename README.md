@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo · cierre reversible · 8 de diciembre de 2026
+
+Cerrar recorre el camino inverso: salen los controles, los pósters bajan por separado y los proyectos regresan desde arriba, seguidos por su navegación. Conserva la lectura al salir y la posición del stack al volver, sin cortes ni saltos. Cerrar durante la apertura también rebobina la animación desde su posición actual.
+
+Comprobado en Chrome en escritorio y móvil, modo foco, Atrás/Adelante, Escape, resize, filtro vacío y movimiento reducido. Sin errores JavaScript ni recursos faltantes. La selección sigue siendo de 18 piezas.
+
 ## Archivo · entrada sin recortes horizontales · 8 de diciembre de 2026
 
 Cada póster entra desde abajo por separado. Se elimina la máscara horizontal que cortaba las imágenes al subir el bloque completo; las piezas mantienen sus bordes y separación durante la entrada. Al terminar, el loop continúa en la misma posición.

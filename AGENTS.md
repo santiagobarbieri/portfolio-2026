@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo · cierre como recorrido inverso · 8 de diciembre de 2026
+
+Cerrar invierte la apertura: Filtrar y la cruz se retiran primero, las figuras visibles bajan con el orden inverso de filas/columnas, el stack vuelve desde arriba y la navegación se recupera al final. Mantener las duraciones de entrada y sus curvas invertidas. Una distancia común por columna conserva las separaciones; no trasladar el wall completo ni recuperar una máscara horizontal.
+
+Congelar el archivo en su posición de lectura, incluyendo desfase de columnas, antes de desmontar su motor. El fondo de esa copia es transparente y el home se prepara detrás, con copia de escena y navegación independientes. Copias inert/aria-hidden sin IDs; excluir copias previas al capturar. Liberar únicamente translate/opacity necesarios de los estilos congelados. El estado compartido de transición bloquea interacción/autoavance hasta intercambiar la copia por el home idéntico y devolver foco al escenario.
+
+Escape durante la llegada invierte los efectos vivos desde el fotograma actual. Atrás utiliza la misma reversión sin cancelar primero la entrada. Cierre repetido espera la operación existente; resize/cambio de preferencia completan el recorrido y retiran efectos, copias y listeners. Movimiento reducido vuelve directamente y restaura la posición guardada del historial. Conservar selección de 18, filtros, visor y resto de vistas.
+
+Verificado en Chrome a 1440×900 y 390×844, doce muestras de salida sin cortes ni solapes, controles anteriores al movimiento y navegación posterior. Comparación de copia/live home en modo foco: diferencia geométrica 0px. También visor/Escape, reentrada, cierre durante apertura, Atrás a 650/1120ms, Adelante, resize a 768×1024, filtro vacío, ruta directa y movimiento reducido a 320×568 con posición guardada. Sin errores JavaScript ni recursos faltantes. Safari y dispositivos físicos pendientes.
+
 ## Archivo · entrada por piezas sin máscara común · 8 de diciembre de 2026
 
 La máscara horizontal y el movimiento del wall completo quedan retirados: cortaban los pósters de columnas con bases negativas. Durante sliding, la página es transparente sobre la copia saliente; solo entran las figuras cuyo rectángulo final intersecta el viewport. Cada figura se traslada desde debajo de la pantalla, con distancia inicial común por columna y retrasos crecientes por fila (26ms) y columna (32ms), a partir de 180ms durante 980ms. La distancia común conserva las separaciones y evita superposiciones.

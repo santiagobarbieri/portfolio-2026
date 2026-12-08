@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales. La entrada se anima por figuras visibles, sin máscara común ni movimiento del bloque que recorte las imágenes; conservar la entrega exacta al loop.
+- Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales. La entrada se anima por figuras visibles, sin máscara común ni movimiento del bloque que recorte las imágenes; conservar la entrega exacta al loop. Cerrar invierte el recorrido: controles primero, piezas hacia abajo, stack desde arriba y navegación al final. También invertir la entrada viva al interrumpir con Escape o Atrás.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -173,6 +173,10 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Decisión pendiente:** si se conservará un borrador al cerrar la vista. Hoy los datos viven mientras el formulario permanece abierto. No agregar persistencia ni confirmaciones de salida sin definir antes el comportamiento deseado.
 
 ### 13. Archivo / Pósters V.1 y ampliación
+
+**Cierre reversible, 8 de diciembre:** reemplazar el salto inmediato al home por la inversión de la entrada. Retirar controles, desplazar las piezas hacia abajo con filas/columnas en orden inverso y hacer regresar escena/navegación desde arriba. Copia del archivo congelada en la lectura actual; loop desmontado para conservar su desfase exacto. Preparar el home detrás y devolverle el control solo al completar la entrega. Escape y Atrás durante apertura rebobinan los efectos vivos.
+
+**Validación del cierre:** doce muestras en 1440×900 y 390×844 sin recortes comunes ni solapes. Geometría de entrega idéntica en modo foco (0px de diferencia). Verificados reentrada, visor/Escape, cierre repetido, Atrás a 650/1120ms, Adelante, resize a 768×1024, filtro vacío, acceso directo y lectura reducida a 320×568 con posición guardada. Sin errores JavaScript ni recursos faltantes. Evidencia temporal en `/private/tmp/portfolio-archive-close/`.
 
 **Entrada corregida, 8 de diciembre:** retirar el clip de página y la traslación del wall. Cada figura visible entra con su propio borde desde debajo del viewport; las figuras del buffer permanecen ocultas hasta completar la entrada. Una distancia común por columna y retrasos crecientes por fila mantienen las separaciones. La copia saliente se conserva detrás de la página transparente; proyectos, navegación y controles mantienen su orden. Ni bases ni scroll cambian al entregar el control al loop. La selección vigente sigue siendo de 18 pósters.
 
