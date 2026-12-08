@@ -35,7 +35,7 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
 .about-model-paragraph { max-width:32em;font-size:clamp(16px,1.3vw,20px);line-height:1.45; }
 .about-model-portrait { aspect-ratio:400/576;max-height:min(66vh,576px);justify-self:end;width:min(100%,400px); }
 .about-model-portrait img { object-fit:contain; }
-/* The whole About view arrives as one plane; its intro stays readable throughout. */
+/* Intro pieces enter through the shared spatial transition. */
 .about-model-scroll-hint { position:absolute;bottom:86px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:var(--about-ink);font-size:14px;line-height:1.3; }
 .about-model-scroll-hint::before { content:'';width:5px;height:5px;background:var(--about-detail); }
 .about-model-scene-heading,.about-model-tastes-heading { position:absolute;z-index:2;left:8vw;right:8vw;top:100px;display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin:0; }

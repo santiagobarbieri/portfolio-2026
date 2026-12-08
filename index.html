@@ -1376,6 +1376,8 @@
 
       async function playAboutSpace(state) {
         if (!state.snapshot || preference.matches) return state.current();
+        // Finish decoded media's local loading fade behind the outgoing frame.
+        if (pageName === 'about') page.querySelectorAll('img').forEach(image => image.getAnimations().forEach(animation => animation.finish()));
         const destination = snapshotSectionSource();
         if (!destination) return state.current();
         const group = snapshot => {
@@ -1383,7 +1385,6 @@
           for (const node of [...snapshot.children]) {
             (node.matches('.study-stage,.study-page,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
           }
-          // Keep fixed controls outside the long frozen scroller's content flow.
           const controls = scene.querySelector('.about-model-controls');
           if (controls) {
             if (controls.closest('.about-journey--linear')) chrome.classList.add('about-journey--linear');
@@ -1394,25 +1395,97 @@
         const outgoingChrome = group(state.snapshot), incomingChrome = group(destination);
         state.snapshot.classList.add('about-space-screen', 'about-space-screen--outgoing');
         destination.classList.add('about-space-screen', 'about-space-screen--incoming');
+        const backdrop = el('div', 'about-space-backdrop'); state.node.prepend(backdrop);
         state.node.append(destination); state.snapshot.restoreScroll(); destination.restoreScroll();
         state.spaceDestination = destination;
-        const returning = Boolean(state.options.returning), sign = returning ? -1 : 1;
-        const startTime = document.timeline.currentTime, duration = 880, commands = 160, distance = innerHeight;
-        const easing = returning ? 'cubic-bezier(.8,0,.6,1)' : 'cubic-bezier(.4,0,.2,1)';
-        const play = (node, frames, duration, delay = 0) => {
-          const animation = node.animate(frames, { duration, delay, easing, fill: 'both' });
-          animation.startTime = startTime; state.animations.add(animation);
-          return animation.finished.then(() => state.current(), () => false);
+        const returning = Boolean(state.options.returning), total = 1120, commands = 160;
+        const home = returning ? destination : state.snapshot, about = returning ? state.snapshot : destination;
+        const homeChrome = returning ? incomingChrome : outgoingChrome, aboutChrome = returning ? outgoingChrome : incomingChrome;
+        const painted = node => {
+          const rect = node.getBoundingClientRect();
+          if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) return false;
+          for (let parent = node; parent && parent !== state.node; parent = parent.parentElement) {
+            const style = getComputedStyle(parent);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < .01) return false;
+          }
+          return true;
         };
+        const collect = (root, selector) => [...root.querySelectorAll(selector)].filter(painted)
+          .filter((node, i, nodes) => !nodes.some(parent => parent !== node && parent.contains(node)));
+        const homePieces = collect(home, home.querySelector('.study-stage') ? '.study-plane,.focus-meta' : '.study-contact > p,.study-contact [data-form-step] > *,.study-form-actions');
+        const aboutPieces = collect(about, '.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-work-count,.about-model-panel,.about-model-tastes-heading,.about-model-gallery-copy > *,.about-model-piece,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *,.about-model-ending-figure');
+        const descriptors = [];
+        const descriptor = (node, frames, duration, delay = 0, easing = 'cubic-bezier(.22,.61,.36,1)') => {
+          // Release only animated properties; every existing matrix/clip/rail pose stays frozen.
+          for (const key of new Set(frames.flatMap(frame => Object.keys(frame)))) {
+            if (key === 'translate' || key === 'opacity') node.style.removeProperty(key);
+            if (key === 'backgroundColor') { node.style.removeProperty('background'); node.style.removeProperty('background-color'); }
+          }
+          descriptors.push({ node, frames, duration, delay, easing });
+        };
+        const baseline = node => {
+          const value = getComputedStyle(node).translate;
+          const values = value === 'none' ? [0, 0] : value.split(' ').map(value => Number.parseFloat(value) || 0);
+          return { x: values[0], y: values[1] || 0, opacity: Number(getComputedStyle(node).opacity) };
+        };
+        const homeDistance = innerHeight + 32 - Math.min(0, ...homePieces.map(node => node.getBoundingClientRect().top));
+        homePieces.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).forEach((node, index) => {
+          const base = baseline(node); node.dataset.spacePart = 'project';
+          descriptor(node, [{ translate: `${base.x}px ${base.y}px` }, { translate: `${base.x}px ${base.y + homeDistance}px` }], 720, Math.min(index, 6) * 18);
+        });
+        // Copy settles close to its final reading position while the portrait travels from above.
+        aboutPieces.forEach((node, index) => {
+          const base = baseline(node), rect = node.getBoundingClientRect();
+          const portrait = node.matches('.about-model-portrait'), hint = node.matches('.about-model-scroll-hint');
+          const text = Boolean(node.closest('.about-model-copy'));
+          const distance = hint ? 16 : text ? 36 : Math.max(32, rect.bottom + 32);
+          const duration = hint ? 160 : portrait ? 800 : text ? 620 : 720;
+          const delay = hint ? 850 : portrait ? 100 : text ? 180 + index * 26 : 180 + Math.min(index, 6) * 4;
+          node.dataset.spacePart = portrait ? 'portrait' : hint ? 'hint' : text ? 'copy' : 'content';
+          const offset = { translate: `${base.x - (text ? 18 : 0)}px ${base.y - distance}px` };
+          descriptor(node, [
+            { ...offset, opacity: 0, offset: 0 },
+            { opacity: 0, offset: portrait ? .15 : .55 },
+            { translate: `${base.x}px ${base.y}px`, opacity: base.opacity, offset: 1 }
+          ], duration, delay);
+        });
+        // One stationary neutral field replaces the travelling opaque page.
+        home.querySelectorAll('.study-page').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
+        about.querySelectorAll('.study-page').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
+        const scenes = collect(about, '.about-model-scene');
+        // Retire lower painted layers before an upper opaque surface becomes transparent.
+        // Otherwise old intro/gallery text can shine through the departing next chapter.
+        const overlappingGroups = collect(about, '.about-model-gallery-group');
+        for (const node of [...scenes.slice(0, -1), ...overlappingGroups.slice(0, -1)]) {
+          const opacity = baseline(node).opacity;
+          descriptor(node, [{ opacity: 0 }, { opacity }], 200, total - 200);
+        }
+        about.querySelectorAll('.about-model-scene,.about-model-gallery-group').forEach(node => {
+          const color = getComputedStyle(node).backgroundColor;
+          if (painted(node) && (node.matches('.about-model-gallery-group') || scenes.length > 1 || color !== 'rgb(237, 237, 237)')) {
+            descriptor(node, [{ backgroundColor: 'transparent' }, { backgroundColor: color }], 700, 80);
+          } else node.style.setProperty('background', 'transparent', 'important');
+        });
+        // Relax local rectangular trays; viewport boundaries and actual SVG portals remain intact.
+        about.querySelectorAll('.about-model-gallery,.about-model-scene').forEach(node => node.style.setProperty('overflow', 'visible', 'important'));
+        descriptor(backdrop, [{ backgroundColor: '#fff' }, { backgroundColor: '#ededed' }], total, 0, 'linear');
+        descriptor(homeChrome, [{ opacity: 1 }, { opacity: 0 }], commands, 0);
+        descriptor(aboutChrome, [{ opacity: 0 }, { opacity: 1 }], commands, total - commands);
+        const startTime = document.timeline.currentTime;
         const finish = () => state.animations.forEach(animation => { try { animation.finish(); } catch {} });
         window.addEventListener('resize', finish, { signal: state.signal });
         preference.addEventListener('change', finish, { signal: state.signal });
-        const results = await Promise.all([
-          play(state.snapshot, [{ translate: '0 0' }, { translate: `0 ${sign * distance}px` }], duration, returning ? commands : 0),
-          play(destination, [{ translate: `0 ${-sign * distance}px` }, { translate: '0 0' }], duration, returning ? commands : 0),
-          play(outgoingChrome, [{ opacity: 1 }, { opacity: 0 }], commands),
-          play(incomingChrome, [{ opacity: 0 }, { opacity: 1 }], commands, duration)
-        ]);
+        const results = await Promise.all(descriptors.map(({ node, frames, duration, delay, easing }) => {
+          const reverseFrames = frames.map(frame => ({ ...frame, ...(frame.offset == null ? {} : { offset: 1 - frame.offset }) })).reverse();
+          const reverseEase = easing === 'linear' ? easing : 'cubic-bezier(.64,0,.78,.39)';
+          const actualDelay = returning ? total - delay - duration : delay;
+          const animation = node.animate(returning ? reverseFrames : frames, {
+            duration, delay: actualDelay, endDelay: total - actualDelay - duration,
+            easing: returning ? reverseEase : easing, fill: 'both'
+          });
+          animation.startTime = startTime; state.animations.add(animation);
+          return animation.finished.then(() => state.current(), () => false);
+        }));
         if (!results.every(Boolean) || !state.current()) return false;
         if (state.spaceReversed) {
           closePageImmediately(true, null, state);

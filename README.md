@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · entrada por piezas · 8 de diciembre de 2026
+
+Se retira la hoja que bajaba como un bloque. Las tarjetas salen individualmente; el retrato entra desde arriba y los textos se acomodan con un desfase breve sobre un fondo neutro fijo. Firma, cierre y progreso aparecen al terminar. La salida invierte el mismo reloj y respeta las piezas visibles de capítulos avanzados.
+
+Revisado en Chrome en escritorio, móvil y ventanas bajas: matrices, separación, entrega sin saltos, Escape tardío, portales, historial y movimiento reducido. El contenido y los demás recorridos se conservan.
+
 ## Sobre mí · conectado al mismo espacio · 8 de diciembre de 2026
 
 Sobre mí baja desde arriba mientras los proyectos se desplazan abajo. Al cerrar, el recorrido se invierte y el stack regresa desde abajo a su posición. Foto y texto viajan juntos; firma, cierre y progreso aparecen al completar la llegada. Se conserva el recorrido interior.

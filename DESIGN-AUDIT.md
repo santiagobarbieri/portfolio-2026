@@ -48,7 +48,7 @@ Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
-- Sobre mí entra desde arriba con retrato y biografía mientras la vista anterior baja; cerrar invierte el recorrido. Tiene cinco escenas ligadas al scroll. Superficies y detalles monocromáticos, firma, cierre y progreso persistentes. Entrada y salida intercambian las vistas verticalmente sobre gris, sin fundido ni solapa.
+- Sobre mí incorpora retrato y textos por separado mientras salen las tarjetas, sobre un fondo neutro fijo; cerrar invierte el recorrido por piezas. Tiene cinco escenas ligadas al scroll, interfaz monocromática, firma, cierre y progreso persistentes.
 - Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre directamente la grilla mixta de pósters y fotos, sin vista fotográfica separada.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
@@ -165,6 +165,12 @@ Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas
 **Pendiente curatorial:** revisar a escala real si cada mockup aporta información distinta y si los nombres de variedades/piezas están completos y consistentes. Los textos explicativos nuevos deben provenir de información confirmada, sin ampliar la historia de la marca por cuenta propia.
 
 ### 11. Sobre mí
+
+**Corrección posterior del 8 de diciembre — retirar el bloque:** la primera versión trasladaba las copias completas y mantenía fondos opacos, por lo que About seguía entrando como una hoja. Ahora las dos raíces se quedan inmóviles y transparentes. Un fondo neutro fijo cambia de blanco a gris; tarjetas, retrato y textos tienen sus propios movimientos. El texto recorre un tramo corto y escalonado dentro de su posición de lectura. Se conservan cámara, contenido, recorrido interior y controles.
+
+**Continuidad por piezas:** movimientos individuales con translate/opacity, sin reescribir matrices ni reparentar fotografías. Raíl, puente y máscaras mantienen la pose congelada. Al cerrar un portal, retirar las capas inferiores antes de que el fondo superior se vuelva transparente evita que vuelvan títulos o fotos de la escena anterior. Caption de foco sale con las tarjetas. Hint y chrome se coordinan al final de la llegada y al comienzo de la salida.
+
+**Validación:** 33 muestras en 1440×900, 390×844 y 1024×500, raíces sin translate y fondo transparente en todos los fotogramas, matriz de cada tarjeta intacta y textos sin solapes. Entrega de retrato/título/toolbar/progreso menor a .5px y .01 de opacidad. Los efectos comparten endTime de 1120ms para invertir también los que ya terminaron su tramo visible. Escape tardío a 980ms y repetido, cierre durante portal, IDs/scroll conservados, resize, Atrás/Adelante y retorno interrumpido, ruta directa, Contacto y movimiento reducido a 320×568. Sin errores JavaScript ni recursos faltantes. Evidencia: `/private/tmp/portfolio-about-pieces/`.
 
 **Actualizado el 8 de diciembre — un mismo espacio:** Sobre mí entra desde arriba y la vista anterior baja; cerrar invierte el recorrido, devolviendo Proyectos desde abajo. Cruce de 880ms y controles de 160ms al final (al inicio al cerrar), con curvas inversas. Se retiran fundido lateral, intro adicional de 850ms y cierre descendente anterior. El contenido y sus cinco capítulos se conservan.
 

@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · piezas coordinadas, sin hoja opaca · 8 de diciembre de 2026
+
+La nueva corrección retira el traslado de las vistas completas. Las raíces de las copias permanecen quietas y transparentes sobre un único fondo neutro fijo que pasa de blanco a gris. Salen únicamente las tarjetas visibles, una por una, con su caption si está en foco. El retrato entra desde arriba; kicker, título, lead y párrafos se acomodan cerca de su posición final con desplazamiento de 36px vertical/18px lateral y desfase de lectura. Hint y controles llegan después. No mover un rectángulo de fondo ni recuperar una máscara común.
+
+Conservar matrices de cámara, rail, puente, scroll y SVG: animar translate/opacity individuales liberando solo esas propiedades de los estilos congelados. Recoger las piezas pintadas de ambas escenas durante un portal; no guiarse solo por el capítulo activo ni excluir aria-hidden que todavía se ve. Mantener las máscaras originales y relajar solo bandejas rectangulares locales. Los fondos internos se retiran en su sitio; las capas inferiores desaparecen antes de transparentar la superior, para no filtrar textos anteriores.
+
+La coreografía comparte un reloj de 1120ms mediante endDelay: tarjetas 720ms con hasta 108ms de desfase, retrato desde 100ms durante 800ms, textos escalonados desde 180ms durante 620ms, hint al final y chrome en los últimos 160ms. Cerrar invierte ventanas, curvas y fotogramas desde cualquier capítulo. Todos los efectos conservan el mismo endTime para rebobinar Escape incluso después de que algunas piezas se hayan acomodado. No alterar preparación, ARIA, limpieza, resize, historial, entrada directa ni movimiento reducido.
+
+Chrome a 1440×900, 390×844 y 1024×500: 33 muestras, raíces inmóviles/transparentes, fondo fijo, matrices idénticas, texto sin solapes y entrega de geometría/opacidad menor a .5px/.01. Escape tardío a 980ms, portal profundo con IDs remapeados, resize, historial interrumpido, ruta directa, Contacto y lectura reducida a 320×568 sin errores JavaScript ni recursos faltantes. El loop, contenido de los proyectos y 18 pósters permanecen intactos. Safari y dispositivos físicos pendientes.
+
 ## Sobre mí · intercambio vertical con Proyectos · 8 de diciembre de 2026
 
 Sobre mí entra desde arriba y desplaza la vista anterior hacia abajo. Cerrar lo retira hacia arriba y recupera Proyectos desde abajo. Dos copias externas con un borde común recorren un viewport durante 880ms; controles entrantes aparecen al terminar en 160ms. El cierre invierte curva y tiempos: primero salen sus controles y luego se desplazan las vistas. Sin solapa, corredor, fundido lateral ni animación adicional de foto/texto. Mantener el recorrido interior de cinco capítulos y la interfaz monocromática.
