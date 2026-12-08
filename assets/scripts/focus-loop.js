@@ -10,8 +10,9 @@ const SETTINGS={hold:0,autoSpeed:.12,autoRamp:1000,maxSpeed:2.2,response:.10,eng
 let pos=0,target=0,last=0,drag=null,active=-1,metaSeq=null,geo;
 let mode='idle',engagement=0,lastInput=-Infinity,idleStart=performance.now();
 let wheelGesture=null, pending=[], pointerGesture=null, focusReadyAt=0;
-let hovered=null, entrance=null;
-const ENTRY={cards:2.5,chrome:.32,controls:.28};
+let hovered=null, entrance=null, geometryDirty=false, wasBlocked=false, keyboardReading=false;
+let poseCache=new Map();
+const ENTRY={cards:1.35,chrome:.20,controls:.20};
 function releaseEntrance(){if(!entrance)return;const done=entrance?.onReady;entrance=null;idleStart=performance.now();target=pos;wheelGesture=null;pending.length=0;done?.()}
 function inputBlocked(){return Boolean(entrance)||bridge.blocked()}
 function cancelEntrance(){if(!entrance)return;entrance=null;wheelGesture=null;pending.length=0;idleStart=performance.now()}
@@ -41,6 +42,9 @@ function captionHeight(width){
  sample.remove();return height;
 }
 function measure(){
+ // Section CSS hides the shell; its zero-sized controls cannot define the home geometry.
+ if(!stage.getClientRects().length){geometryDirty=true;return;}
+ geometryDirty=false;
  const w=innerWidth,h=innerHeight;
  const m=matchMedia('(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse)').matches;
  const landscape=h<520&&w>h*1.4;
@@ -64,9 +68,10 @@ function measure(){
  meta.dataset.compact=String(metaW<580);
  for(const r of planes)Object.assign(r.el.style,{width:CW+'px',height:CH+'px',marginLeft:-CW/2+'px',marginTop:-CH/2+'px'});
 }
-function fill(r,seq){const p=P[mod(seq,N)];r.seq=r.sequence=seq;r.hover=0;r.el.dataset.s=r.el.dataset.sequence=seq;r.label.textContent=p.t;r.face.style.background='transparent';r.image.src=p.cover;r.image.alt=p.alt;r.face.classList.remove('has-preview')}
+function fill(r,seq){const p=P[mod(seq,N)];r.seq=r.sequence=seq;r.hover=0;r.motion=null;r.rendered=null;r.el.dataset.s=r.el.dataset.sequence=seq;r.label.textContent=p.t;r.face.style.background='transparent';r.image.src=p.cover;r.image.alt=p.alt;r.face.classList.remove('has-preview')}
 // Single physical card per sequence; shared transforms in every phase.
 function pose(d,f=0){
+ const key=f+':'+engagement,cached=poseCache.get(key);if(cached)return {...cached};
  const w=mix(geo.deckW,geo.focusW,f), s=w/CW;
  const m=new DOMMatrix();m.m34=-1/geo.persp;
  // Raise only the browsing camera; every focused pose keeps its approved angle.
@@ -74,7 +79,7 @@ function pose(d,f=0){
  m.rotateAxisAngleSelf(1,0,0,pitch*(1-f));m.rotateAxisAngleSelf(0,1,0,-31*(1-f));m.scaleSelf(s,s,s);
  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  for(const x of [-CW/2,CW/2])for(const y of [-CH/2,CH/2]){const v=m.transformPoint(new DOMPoint(x,y,0,1));l=Math.min(l,v.x/v.w);r=Math.max(r,v.x/v.w);t=Math.min(t,v.y/v.w);b=Math.max(b,v.y/v.w)}
- return {m,f,l,r,t,b,x:0,y:0};
+ const result={m,f,l,r,t,b,x:0,y:0};poseCache.set(key,result);return {...result};
 }
 // Direct hand-off: the central opening is shared by two consecutive cards.
 // No intermediate closed deck. At each integer the next interval starts
@@ -109,6 +114,7 @@ function deckLayout(position){
 // Blend the two layouts at the SAME coordinate. No frozen anchor or reset
 // when a new wheel event arrives while opening or closing.
 function layout(){
+ poseCache.clear();
  if(engagement<=0)return deckLayout(pos);
  const focused=focusedLayout(pos);
  if(engagement>=1)return focused;
@@ -131,12 +137,18 @@ function updateProjectRing(seq,dt){
  $('projectRing').style.stroke=odd?'var(--ring-b)':'var(--ring-a)';
  $('projectRing').style.strokeDashoffset=100*(1-fraction);
 }
-function draw(dt=0){
+function draw(dt=0,snap=false){
+ if(geometryDirty&&stage.getClientRects().length){measure();snap=true;}
  const {floor,center,map}=layout();
- for(const [seq,g] of map){
+ for(const [seq,goal] of map){
   const r=planes[mod(seq,COUNT)];if(r.seq!==seq)fill(r,seq);
-  const delay=clamp((seq-floor+4)*.035,0,.28);
-  const arrival=entrance?smooth((entrance.elapsed-delay)/2.20):1;
+  // Each physical card follows independently; nearby cards respond before the outer stack.
+  const tau=.045+Math.min(6,Math.abs(seq-center))*.019;
+  if(!r.motion||snap||rm.matches||entrance)r.motion={x:goal.x,y:goal.y,f:goal.f};
+  else if(dt)for(const key of ['x','y','f'])r.motion[key]=approach(r.motion[key],goal[key],dt,tau);
+  const g=Object.assign(pose(0,r.motion.f),{x:r.motion.x,y:r.motion.y});r.rendered=g;
+  const delay=clamp((seq-floor+4)*.032,0,.24);
+  const arrival=entrance?smooth((entrance.elapsed-delay)/1.10):1;
   // Every projected left edge starts beyond the right edge of the viewport.
   // Keep the approved camera and diagonal while the cards spread into the deck.
   const travel=(1-arrival)*Math.max(0,geo.w/2+80-g.x-g.l);
@@ -154,7 +166,7 @@ function draw(dt=0){
   const edge=1-smooth((Math.abs(seq-pos)-17)/2);r.el.style.opacity=edge;
   r.el.style.visibility=edge<.0001?'hidden':'visible';r.element.hidden=false;
  }
- const g=map.get(center), f=g.f;
+ const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
  const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.83)/.17);
  if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center}
@@ -163,11 +175,12 @@ function draw(dt=0){
  const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+12;
  Object.assign(meta.style,{left:metaLeft+'px',width:mw+'px',top:metaTop+'px',opacity:reveal,transform:`translateY(${10*(1-reveal)}px)`,visibility:reveal>0?'visible':'hidden'});
  meta.setAttribute('aria-hidden',String(reveal<.99));
- idx.style.opacity=1-smooth((f-.1)/.6);idx.style.pointerEvents=f>.45?'none':'';
+ const indexHidden=engagement>.45;
+ idx.style.opacity=1-smooth((engagement-.1)/.6);idx.style.pointerEvents=indexHidden?'none':'';
  // A faded desktop index must also leave the keyboard route; opening the
  // mobile menu restores its controls through syncMobileShell.
- if(f>.45&&idx.contains(document.activeElement))stage.focus({preventScroll:true});
- idx.inert=Boolean(entrance)||f>.45;
+ if(indexHidden&&idx.contains(document.activeElement))stage.focus({preventScroll:true});
+ idx.inert=inputBlocked()||indexHidden;
  updateProjectRing(pos,dt);const a=mod(center,N);if(a!==active){active=a;idx.querySelectorAll('button').forEach((b,i)=>i===a?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));$('projectProgress').setAttribute('aria-valuemax',N);$('projectProgress').setAttribute('aria-valuenow',a+1);$('projectProgress').setAttribute('aria-valuetext',`${P[a].t}, ${a+1} de ${N}`)}
 }
 // Monotone first-order filter: no spring or overshoot.
@@ -189,15 +202,17 @@ function browseBy(amount,now=performance.now()){
  lastInput=now;
 }
 function step(dir,now=performance.now(),explicit=false){
- if(inputBlocked()||!dir||mode==='seeking')return false;
+ if(inputBlocked()||!dir)return false;
+ if(mode==='seeking'){if(explicit){goTo(Math.round(pos)+dir);return true;}return false;}
  setHover(null);
  // Keep a complete stop between cards; never accumulate a queue of moves.
  if(mode!=='active'){
-  const anchor=mode==='browsing'?Math.round(target):Math.round(pos);
-  browseBy(anchor+dir-(mode==='browsing'?target:pos),now);return true;
+  if(mode==='stepping')return false;
+  // Explicit arrows land on a whole card; the free-wheel lead limit is unrelated.
+  pending.length=0;target=Math.round(pos)+dir;mode='stepping';lastInput=now;return true;
  }
  lastInput=now;
- if(Math.abs(target-pos)>.003||engagement<.99||(!explicit&&now<focusReadyAt))return false;
+ if(Math.abs(target-pos)>.003||engagement<.99||!focusCardReady()||(!explicit&&now<focusReadyAt))return false;
  pending.length=0;target=Math.round(pos)+dir;return true;
 }
 // Consume momentum, but let sustained deliberate input advance again after
@@ -227,8 +242,7 @@ function wheelInput(delta,now=performance.now()){
 function goTo(next){
  if(inputBlocked())return;
  setHover(null);
- // Sidebar navigation is a separate route: close, travel in deck mode,
- // then focus only the exact selected sequence. Never focus passing cards.
+ // Close and travel together; only the selected destination opens into focus.
  pending.length=0;target=next;lastInput=performance.now();
  if(mode==='active'&&Math.abs(pos-next)<.003){pos=next;return}
  mode='seeking';draw();updateControls();
@@ -242,21 +256,26 @@ function closeFocus(){
  pending.length=0;target=pos;mode='closing';
  // Preserve gesture recognition so residual momentum cannot reopen focus.
 }
-function isFocused(seq){return mode==='active'&&Math.round(pos)===seq&&engagement>.99&&Math.abs(target-pos)<.003&&!pending.length}
+function focusCardReady(){const g=planes[mod(Math.round(pos),COUNT)].rendered;return g&&g.f>.999&&Math.abs(g.x-geo.focusX)<.5&&Math.abs(g.y-geo.focusY)<.5}
+function isFocused(seq){return mode==='active'&&Math.round(pos)===seq&&engagement>.99&&Math.abs(target-pos)<.003&&!pending.length&&focusCardReady()}
 function activate(seq){if(inputBlocked())return;if(isFocused(seq))bridge.open(seq);else goTo(seq)}
 function updateControls(){
  const canClose=mode==='active'||mode==='seeking';
  $('focusOpen').disabled=!isFocused(Math.round(pos));
  stage.dataset.focusMode=mode;stage.dataset.focusTarget=target;stage.dataset.focusEngagement=engagement;
- $('closeFocus').disabled=Boolean(entrance);$('prev').disabled=$('next').disabled=Boolean(entrance);$('closeFocus').setAttribute('aria-label',canClose?'Cerrar foco':'Enfocar proyecto');$('closeFocus').dataset.focus=String(canClose);$('focusCounter').textContent=String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+ const moving=(mode==='stepping'||mode==='active')&&(Math.abs(target-pos)>.003||mode==='active'&&!focusCardReady());
+ $('projectProgress').setAttribute('aria-busy',String(moving||mode==='seeking'));
+ $('closeFocus').disabled=Boolean(entrance);$('prev').disabled=$('next').disabled=Boolean(entrance)||moving;$('closeFocus').setAttribute('aria-label',canClose?'Cerrar foco':'Enfocar proyecto');$('closeFocus').title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';$('closeFocus').dataset.focus=String(canClose);$('focusCounter').textContent=String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
 }
 $('closeFocus').addEventListener('click',()=>mode==='active'||mode==='seeking'?closeFocus():goTo(Math.round(pos)));$('focusOpen').addEventListener('click',()=>{const seq=Number($('focusOpen').dataset.sequence);if(isFocused(seq))bridge.open(seq)});
 function frame(t){
  const blocked=bridge.blocked();
- if(blocked){last=t;return;}
- const dt=Math.min(.033,last?(t-last)/1000:1/60);last=t;
+ if(blocked){last=t;wasBlocked=true;return;}
+ if(wasBlocked){idleStart=t;wasBlocked=false;drag=null;pointerGesture=null;wheelGesture=null;setHover(null);}
+ const elapsed=last?Math.max(0,(t-last)/1000):1/60;
+ const dt=Math.min(.05,elapsed);last=t;
  if(entrance){
-  entrance.elapsed+=dt;
+  entrance.elapsed+=elapsed;
   if(rm.matches)entrance.elapsed=ENTRY.cards+ENTRY.chrome+ENTRY.controls;
   if(entrance.elapsed>=ENTRY.cards&&entrance.onChrome){entrance.onChrome();entrance.onChrome=null}
   if(entrance.elapsed>=ENTRY.cards+ENTRY.chrome&&entrance.onControls){entrance.onControls();entrance.onControls=null}
@@ -272,28 +291,32 @@ function frame(t){
    if(wasMoving)focusReadyAt=t+SETTINGS.settle;
    pending.length=0;
   }
- }else if(mode==='browsing'){
+ }else if(mode==='browsing'||mode==='stepping'){
   engagement=rm.matches?0:approach(engagement,0,dt,SETTINGS.closeTime);
   pos=rm.matches?target:approach(pos,target,dt,SETTINGS.browseResponse,SETTINGS.browseSpeed);
   if(Math.abs(target-pos)<.003&&engagement<.002){
    pos=target;engagement=0;mode='idle';idleStart=t;
   }
  }else if(mode==='seeking'){
-  // Hold the current position while closing; move only when fully stacked.
-  engagement=rm.matches?0:approach(engagement,0,dt,SETTINGS.closeTime);
-  if(engagement<.002){
-   engagement=0;
-   pos=rm.matches?target:approach(pos,target,dt,SETTINGS.response,SETTINGS.maxSpeed);
-   if(Math.abs(target-pos)<.003){pos=target;mode='active';lastInput=t}
-  }
+  engagement=rm.matches?0:approach(engagement,0,dt,.12);
+  pos=rm.matches?target:approach(pos,target,dt,.14,3.2);
+  if(engagement<.002)engagement=0;
+  if(Math.abs(target-pos)<.003&&engagement===0){pos=target;mode='active';lastInput=t}
  }else if(mode==='closing'){
   engagement=rm.matches?0:approach(engagement,0,dt,SETTINGS.closeTime);
   if(engagement<.002){engagement=0;mode='idle';idleStart=t;target=pos}
- }else if(!rm.matches&&!drag&&hovered===null){
+ }else if(!rm.matches&&!drag&&hovered===null&&!autoReading()){
   pos+=SETTINGS.autoSpeed*dt*smooth((t-idleStart-SETTINGS.browseRest)/SETTINGS.autoRamp);target=pos;
  }
+ if(autoReading())idleStart=t;
  draw(dt);updateControls();bridge.paint(pos,hovered,planes);
 }
+function autoReading(){
+ const focus=document.activeElement;
+ return Boolean(document.querySelector('.study-navigation details[open]')||keyboardReading&&focus?.matches(':focus-visible')&&focus.closest('.study-stage,.study-heading,.study-navigation,.study-projects,.nav-controls,.focus-meta'));
+}
+document.addEventListener('keydown',()=>{keyboardReading=true});
+document.addEventListener('pointerdown',()=>{keyboardReading=false},{passive:true});
 window.addEventListener('wheel',e=>{
  if(entrance){if(!e.ctrlKey&&!e.metaKey)e.preventDefault();return;}
  if(bridge.blocked())return;
@@ -311,9 +334,16 @@ stage.addEventListener('pointermove',e=>{
  bridge.pointer?.(e);
  if(drag&&drag.id===e.pointerId){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  const d=Math.abs(dx)>Math.abs(dy)?-dx:-dy;
-  if(!pointerGesture.fired&&Math.hypot(dx,dy)>=10){pointerGesture.fired=true;step(Math.sign(d))}
-  else if(pointerGesture.fired)lastInput=performance.now();
+  if(!pointerGesture.axis&&Math.hypot(dx,dy)>=10)pointerGesture.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+  const d=pointerGesture.axis==='x'?-dx:-dy;
+  if(Math.hypot(dx,dy)>=10){
+   pointerGesture.moved=true;
+   if(mode!=='active'&&mode!=='seeking'){
+    const previous=pointerGesture.distance||0;
+    browseBy((d-previous)/Math.max(180,geo.deckW*.9));pointerGesture.distance=d;pointerGesture.fired=true;
+   }else if(!pointerGesture.fired)pointerGesture.fired=step(Math.sign(d));
+   lastInput=performance.now();
+  }
   return;
  }
  if(inputBlocked()||e.pointerType!=='mouse'||!hoverOK.matches||!hoverAllowed()){setHover(null);return}
@@ -323,7 +353,7 @@ stage.addEventListener('pointermove',e=>{
 stage.addEventListener('pointerleave',()=>{if(!drag)setHover(null)});
 function release(e){
  if(drag?.id!==e.pointerId)return;
- const d=drag, fired=pointerGesture?.fired;
+ const d=drag, fired=pointerGesture?.fired||pointerGesture?.moved;
  drag=null;pointerGesture=null;
  if(mode==='active')lastInput=performance.now();
  if(e.type==='pointerup'&&!fired&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<10&&d.seq!==null){
@@ -335,11 +365,14 @@ for(const k of ['pointerup','pointercancel','lostpointercapture'])stage.addEvent
 $('prev').addEventListener('click',()=>step(-1,performance.now(),true));
 $('next').addEventListener('click',()=>step(1,performance.now(),true));
 window.addEventListener('keydown',e=>{if(entrance){if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','PageDown','PageUp',' ','Enter'].includes(e.key))e.preventDefault();return}if(bridge.blocked()||e.target.closest('input,textarea,select,summary'))return;if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();closeFocus();return}const dir=['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!dir)return;if(e.key===' '&&e.target.closest('button'))return;e.preventDefault();if(!e.repeat)step(dir,performance.now(),true)});
+rm.addEventListener('change',()=>{last=0;idleStart=performance.now();wheelGesture=null;drag=null;pointerGesture=null;if(rm.matches&&entrance){entrance.onChrome?.();entrance.onControls?.();releaseEntrance()}draw(0,true);updateControls()});
+window.addEventListener('blur',()=>{drag=null;pointerGesture=null;wheelGesture=null;setHover(null);idleStart=performance.now()});
+document.addEventListener('visibilitychange',()=>{last=0;idleStart=performance.now();drag=null;pointerGesture=null;wheelGesture=null;setHover(null)});
 measure();draw();return {tick:frame,measure,draw,step,goTo,closeFocus,activate,isFocused,
- enter({onChrome,onControls,onReady}={}){setHover(null);drag=null;pointerGesture=null;pending.length=0;wheelGesture=null;target=pos;entrance={elapsed:0,onChrome,onControls,onReady};if(rm.matches){onChrome?.();onControls?.();releaseEntrance()}draw();updateControls()},cancelEntrance,
- focus(value){releaseEntrance();pos=target=value;pending.length=0;wheelGesture=null;focusReadyAt=performance.now()+SETTINGS.settle;mode='active';engagement=1;lastInput=performance.now();draw();updateControls()},
+ enter({onChrome,onControls,onReady}={}){setHover(null);drag=null;pointerGesture=null;pending.length=0;wheelGesture=null;target=pos;entrance={elapsed:0,onChrome,onControls,onReady};if(rm.matches){onChrome?.();onControls?.();releaseEntrance()}draw(0,true);updateControls()},cancelEntrance,
+ focus(value){releaseEntrance();pos=target=value;pending.length=0;wheelGesture=null;focusReadyAt=performance.now()+SETTINGS.settle;mode='active';engagement=1;lastInput=performance.now();draw(0,true);updateControls()},
  bounds(sequence){
-  const g=layout().map.get(sequence);if(!g)return null;
+  const record=planes[mod(sequence,COUNT)],g=record.seq===sequence?record.rendered:null;if(!g)return null;
   const points=[];
   for(const [x,y] of [[-CW/2,-CH/2],[CW/2,-CH/2],[CW/2,CH/2],[-CW/2,CH/2]]){
    const v=g.m.transformPoint(new DOMPoint(x,y,0,1));points.push([geo.w/2+g.x+v.x/v.w,geo.h/2+g.y+v.y/v.w]);
@@ -347,6 +380,6 @@ measure();draw();return {tick:frame,measure,draw,step,goTo,closeFocus,activate,i
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
   return {left,right,top,bottom,width:right-left,height:bottom-top};
- },move(value){pos=target=value;pending.length=0;draw()},get position(){return pos}};
+ },move(value){pos=target=value;pending.length=0;draw(0,true)},get position(){return pos}};
 
 };

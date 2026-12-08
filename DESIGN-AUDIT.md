@@ -4,6 +4,41 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Auditoría del loop y aperturas · 8 de diciembre de 2026
+
+Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas, arrastre, progreso y apertura/cierre de casos. Conservar cámara y composición, seis portadas, interfaz monocromática y selección del Archivo. Las correcciones siguientes están implementadas; las propuestas de rendimiento del final necesitan medición antes de otro cambio.
+
+| ID | Prioridad | Inconsistencia comprobada | Corrección aplicada |
+| --- | --- | --- | --- |
+| LP-01 | Alta | Todas las tarjetas compartían el mismo desplazamiento, sin respuesta local. | Cada tarjeta amortigua su posición y apertura por separado, con respuesta de 45–159ms según cercanía. Sin rebotes ni deformación. |
+| LP-02 | Alta | Siguiente desde 0 terminaba en .85 por usar el límite de la rueda libre. | Flechas y teclado tienen destinos enteros desde la tarjeta visible; la rueda conserva su propio límite. |
+| LP-03 | Alta | Durante un salto del índice se consumían flechas sin actuar, y cierre/viaje/apertura se acumulaban. | Cierre y viaje concurrentes; una acción explícita puede redirigir el salto. Solo se enfoca el destino. |
+| LP-04 | Alta | El índice reaparecía al 21% de opacidad en medio de un cambio de foco. | Su visibilidad depende del estado de foco, separada de las escalas de las dos tarjetas. |
+| LP-05 | Alta | La entrada sumaba tiempo de física limitado por FPS: 3,1s nominales podían convertirse en 4,7s a 20fps. | Reloj de animación separado: 1,35s de tarjetas, 200ms de interfaz y 200ms de controles; pausa al ocultar la pestaña. |
+| LP-06 | Alta | Un dibujo sin dt podía borrar el desfase local y producir un salto al elegir otro proyecto. | Conservar poses pintadas; ajuste inmediato explícito solo al restaurar/fijar coordenadas o con movimiento reducido. |
+| LP-07 | Alta | La portada podía expandirse desde la pose ideal en vez de la tarjeta que se veía. | bounds utiliza la pose renderizada; Abrir espera el asentamiento visual. |
+| LP-08 | Alta | Resize dentro de una sección medía controles ocultos y dejaba mal encuadrado el foco al volver. | Diferir medición hasta tener el shell visible y resolverla antes de dibujar el regreso. |
+| LP-09 | Media | Arrastrar 10px o 300px producía la misma acción; pan-y podía cancelar el gesto. | Arrastre libre proporcional a distancia, eje fijado al superar el umbral, foco por pasos y pinch zoom disponible. Un arrastre no abre un caso. |
+| LP-10 | Media | Autoavance ignoraba teclado/menús y podía reanudarse a velocidad plena al volver. | Pausa por lectura de teclado o desplegable y nueva espera/rampa al regresar de una sección. |
+| LP-11 | Alta | Preparar una portada podía ocultar el origen antes de decodificar su copia. | Mantener tarjetas y navegación durante preparación; cancelación visible si tarda. Cubrir el origen antes de renderizar el lector. |
+| LP-12 | Alta | Apertura encadenaba expansión, preparación, corrección fija de 160ms y revelado. | Preparación durante expansión; corrección solo si cambia la geometría y revelado de 160ms. |
+| LP-13 | Alta | Historial rápido dejaba wash, portada y cierre huérfanos de la transición anterior. | Cancelar y limpiar la transición reemplazada antes de registrar la siguiente. |
+| LP-14 | Alta | document.fonts.ready podía mantener la apertura esperando indefinidamente. | Espera de fuentes limitada a 250ms; conservar error real de decodificación del encabezado. |
+| LP-15 | Media | Se calculaban matrices idénticas y se esperaban 41 instancias del pool tras preparar las seis portadas. | Caché de poses por dibujo; decodificación DOM solo de la franja cercana, conservando las seis fuentes listas. |
+| LP-16 | Media | Flechas parecían disponibles durante asentamiento y el control + conservaba título de Cerrar foco. | Estado ocupado y flechas deshabilitadas durante el paso; nombre/título correcto del control y máximo inicial de seis proyectos. |
+
+**Validación:** Chrome en 320, 375, 390, 768, 1024 y 1440px; vuelta completa de seis pasos, progreso por posición, ráfaga sostenida y reversión, índice redirigido, arrastre táctil corto/largo, pausa por teclado/menú, movimiento reducido y resize dentro de Archivo. Entrada medida 1749ms a ritmo normal y 1789ms con reloj de 20fps. Ráfaga de tres segundos: cuatro pasos asentados, sin cola; arrastre de 45/170px: .22/.84 tarjetas. Desplazamientos de tarjetas distintos durante el mismo gesto; índice con opacidad 0 durante toda la entrega de foco. Elegir destino durante movimiento conserva el fotograma (0px de salto). Diferencia entre bounds y tarjeta real menor a .02px en los tamaños probados.
+
+**Apertura de casos:** prueba con decodificación de copia demorada 500ms conserva el origen y ofrece cierre. Entrada cálida medida en ~889ms, entrega portada/encabezado 0px. Historial Apolo→Orfeo a 100ms ya no deja capas (antes quedaban una de cada tipo). Comprobados fuentes que no resuelven, cancelación tardía, error de imagen, acceso directo y móvil con movimiento reducido. Sin errores JavaScript ni recursos faltantes. El build se genera correctamente. Evidencia temporal en `/private/tmp/portfolio-loop-audit/`, `/private/tmp/portfolio-loop-edge-audit/` y `/private/tmp/portfolio-project-entry-fixes/`.
+
+**Mejoras y revisiones pendientes, por prioridad:**
+
+1. **Sensación física en dispositivos reales:** Safari/iOS, trackpad, rueda y Android. Validar sensibilidad y parada con gestos reales antes de ajustar otra vez los umbrales. La emulación no reproduce toda su inercia.
+2. **Red móvil y caché vacía:** las seis portadas suman aproximadamente 1,04MiB; El Armado es la mayor (~376KiB). Evaluar variantes responsive de portada para teléfono, conservando originales y encuadres, y medir primera pintura en red real.
+3. **Coste de la expansión:** perfilar animación de left/top/width/height en equipos modestos. Evaluar un traslado/escala por transform solo si reduce el coste sin romper proporción, encuadre, resize ni entrega al encabezado.
+4. **Pool y frames detrás de vistas:** medir memoria de las 41 instancias y el heartbeat del home bloqueado. Evaluar overscan adaptable y suspensión completa; antes garantizar retorno, resize, historial y ausencia de reciclado visible en pantallas muy anchas/bajas.
+5. **Lectores de pantalla:** recorrer índice, progreso, estado ocupado y cambio de contexto con VoiceOver/NVDA. Conservar el orden y el foco de teclado ya probado.
+
 ## Alcance y decisiones vigentes
 
 - Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales. La entrada se anima por figuras visibles, sin máscara común ni movimiento del bloque que recorte las imágenes; conservar la entrega exacta al loop. Cerrar invierte el recorrido: controles primero, piezas hacia abajo, stack desde arriba y navegación al final. También invertir la entrada viva al interrumpir con Escape o Atrás.
@@ -53,7 +88,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Conservar:** movimiento continuo fuera de foco; navegación por pasos en foco; seleccionar una tarjeta primero enfoca y abrir requiere la acción posterior. Un desplegable no debe mover el proyecto seleccionado. El progreso representa la posición real del loop.
 
-**Revisado:** selección mediante índice, desplegables exclusivos, permanencia de la selección al abrirlos, ráfaga de rueda y gesto posterior.
+**Revisado el 8 de diciembre:** ver LP-01–LP-16. Flechas enteras, movimiento local, índice sin destellos, foco sostenido y reversible, arrastre proporcional, progreso, lectura por teclado y geometría al volver de una sección. La entrada usa tiempo real independiente de FPS.
 
 **Pendiente:** pruebas con trackpad físico, rueda convencional y gestos táctiles reales. La emulación comprueba estados y cambios, pero no reproduce toda la inercia de esos dispositivos. Antes de volver a ajustar la sensibilidad, registrar dirección, magnitud, silencio entre gestos y proyecto de origen/destino.
 
@@ -71,7 +106,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 **Conservar:** la foto de portada se convierte en el encabezado real, sin sustituirla por otro encuadre. Cerrar hace el recorrido inverso. No mostrar el home debajo de vistas que deberían cubrirlo; Sobre mí sí lo revela durante su salida descendente.
 
-**Revisado:** accesos directos, recorridos de los seis casos y separación de comandos. No se rediseñaron los entregables durante esta auditoría.
+**Revisado el 8 de diciembre:** origen visible durante preparación, lector preparado bajo la expansión, entrega geométrica exacta, error/cancelación, espera acotada de fuentes e historial rápido sin capas huérfanas. Se conservan los entregables y la composición de los casos.
 
 **Pendiente:** capturas de fotogramas intermedios con red lenta, cambio de tamaño durante la transición y navegación muy rápida en Safari. Revisar también Atrás/Adelante al interrumpir una apertura. Si aparece un salto, corregir la sincronización de las capas y la decodificación antes de cambiar duraciones o agregar loaders.
 

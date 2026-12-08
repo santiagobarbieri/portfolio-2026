@@ -259,10 +259,9 @@
     .study-project-lift img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
     .study-transition-close { position: fixed; z-index: 96; right: 24px; top: 46px; padding: 5px 7px; margin-right: -7px; font-size: 12px; color: #111; background: transparent; }
     body[data-study-page="project"].study-close-on-cover .study-transition-close { color: var(--case-cover-ink); }
-    body[data-project-transition="lift"] .study-heading,
     body[data-project-transition="color"] .study-heading,
-    body[data-project-transition] .study-navigation,
-    body[data-project-transition] .study-projects { visibility: hidden; }
+    body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .study-navigation,
+    body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .study-projects { visibility: hidden; }
     body[data-project-transition="close-reveal"] .study-heading,
     body[data-project-transition="close-reveal"] .study-navigation,
     body[data-project-transition="close-reveal"] .study-projects { visibility: visible; }
@@ -426,7 +425,7 @@
       <button type="button" data-mobile-step="1" aria-label="Ver tarjeta siguiente"><svg class="ui-arrow ui-arrow--right" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
     </div>
   </section>
-  <p class="visually-hidden" id="study-help">Scroll o arrastre · Flechas para recorrer. En pantalla táctil, tocá una tarjeta para previsualizar y volvé a tocar para abrir. El movimiento automático es continuo.</p>
+  <p class="visually-hidden" id="study-help">Scroll o arrastre para recorrer. Las flechas avanzan una tarjeta por vez. Tocá una tarjeta para enfocarla y otra vez para abrir.</p>
   <output class="visually-hidden" data-current>Plano 01 — Apolo Studios</output>
   <p class="study-notice" role="status" aria-live="polite" data-notice></p>
 
@@ -441,7 +440,7 @@
   <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close><span>Cerrar</span><span aria-hidden="true">×</span></button><img alt=""></dialog>
   <noscript><style>.study-loader { display: none; }.study-noscript { z-index: 120; }</style><p class="study-noscript">Activá JavaScript para probar el movimiento.</p></noscript>
 <section class="focus-meta" id="focusMeta" aria-hidden="true"><div class="focus-logo" id="focusCounter">01 / 06</div><div><h2 id="focusTitle"></h2><p id="focusDesc"></p></div><div class="focus-kind" id="focusKind"></div><button id="focusOpen" class="focus-open" type="button">Abrir proyecto <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></section>
-<nav class="nav-controls" aria-label="Navegación entre proyectos"><button id="prev" type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(225 4.5 4.5)"/></svg></button><div class="nav-progress" ><svg id="projectProgress" viewBox="0 0 60 60" role="progressbar" aria-label="Posición en el carrusel" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><circle class="ring-track" id="projectTrack" cx="30" cy="30" r="27"/><circle class="ring-value" id="projectRing" cx="30" cy="30" r="27" pathLength="100"/></svg><button id="closeFocus" type="button" title="Cerrar foco (Esc)" aria-label="Cerrar foco" disabled><svg class="close-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><button id="next" type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(45 4.5 4.5)"/></svg></button></nav>
+<nav class="nav-controls" aria-label="Navegación entre proyectos"><button id="prev" type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(225 4.5 4.5)"/></svg></button><div class="nav-progress" ><svg id="projectProgress" viewBox="0 0 60 60" role="progressbar" aria-label="Posición en el carrusel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><circle class="ring-track" id="projectTrack" cx="30" cy="30" r="27"/><circle class="ring-value" id="projectRing" cx="30" cy="30" r="27" pathLength="100"/></svg><button id="closeFocus" type="button" title="Enfocar proyecto" aria-label="Enfocar proyecto" disabled><svg class="close-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><button id="next" type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(45 4.5 4.5)"/></svg></button></nav>
 
 <script src="./assets/scripts/focus-loop.js"></script>
 <script src="./assets/scripts/poster-wall.js"></script>
@@ -503,7 +502,7 @@
       function syncMobileShell() {
         const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad || activeArchiveEntry) || document.body.hasAttribute('data-loop-arriving');
         document.querySelector('.nav-controls').inert = loading || Boolean(pageName) || Boolean(activeProjectTransition);
-        stage.setAttribute('aria-busy', String(loading));
+        stage.setAttribute('aria-busy', String(loading || Boolean(activeProjectTransition)));
         menuPanel.inert = loading || smallScreen.matches && !modal;
         menuToggle.inert = loading || modal || Boolean(activeProjectTransition) || document.body.classList.contains('study-loading');
         document.querySelector('.study-heading').inert = loading || modal;
@@ -1439,18 +1438,21 @@
       }
       async function loadProject(id, sequence = null) {
         const item = catalogue[id], origin = sequence === null ? null : focusLoop?.bounds(sequence);
-        const state = projectTransition(item, 'lift');
+        const state = projectTransition(item, 'preparing');
         state.wash.style.background = '#fff'; state.wash.style.zIndex = '85'; state.wash.style.opacity = origin || pageName ? '0' : '1';
         const initialWash = Number(state.wash.style.opacity);
         state.close.hidden = true; state.origin = origin;
+        state.waitTimer = setTimeout(() => { if (activeProjectTransition === state) state.close.hidden = false; }, 180);
         document.body.dataset.projectCardEntry = '';
         let failed = false;
+        const current = () => activeProjectTransition === state && !state.cancelled;
         try {
           await ensureCover(item, false);
-          if (activeProjectTransition !== state || state.cancelled) return false;
+          if (!current()) return false;
           const card = createCoverFlight(item, state);
           await card.querySelector('img').decode();
-          if (activeProjectTransition !== state || state.cancelled) return false;
+          if (!current()) return false;
+          clearTimeout(state.waitTimer);
           const destination = projectCoverRect(item);
           const source = origin || {left:destination.width*.04,top:destination.height*.04,width:destination.width*.92,height:destination.height*.92};
           Object.assign(card.style, coverFrame(source), {opacity:origin?'1':'0',visibility:'visible'});
@@ -1458,31 +1460,41 @@
             state.face = planes.find(record => record.sequence === sequence)?.face;
             if (state.face) state.face.style.visibility = 'hidden';
           }
-          const expanded = await Promise.all([
-            state.play(card, [{...coverFrame(source),opacity:origin?1:0},{...coverFrame(destination),opacity:1}], {duration:origin?680:380,easing:'cubic-bezier(.22,.7,.2,1)'}),
-            state.play(state.wash, [{opacity:initialWash},{opacity:1}], {duration:origin?580:280,easing:'ease-in-out'})
-          ]);
-          if (!expanded.every(Boolean) || activeProjectTransition !== state) return false;
-          const rendered = renderProject(id); page.inert = true;
-          state.cover = rendered.cover; state.cover.style.visibility = 'hidden';
-          await Promise.all([rendered.cover.decode(), rendered.ready, document.fonts.ready]);
-          if (activeProjectTransition !== state || state.cancelled) return false;
-          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          if (activeProjectTransition !== state || state.cancelled) return false;
-          // Layout can change during loading/resize: land on the actual header.
-          const actual = rendered.cover.getBoundingClientRect();
-          await state.play(card, [coverFrame(card.getBoundingClientRect()),coverFrame(actual)], {duration:160,easing:'ease-out'});
-          if (activeProjectTransition !== state || state.cancelled) return false;
+          document.body.dataset.projectTransition = 'lift';
+          const expansion = state.play(card, [{...coverFrame(source),opacity:origin?1:0},{...coverFrame(destination),opacity:1}],
+            {duration:origin?680:380,easing:'cubic-bezier(.22,.7,.2,1)'});
+          const covered = state.play(state.wash, [{opacity:initialWash},{opacity:1}], {duration:origin?400:280,easing:'ease-in-out'});
+          const preparation = (async () => {
+            // Prepare the reader as soon as the source is covered, while its cover keeps expanding.
+            if (!await covered || !current()) return null;
+            const rendered = renderProject(id); page.inert = true;
+            state.cover = rendered.cover; state.cover.style.visibility = 'hidden';
+            const [coverReady] = await Promise.all([rendered.ready || rendered.cover.decode(),
+              Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 250))])]);
+            if (!current()) return null;
+            if (coverReady === false) throw new Error('Project header could not be decoded.');
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return current() ? rendered : null;
+          })();
+          const [expanded, rendered] = await Promise.all([expansion, preparation]);
+          if (!expanded || !rendered || !current()) return false;
+          // Reframe only when resize or actual header geometry changed during preparation.
+          const actual = rendered.cover.getBoundingClientRect(), flight = card.getBoundingClientRect();
+          if (['left','top','width','height'].some(key => Math.abs(actual[key] - flight[key]) > .5)) {
+            if (!await state.play(card, [coverFrame(flight),coverFrame(actual)], {duration:160,easing:'ease-out'})) return false;
+          }
+          if (!current()) return false;
           document.body.dataset.projectTransition = 'content';
-          await state.play(state.wash,[{opacity:1},{opacity:0}],{duration:240,easing:'ease-out'});
-          if (activeProjectTransition !== state || state.cancelled) return false;
+          await state.play(state.wash,[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
+          if (!current()) return false;
           // Same source, fit and final rectangle: swap in a single paint.
           rendered.cover.getAnimations().forEach(animation=>animation.finish());
           rendered.cover.style.removeProperty('visibility'); card.remove();
           return true;
         } catch (error) {
-          if (activeProjectTransition !== state || state.cancelled) return false;
-          failed = true; document.body.dataset.projectTransition = 'error';
+          if (!current()) return false;
+          failed = true; clearTimeout(state.waitTimer); document.body.dataset.projectTransition = 'error';
+          state.animations.forEach(animation => animation.cancel()); state.animations.clear();
           state.nodes.forEach(node=>{if(node.classList?.contains('study-project-lift'))node.remove()});
           state.wash.style.opacity = '1'; state.wash.style.color = '#111';
           const message = el('div', 'study-project-entry-error'); message.append(el('p', '', 'No se pudo abrir el proyecto.'));
@@ -1553,10 +1565,14 @@
               await Promise.all(tasks.map(async task => { await task(); report(++completed / tasks.length); }));
             },
             prepare: async () => {
-              if (!item && !route.view) await Promise.all(planes.map(async record => {
-                record.image.src = loadedCovers.get(catalogue[modulo(record.sequence, catalogue.length)].slug).src;
-                await record.image.decode().catch(() => {});
-              }));
+              if (!item && !route.view) {
+                const nearImages = [];
+                planes.forEach(record => {
+                  record.image.src = loadedCovers.get(catalogue[modulo(record.sequence, catalogue.length)].slug).src;
+                  if (Math.abs(record.sequence - position) <= 4) nearImages.push(record.image.decode().catch(() => {}));
+                });
+                await Promise.all(nearImages);
+              }
               enteredAt = performance.now(); measure(); document.body.classList.remove('study-loading');
               if (route.view === 'about') await openAbout(route.tab, true);
               else if (route.view === 'contact') openContact(true);
@@ -2605,11 +2621,12 @@
       }
 
       function projectTransition(item, phase) {
+        if (activeProjectTransition) finishProjectTransition(activeProjectTransition, false);
         setTouchSelection(null);
         setMobileMenu(false,false);
         const wash = el('div', 'study-transition-wash'); wash.style.background = item.surface; wash.setAttribute('aria-hidden', 'true');
         const close = el('button', 'study-transition-close', 'Cerrar ×'); close.type = 'button'; close.setAttribute('aria-label', 'Volver a proyectos'); close.addEventListener('click', closePage);
-        close.style.color = phase === 'lift' ? '#111' : phase === 'close' && !document.body.classList.contains('study-close-on-cover') ? '#111' : sectionLoadInk(item.surface);
+        close.style.color = ['preparing','lift'].includes(phase) ? '#111' : phase === 'close' && !document.body.classList.contains('study-close-on-cover') ? '#111' : sectionLoadInk(item.surface);
         document.body.append(wash, close);
         const state = {
           nodes: new Set([wash, close]), animations: new Set(), wash, close, phase, cover: null, face: null, cancelled: false,
@@ -2639,8 +2656,9 @@
         syncMobileShell();
         return state;
       }
-      function finishProjectTransition(state) {
+      function finishProjectTransition(state, restoreFocus = true) {
         if (state !== activeProjectTransition) return;
+        clearTimeout(state.waitTimer);
         state.cancelled = true; state.animations.forEach(animation => animation.cancel());
         state.nodes.forEach(node => node.remove());
         state.face?.style.removeProperty('visibility'); state.cover?.style.removeProperty('visibility');
@@ -2649,8 +2667,8 @@
         stage.inert = Boolean(pageName); navigation.inert = pageName === 'project'; index.inert = Boolean(pageName);
         caseNavigation.removeAttribute('aria-busy'); casePrevious.disabled = caseNext.disabled = false;
         syncMobileShell();
-        if (pageName === 'project') { page.focus({ preventScroll: true }); if (state.phase !== 'close') {syncCaseVideos();page.dispatchEvent(new Event('case:ready'));} }
-        if (!pageName && state.returnFocus?.isConnected) state.returnFocus.focus({ preventScroll: true });
+        if (restoreFocus && pageName === 'project') { page.focus({ preventScroll: true }); if (state.phase !== 'close') {syncCaseVideos();page.dispatchEvent(new Event('case:ready'));} }
+        if (restoreFocus && !pageName && state.returnFocus?.isConnected) state.returnFocus.focus({ preventScroll: true });
         updateStudyCursor(true);
       }
       function projectCoverRect(item) {

@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Proyectos · auditoría de navegación y tiempos · 8 de diciembre de 2026
+
+Las tarjetas ahora responden con desfase propio. Flechas recorren una tarjeta completa, foco no recupera el índice entre pasos, arrastre libre sigue distancia y autoavance respeta teclado/menús y el regreso de otras vistas. La entrada inicial tarda ~1,75s y conserva ese tiempo con FPS bajos; abrir un caso con caché ronda .9s. Preparación mantiene el origen y el historial rápido ya no deja capas anteriores.
+
+[DESIGN-AUDIT.md](./DESIGN-AUDIT.md) contiene 16 correcciones, evidencia y prioridades pendientes: dispositivos/Safari, red móvil real, lectores de pantalla y perfilado de expansión/pool. Verificado en Chrome de 320 a 1440px, sin errores JavaScript ni recursos faltantes. Portadas, cámara y entregables conservados.
+
 ## Archivo · cierre reversible · 8 de diciembre de 2026
 
 Cerrar recorre el camino inverso: salen los controles, los pósters bajan por separado y los proyectos regresan desde arriba, seguidos por su navegación. Conserva la lectura al salir y la posición del stack al volver, sin cortes ni saltos. Cerrar durante la apertura también rebobina la animación desde su posición actual.

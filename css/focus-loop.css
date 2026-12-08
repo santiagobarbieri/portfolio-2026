@@ -1,5 +1,5 @@
 :root { --bg:#fff; --ink:#111; --mute:#666; }
-/* Explicit navigation shares the same step queue as scroll. */
+/* Explicit navigation lands on complete cards; scrolling has no pending queue. */
 .nav-controls{position:fixed;z-index:110;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--bg);padding:3px;white-space:nowrap}
 .nav-controls button{display:grid;place-items:center;width:42px;height:36px;padding:0;transition:opacity 140ms;touch-action:manipulation}
 .nav-controls button:active{opacity:.7}
@@ -49,7 +49,7 @@
 .nav-progress #closeFocus[data-focus="false"]:after {content:'+';font-size:20px;}
 .focus-meta[aria-hidden="true"] {pointer-events:none;}
 .focus-meta[aria-hidden="true"] .focus-open {pointer-events:none;visibility:hidden;}
-body[data-study-page] .nav-controls,body[data-study-page] .focus-meta,body[data-project-transition] .nav-controls,body[data-project-transition] .focus-meta,body[data-section-loading]:not([data-section-underlay]) .nav-controls,body[data-section-loading]:not([data-section-underlay]) .focus-meta,body[data-mobile-menu="open"] .nav-controls,body[data-mobile-menu="open"] .focus-meta {visibility:hidden!important;pointer-events:none!important;}
+body[data-study-page] .nav-controls,body[data-study-page] .focus-meta,body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .nav-controls,body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .focus-meta,body[data-section-loading]:not([data-section-underlay]) .nav-controls,body[data-section-loading]:not([data-section-underlay]) .focus-meta,body[data-mobile-menu="open"] .nav-controls,body[data-mobile-menu="open"] .focus-meta {visibility:hidden!important;pointer-events:none!important;}
 @media(max-width:700px){.focus-meta{grid-template-columns:50px 1fr;gap:6px}.focus-meta h2{font-size:17px}.focus-meta p{font-size:13px}.focus-kind{grid-column:2;text-align:left}}
 
 .study-plane__face,.focus-meta,.nav-controls button { border:0!important; outline-offset:-2px; }
@@ -64,7 +64,7 @@ body[data-study-page] .nav-controls,body[data-study-page] .focus-meta,body[data-
 
 /* Inline visibility on a recycled card cannot escape this hidden scene. */
 body[data-study-page] .study-stage,
-body[data-project-transition] .study-stage,
+body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .study-stage,
 body[data-section-loading]:not([data-section-underlay]) .study-stage { display:none!important; }
 
 /* One-pixel strokes remain thin when a nine-unit icon is enlarged. */
@@ -112,3 +112,7 @@ body[data-section-loading]:not([data-section-underlay]) .study-stage { display:n
 .focus-meta[data-compact="true"] .focus-kind { grid-column: 2; text-align: left; }
 .focus-meta[data-compact="true"] h2 { font-size: 17px; }
 .focus-meta[data-compact="true"] p { font-size: 13px; }
+
+/* The deck owns single-pointer dragging; pinch zoom remains available. */
+.study-stage { touch-action:pinch-zoom; }
+.nav-controls > button:disabled { opacity:.35;cursor:default; }

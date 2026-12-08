@@ -167,7 +167,7 @@ body:not([data-study-page="project"]) .study-heading .study-home {
 }
 
 body[data-study-page="project"] .study-colophon,
-body[data-project-transition] .study-colophon {
+body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) .study-colophon {
   visibility: hidden;
 }
 

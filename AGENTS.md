@@ -1,5 +1,17 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Proyectos · tarjetas independientes y apertura medida · 8 de diciembre de 2026
+
+El loop mantiene cámara, composición y portadas aprobadas, pero cada tarjeta amortigua x/y/apertura por separado (45–159ms por cercanía) sin rebote ni deformación. bounds y metadatos siguen la pose realmente pintada. No borrar ese desfase al dibujar sin dt; focus/move y movimiento reducido pueden solicitar ajuste inmediato explícito. Reutilizar matrices equivalentes dentro de un dibujo sin mutarlas.
+
+Flechas y teclado aterrizan en tarjetas enteras desde la posición visible, separados de la sensibilidad de rueda libre. Foco sigue por pasos asentados, sin cola de inercia. Índice oculto por estado/engagement durante todo el cambio de foco. Cierre y viaje del índice concurrentes; una acción explícita puede redirigirlos. Mostrar estado ocupado y deshabilitar flechas durante asentamiento. El arrastre libre sigue distancia, fija su eje tras el umbral y conserva pinch zoom; arrastrar nunca abre un proyecto.
+
+La entrada inicial usa reloj real de foreground: tarjetas 1,35s, chrome 200ms y controles 200ms, una sola vez por visita. No estirarla con el dt limitado de física ni consumir tiempo de pestaña oculta. Autoavance pausa al leer con teclado o abrir un menú y vuelve con espera/rampa después de una vista bloqueante. Si el shell está oculto, diferir medición hasta el regreso visible.
+
+Preparar una portada conserva el origen hasta tener la copia decodificada, con cancelación si tarda. Lector preparado bajo la superficie opaca mientras la portada sigue creciendo; corrección geométrica solo si cambia más de .5px y revelado de 160ms. Fuente acotada a 250ms, error real de header recuperable. Limpiar transición anterior antes de iniciar otra para que el historial rápido no deje capas. Inicio prepara seis portadas y decodifica instancias cercanas, sin esperar todo el pool.
+
+Audit y prioridades LP-01–LP-16 en DESIGN-AUDIT.md. Chrome: entrada ~1,75s también a 20fps, apertura cálida ~889ms, sin salto de selección, progreso/vuelta completa, foco sostenido, tacto, tamaños 320–1440px, resize dentro de Archivo e historial rápido. Mantener pendientes Safari/dispositivos físicos, red real, VoiceOver y perfilado antes de optimizar expansión/pool. No modificar About, contenido de casos ni selección de 18 del Archivo por esta revisión.
+
 ## Archivo · cierre como recorrido inverso · 8 de diciembre de 2026
 
 Cerrar invierte la apertura: Filtrar y la cruz se retiran primero, las figuras visibles bajan con el orden inverso de filas/columnas, el stack vuelve desde arriba y la navegación se recupera al final. Mantener las duraciones de entrada y sus curvas invertidas. Una distancia común por columna conserva las separaciones; no trasladar el wall completo ni recuperar una máscara horizontal.
