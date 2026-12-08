@@ -48,7 +48,7 @@ Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas
 - Inicio con seis proyectos: Apolo Studios, Orfeo, OLAS, Club de Economía, El Armado y Wildfolk. Loop libre y modo foco son dos comportamientos distintos.
 - Apertura y cierre de proyecto mediante la misma portada: expansión hasta el encabezado y regreso a la tarjeta. Sin pantalla intermedia de color y logo.
 - Los seis recorridos son finitos. Comparten portada, paleta/aplicación y ficha breve; la exposición y la selección de entregables varían según el proyecto. Club no necesita una grilla artificial para parecer más largo.
-- Sobre mí abre directamente con retrato y biografía, y tiene cinco escenas ligadas al scroll. Superficies y detalles monocromáticos, firma, cierre y progreso persistentes. Entrar funde la vista anterior hacia el retrato sobre gris; cerrar baja la vista existente para revelar el loop.
+- Sobre mí entra desde arriba con retrato y biografía mientras la vista anterior baja; cerrar invierte el recorrido. Tiene cinco escenas ligadas al scroll. Superficies y detalles monocromáticos, firma, cierre y progreso persistentes. Entrada y salida intercambian las vistas verticalmente sobre gris, sin fundido ni solapa.
 - Contacto usa formulario guiado. Tienda y Redes conservan sus destinos pendientes. Archivo abre directamente la grilla mixta de pósters y fotos, sin vista fotográfica separada.
 - No reintroducir Sandbox, Librería, gustos ficticios, descargas de piezas de clientes, carruseles internos antiguos, fuentes de prueba ni créditos retirados.
 - Conservar Albert Sans en la interfaz; Albert Sans en OLAS/Club y Grenze Gotisch + Inter Medium en Wildfolk. No inventar las fuentes empleadas en otros proyectos.
@@ -165,6 +165,12 @@ Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas
 **Pendiente curatorial:** revisar a escala real si cada mockup aporta información distinta y si los nombres de variedades/piezas están completos y consistentes. Los textos explicativos nuevos deben provenir de información confirmada, sin ampliar la historia de la marca por cuenta propia.
 
 ### 11. Sobre mí
+
+**Actualizado el 8 de diciembre — un mismo espacio:** Sobre mí entra desde arriba y la vista anterior baja; cerrar invierte el recorrido, devolviendo Proyectos desde abajo. Cruce de 880ms y controles de 160ms al final (al inicio al cerrar), con curvas inversas. Se retiran fundido lateral, intro adicional de 850ms y cierre descendente anterior. El contenido y sus cinco capítulos se conservan.
+
+**Continuidad:** copias exteriores inert, sin transformar el scroller vivo. Scroll, sticky, toolbar, base de lectura natural y máscaras congelados en el fotograma de salida. IDs de clipPath remapeados y referencias locales, sin colisiones ni pérdida del portal al desmontar About. Escape/Atrás durante la entrada invierten los efectos vivos; historial nuevo durante un retorno espera el cruce antes de entrar al destino. Resize y movimiento reducido limpian efectos y capas.
+
+**Validación del 8 de diciembre:** 36 muestras de entrada/salida en 1440×900, 390×844 y 1024×500; diferencia del borde compartido menor a .0001px y entrega de retrato/texto/controles menor a .5px. Cierre en mitad del primer portal preserva scroll, controles y máscaras. Comparación síncrona del rail, paneles e imágenes sin cambios de geometría, opacidad o filtro al congelar. Reversión, Escape repetido, resize a 768×1024, Atrás/Adelante (incluido retorno activo), enlace directo a Mi trabajo, lectura reducida a 320×568 y acceso desde Contacto. Sin errores JavaScript ni recursos faltantes. Evidencia temporal: `/private/tmp/portfolio-about-space/` y `/private/tmp/portfolio-about-space-geometry/`. Safari y dispositivos físicos pendientes.
 
 **Actualizado el 4 de diciembre — apertura:** retirada la hoja verde ascendente. La vista anterior permanece durante la preparación real de las imágenes y se funde hacia el retrato sobre gris, con una salida lateral de 16px. Sin corredor ni mínimo artificial. El cierre sigue descendiendo. Copia temporal inert sin IDs ni inicializadores del logo; conserva estilos, valores y scroll. Los desplegables solo modifican la navegación real.
 

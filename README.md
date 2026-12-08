@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · conectado al mismo espacio · 8 de diciembre de 2026
+
+Sobre mí baja desde arriba mientras los proyectos se desplazan abajo. Al cerrar, el recorrido se invierte y el stack regresa desde abajo a su posición. Foto y texto viajan juntos; firma, cierre y progreso aparecen al completar la llegada. Se conserva el recorrido interior.
+
+Las copias mantienen el fotograma de lectura y sus máscaras al cerrar. Verificado en Chrome en escritorio, móvil y ventanas bajas, Escape, historial, resize, acceso directo y movimiento reducido. Sin errores JavaScript ni recursos faltantes.
+
 ## Proyectos · auditoría de navegación y tiempos · 8 de diciembre de 2026
 
 Las tarjetas ahora responden con desfase propio. Flechas recorren una tarjeta completa, foco no recupera el índice entre pasos, arrastre libre sigue distancia y autoavance respeta teclado/menús y el regreso de otras vistas. La entrada inicial tarda ~1,75s y conserva ese tiempo con FPS bajos; abrir un caso con caché ronda .9s. Preparación mantiene el origen y el historial rápido ya no deja capas anteriores.

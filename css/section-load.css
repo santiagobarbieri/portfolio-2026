@@ -138,9 +138,16 @@ body[data-project-transition="error"] .study-transition-wash { pointer-events:au
 /* The departing page stays visible until the running edge actually covers it. */
 .study-section-loader[data-direction="return"] .study-section-loader__wash { transform-origin: right center; }
 
-/* About dissolves from the frozen outgoing frame into the prepared portrait. */
-.study-section-loader[data-effect="dissolve"] { background:transparent!important; }
-.study-section-loader[data-effect="dissolve"][data-snapshot] .study-section-loader__wash { display:none; }
+/* About and Projects share one vertical space, with no intermediate cover. */
 .study-section-loader__snapshot { position:absolute;z-index:2;inset:0;background:#fff;pointer-events:none;overflow:hidden;isolation:isolate; }
-.study-section-loader[data-effect="dissolve"][data-phase="error"] { background:#ededed!important; }
-.study-section-loader[data-effect="dissolve"][data-phase="error"] .study-section-loader__snapshot { display:none; }
+.study-section-loader[data-effect="about-space"] { background:var(--section-load-base,#ededed)!important; }
+.study-section-loader[data-effect="about-space"][data-snapshot] { background:transparent!important; }
+.study-section-loader[data-effect="about-space"] > .study-section-loader__wash,
+.study-section-loader[data-effect="about-space"] > .study-section-loader__content { display:none; }
+.about-space-screen { will-change:translate; }
+.about-space-screen--incoming { z-index:3; }
+.about-space-scene,.about-space-chrome { position:absolute;inset:0; }
+.about-space-chrome { z-index:1; }
+.study-section-loader[data-effect="about-space"][data-phase="error"] { background:#ededed!important; }
+.study-section-loader[data-effect="about-space"][data-phase="error"] .study-section-loader__snapshot { display:none; }
+.study-section-loader[data-effect="about-space"][data-phase="error"] > .study-section-loader__content { display:grid; }

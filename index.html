@@ -1200,13 +1200,16 @@
         return lightness > .179 ? '#111' : '#fff';
       }
 
+      let snapshotSequence = 0;
       function snapshotSectionSource() {
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
         const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
-        const selected = new Set(sources);
+        const selected = new Set(sources), maskIds = new Map();
+        const maskPrefix = `space-copy-${++snapshotSequence}-`;
+        sources.forEach(source => source.querySelectorAll('.about-model-defs [id]').forEach(node => maskIds.set(node.id, maskPrefix + node.id)));
         // Freeze the small UI shell, including its context-dependent descendants.
         // The card scene keeps its existing classes and inline geometry.
         const freeze = (source, deep = false) => {
@@ -1214,9 +1217,14 @@
           deep ||= selected.has(source) && !source.matches('.study-stage');
           if (deep || selected.has(source)) {
             const style = getComputedStyle(source);
-            copy.style.cssText = [...style].map(property => `${property}:${style.getPropertyValue(property)}!important;`).join('');
+            copy.style.cssText = [...style].map(property => {
+              let value = style.getPropertyValue(property);
+              if (property === 'clip-path') maskIds.forEach((id, original) => { if (value.includes('#' + original)) value = `url("#${id}")`; });
+              return `${property}:${value}!important;`;
+            }).join('');
           }
           copy.removeAttribute('id');
+          if (maskIds.has(source.id)) copy.id = maskIds.get(source.id);
           copy.removeAttribute('data-logo-runner'); copy.removeAttribute('data-logo-loader'); copy.removeAttribute('autofocus');
           copy.style.setProperty('animation', 'none', 'important'); copy.style.setProperty('transition', 'none', 'important');
           for (const child of source.childNodes) copy.append(child.nodeType === 1 ? freeze(child,deep) : child.cloneNode(true));
@@ -1231,20 +1239,20 @@
 
       function beginSectionLoad(options = {}) {
         cancelSectionLoad(activeSectionLoad, 'superseded');
-        const dissolve = options.key === 'about';
-        const snapshot = dissolve ? snapshotSectionSource() : null;
-        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = dissolve ? 0 : requestedRunner ? 1000 : 0 } = options;
-        const runner = dissolve ? false : requestedRunner;
+        const aboutSpace = options.key === 'about' || options.effect === 'about-space';
+        const snapshot = aboutSpace ? snapshotSectionSource() : null;
+        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = aboutSpace ? 0 : requestedRunner ? 1000 : 0 } = options;
+        const runner = aboutSpace ? false : requestedRunner;
         const controller = new AbortController();
         const node = el('div', 'study-section-loader');
-        node.style.setProperty('--section-load-surface', dissolve ? '#ededed' : surface);
+        node.style.setProperty('--section-load-surface', aboutSpace && key === 'about' ? '#ededed' : surface);
         node.style.setProperty('--section-load-ink', surface);
         node.style.setProperty('--section-load-rest-ink', sectionLoadInk(surface));
         node.style.setProperty('--section-load-base', live && !preference.matches ? 'transparent' : '#fff');
         if (live && !preference.matches) document.body.dataset.sectionUnderlay = '';
         node.dataset.direction = returning ? 'return' : 'forward';
         node.dataset.runner = String(runner);
-        if (dissolve) node.dataset.effect = 'dissolve';
+        if (aboutSpace) node.dataset.effect = 'about-space';
         if (snapshot) { node.dataset.snapshot = ''; node.append(snapshot); }
         node.dataset.sectionLoad = key; node.dataset.phase = 'loading';
         node.setAttribute('role', 'status'); node.setAttribute('aria-live', 'polite');
@@ -1284,7 +1292,7 @@
           return (progress - ramp / 2) / travel;
         };
         const placeRunner = progress => {
-          if (dissolve) { state.wash.style.transform = 'none'; return; }
+          if (aboutSpace) { state.wash.style.transform = 'none'; return; }
           const distance = runnerPosition(progress);
           const x = returning ? innerWidth + 24 - distance * (innerWidth + 48) : -24 + distance * (innerWidth + 48);
           const edge = Math.max(0, Math.min(1, x / innerWidth));
@@ -1344,6 +1352,7 @@
         clearTimeout(state.timer); state.timer = 0;
         state.resolveMinimum(false);
         cancelAnimationFrame(state.frame); state.frame = 0; state.resolveMotion(false);
+        state.animations.forEach(animation => animation.cancel()); state.animations.clear();
         state.wash.style.transform = 'scaleX(1)'; state.content.style.removeProperty('transform');
         delete document.body.dataset.sectionUnderlay;
         state.phase = 'error'; state.error = error;
@@ -1365,6 +1374,57 @@
         actions.querySelector('button')?.focus({ preventScroll: true });
       }
 
+      async function playAboutSpace(state) {
+        if (!state.snapshot || preference.matches) return state.current();
+        const destination = snapshotSectionSource();
+        if (!destination) return state.current();
+        const group = snapshot => {
+          const scene = el('div', 'about-space-scene'), chrome = el('div', 'about-space-chrome');
+          for (const node of [...snapshot.children]) {
+            (node.matches('.study-stage,.study-page,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
+          }
+          // Keep fixed controls outside the long frozen scroller's content flow.
+          const controls = scene.querySelector('.about-model-controls');
+          if (controls) {
+            if (controls.closest('.about-journey--linear')) chrome.classList.add('about-journey--linear');
+            chrome.append(controls);
+          }
+          snapshot.append(scene, chrome); return chrome;
+        };
+        const outgoingChrome = group(state.snapshot), incomingChrome = group(destination);
+        state.snapshot.classList.add('about-space-screen', 'about-space-screen--outgoing');
+        destination.classList.add('about-space-screen', 'about-space-screen--incoming');
+        state.node.append(destination); state.snapshot.restoreScroll(); destination.restoreScroll();
+        state.spaceDestination = destination;
+        const returning = Boolean(state.options.returning), sign = returning ? -1 : 1;
+        const startTime = document.timeline.currentTime, duration = 880, commands = 160, distance = innerHeight;
+        const easing = returning ? 'cubic-bezier(.8,0,.6,1)' : 'cubic-bezier(.4,0,.2,1)';
+        const play = (node, frames, duration, delay = 0) => {
+          const animation = node.animate(frames, { duration, delay, easing, fill: 'both' });
+          animation.startTime = startTime; state.animations.add(animation);
+          return animation.finished.then(() => state.current(), () => false);
+        };
+        const finish = () => state.animations.forEach(animation => { try { animation.finish(); } catch {} });
+        window.addEventListener('resize', finish, { signal: state.signal });
+        preference.addEventListener('change', finish, { signal: state.signal });
+        const results = await Promise.all([
+          play(state.snapshot, [{ translate: '0 0' }, { translate: `0 ${sign * distance}px` }], duration, returning ? commands : 0),
+          play(destination, [{ translate: `0 ${-sign * distance}px` }, { translate: '0 0' }], duration, returning ? commands : 0),
+          play(outgoingChrome, [{ opacity: 1 }, { opacity: 0 }], commands),
+          play(incomingChrome, [{ opacity: 0 }, { opacity: 1 }], commands, duration)
+        ]);
+        if (!results.every(Boolean) || !state.current()) return false;
+        if (state.spaceReversed) {
+          closePageImmediately(true, null, state);
+          if (Number.isFinite(state.spaceHomePosition)) {
+            position = state.spaceHomePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
+          }
+          cancelSectionLoad(state, 'about-reversed'); syncSectionLoading(); stage.focus({ preventScroll: true });
+          return false;
+        }
+        return true;
+      }
+
       async function finishSectionLoad(state, options = {}) {
         if (!state?.current() || state.phase !== 'loading') return false;
         const { ready = Promise.resolve(true), prepare, retry, onReveal, exit = 'sweep' } = options;
@@ -1376,7 +1436,7 @@
           if (!await state.entered || !state.current()) return false;
           // Keep the outgoing view intact until the moving color fully covers it.
           state.node.style.setProperty('--section-load-base', state.key === 'about' ? '#ededed' : state.options.surface || '#fff');
-          delete document.body.dataset.sectionUnderlay;
+          if (state.node.dataset.effect !== 'about-space') delete document.body.dataset.sectionUnderlay;
           if (typeof prepare === 'function') await prepare(state.signal);
           if (state.current()) { state.progress = 1; state.workReady = true; }
           return state.current();
@@ -1398,32 +1458,33 @@
           if (!laidOut || !state.current()) return false;
           state.phase = 'leaving'; state.node.dataset.phase = 'leaving'; state.node.setAttribute('aria-busy', 'false');
           onReveal?.();
-          const horizontal = state.options.live && !preference.matches;
-          const vertical = !horizontal && !state.options.returning && (exit === 'curtain' || exit === 'return');
-          const dissolve = state.node.dataset.effect === 'dissolve';
-          const wipe = dissolve
-            ? [{opacity:1},{opacity:0}]
-            : horizontal
-            ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: state.options.returning ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }]
-            : vertical
-              ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }]
-              : [{ opacity: 1 }, { opacity: 0 }];
-          const reveal = ['about', 'contact'].includes(pageName) && exit === 'curtain'
-            ? playSectionLoad(state, pageContent, [{ opacity: 0 }, { opacity: 1 }], { duration: dissolve ? 420 : 220, delay: dissolve ? 240 : 0, easing: 'cubic-bezier(.2,.75,.2,1)' })
-            : Promise.resolve(true);
-          const results = await Promise.all([
-            playSectionLoad(state, state.node, wipe, { duration: dissolve ? 320 : horizontal ? 360 : vertical ? 220 : 180, easing: dissolve ? 'cubic-bezier(.2,.7,.2,1)' : 'cubic-bezier(.65,0,.25,1)' }),
-            state.snapshot ? playSectionLoad(state,state.snapshot,[{transform:'translateX(0)'},{transform:'translateX(-16px)'}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'}) : Promise.resolve(true),
-            reveal
-          ]);
+          let results;
+          if (state.node.dataset.effect === 'about-space') {
+            results = [await playAboutSpace(state)];
+          } else {
+            const horizontal = state.options.live && !preference.matches;
+            const vertical = !horizontal && !state.options.returning && (exit === 'curtain' || exit === 'return');
+            const wipe = horizontal
+              ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: state.options.returning ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }]
+              : vertical
+                ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }]
+                : [{ opacity: 1 }, { opacity: 0 }];
+            const reveal = pageName === 'contact' && exit === 'curtain'
+              ? playSectionLoad(state, pageContent, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.75,.2,1)' })
+              : Promise.resolve(true);
+            results = await Promise.all([
+              playSectionLoad(state, state.node, wipe, { duration: horizontal ? 360 : vertical ? 220 : 180, easing: 'cubic-bezier(.65,0,.25,1)' }),
+              reveal
+            ]);
+          }
           if (!results.every(Boolean) || !state.current()) {
             if (state.current()) { cancelSectionLoad(state, 'interrupted'); state.options.onCancel?.('interrupted'); }
             return false;
           }
-          state.phase = 'complete'; state.node.remove();
+          state.phase = 'complete'; state.animations.forEach(animation => animation.cancel()); state.animations.clear(); state.node.remove();
           state.controller.abort('complete');
           if (activeSectionLoad === state) activeSectionLoad = null;
-          delete document.body.dataset.sectionRevealing;
+          delete document.body.dataset.sectionRevealing; delete document.body.dataset.sectionUnderlay;
           syncSectionLoading();
           return true;
         } catch (error) {
@@ -1515,7 +1576,8 @@
           entrance: pageName ? 'fade' : 'curtain', onCancel: closePageImmediately });
         setMobileMenu(false, false); syncSectionLoading(); load.node.tabIndex = -1; load.node.focus({ preventScroll: true });
         try {
-          const opened = await finishSectionLoad(load, { prepare: async () => { await render(); syncSectionLoading(); }, exit: 'curtain', retry: () => loadPanel(kind, render) });
+          load.done = finishSectionLoad(load, { prepare: async () => { await render(); syncSectionLoading(); }, exit: 'curtain', retry: () => loadPanel(kind, render) });
+          const opened = await load.done;
           if (opened) page.focus({ preventScroll: true });
         } finally { syncSectionLoading(); }
       }
@@ -1611,7 +1673,6 @@
 
       function cancelPanelAnimation() {
         panelVersion += 1; panelAnimation?.cancel(); panelAnimation = null; page.inert = false;
-        delete document.body.dataset.aboutReturning;
       }
       function revealPanel(kind) {
         const version = panelVersion;
@@ -1621,45 +1682,44 @@
           animation.finished.then(() => { if (panelAnimation === animation) panelAnimation = null; }).catch(() => {});
         });
       }
-      async function closeAboutView() {
-        cancelPanelAnimation();
-        const version = panelVersion;
-        document.body.dataset.aboutReturning = '';
-        page.inert = true;
-        // Keep fixed controls out of the transformed scroller's containing block.
-        const toolbar = page.querySelector('.about-model-controls');
-        const toolbarParent = toolbar?.parentNode;
-        if (toolbar) { toolbar.inert = true; document.body.append(toolbar); }
-        const toolbarAnimation = toolbar?.animate([
-          { transform: 'translateY(0)' }, { transform: 'translateY(100dvh)' }
-        ], { duration: 780, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-        // Lower the live sheet; the scene stays intact until it leaves the viewport.
-        const animation = page.animate([
-          { transform: 'translateY(0)' },
-          { transform: 'translateY(100dvh)' }
-        ], { duration: 780, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-        panelAnimation = animation;
-        try {
-          await animation.finished;
-          if (version !== panelVersion || pageName !== 'about') return;
-          closePageImmediately();
-        } catch { /* Another navigation owns the page after cancellation. */ }
-        finally {
-          toolbarAnimation?.cancel();
-          if (toolbar && toolbarParent?.isConnected && pageName === 'about') {
-            toolbar.inert = false; toolbarParent.append(toolbar);
-          } else toolbar?.remove();
+      async function closeAboutView({ homePosition } = {}) {
+        const active = activeSectionLoad;
+        if (active?.node.dataset.effect === 'about-space') {
+          if (active.options.returning || active.spaceReversed) return active.done;
+          if (active.phase === 'leaving' && active.animations.size) {
+            active.spaceReversed = true; active.spaceHomePosition = homePosition;
+            active.animations.forEach(animation => animation.reverse());
+            return active.done;
+          }
+          cancelSectionLoad(active, 'about-close'); closePageImmediately(true);
+          if (Number.isFinite(homePosition)) { position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw(); }
+          return;
         }
+        if (pageName !== 'about') return;
+        cancelPanelAnimation();
+        const load = beginSectionLoad({ key: 'home', label: 'Proyectos', effect: 'about-space',
+          surface: '#fff', returning: true, live: true, runner: false, minimum: 0, onCancel: closePageImmediately });
+        syncSectionLoading(); load.node.tabIndex = -1; load.node.focus({ preventScroll: true });
+        load.done = finishSectionLoad(load, { prepare: () => {
+          closePageImmediately(true, null, load);
+          if (Number.isFinite(homePosition)) {
+            position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
+          }
+          document.body.dataset.sectionRevealing = 'home';
+        }});
+        try { await load.done; }
+        finally { syncSectionLoading(); if (!pageName) stage.focus({ preventScroll: true }); }
       }
       async function closePage() {
         if (activeArchiveEntry || pageName === 'posters') {
           await closeArchiveEntry(); return;
         }
-        if (pageName === 'about' && document.body.hasAttribute('data-about-returning')) return;
+        if (activeSectionLoad?.node.dataset.effect === 'about-space' || pageName === 'about') {
+          await closeAboutView(); return;
+        }
         cancelCoverWait();
         if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'close'); closePageImmediately(); return; }
         if (activeProjectTransition || !pageName || preference.matches || panelAnimation) { closePageImmediately(); return; }
-        if (pageName === 'about') { await closeAboutView(); return; }
         if (pageName !== 'project') {
           const surface = sectionSurface(pageName);
           const load = beginSectionLoad({ key: 'home', label: 'Proyectos', surface, returning: true, live: true, onCancel: closePageImmediately });
@@ -1763,6 +1823,18 @@
         const returning = !route.view && route.project < 0 && ['about','contact','posters'].includes(pageName);
         const returnSurface = sectionSurface(pageName);
         try {
+          const movingAbout = activeSectionLoad?.node.dataset.effect === 'about-space' ? activeSectionLoad : null;
+          // A new history destination waits for the current crossing instead of cutting its frame.
+          if (movingAbout?.done && (movingAbout.options.returning || route.view || route.project >= 0)) {
+            await movingAbout.done;
+            if (version !== historyVersion) return;
+            if (!route.view && route.project < 0) {
+              if (Number.isFinite(state?.portfolio?.position)) {
+                position = state.portfolio.position; focusLoop?.move(position); offset = target = position - drift(); draw();
+              }
+              stage.focus({ preventScroll: true }); return;
+            }
+          }
           const historyItem = catalogue[route.project];
           if (!historyItem && route.view === 'posters') {
             await openArchiveEntry();
@@ -1781,17 +1853,12 @@
             return;
           }
           if (returning && pageName === 'about') {
-            if (preference.matches) closePageImmediately();
-            else await closeAboutView();
-            if (version === historyVersion && Number.isFinite(state?.portfolio?.position)) {
-              position = state.portfolio.position; focusLoop?.move(position);
-              offset = target = position - drift(); draw();
-            }
+            await closeAboutView({ homePosition: state?.portfolio?.position });
             return;
           }
           const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : sectionSurface(route.view), runner: returning || Boolean(route.view), returning, live: true, onCancel: closePageImmediately });
           syncSectionLoading();
-          const opened = await finishSectionLoad(load, { prepare: async () => {
+          load.done = finishSectionLoad(load, { prepare: async () => {
             closePageImmediately(true, null, load);
             if (route.view === 'about') await openAbout(route.tab);
             else if (route.view === 'contact') openContact();
@@ -1803,6 +1870,7 @@
               position = saved.position; focusLoop?.move(position); offset = target = position - drift(); pointer.inside = false; hovered = null; draw();
             }
           }, exit: 'curtain' });
+          const opened = await load.done;
           if (opened && version === historyVersion) (pageName ? page : stage).focus({preventScroll:true});
         } finally { if (version === historyVersion) handlingHistory = false; }
         if (route.view === 'about') syncPageAddress('about','',true);
@@ -1899,7 +1967,7 @@
         else stage.focus({ preventScroll: true });
       });
       document.querySelector('.study-page-close').addEventListener('click', closePage);
-      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
+      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (activeSectionLoad?.node.dataset.effect === 'about-space') { closeAboutView(); return; } if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
       document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
         const kind = button.dataset.view;
         if (pageName === kind || kind === 'about' && pageName.startsWith('about')) { closePage(); return; }

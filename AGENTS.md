@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · intercambio vertical con Proyectos · 8 de diciembre de 2026
+
+Sobre mí entra desde arriba y desplaza la vista anterior hacia abajo. Cerrar lo retira hacia arriba y recupera Proyectos desde abajo. Dos copias externas con un borde común recorren un viewport durante 880ms; controles entrantes aparecen al terminar en 160ms. El cierre invierte curva y tiempos: primero salen sus controles y luego se desplazan las vistas. Sin solapa, corredor, fundido lateral ni animación adicional de foto/texto. Mantener el recorrido interior de cinco capítulos y la interfaz monocromática.
+
+Usar el efecto about-space del loader compartido para conservar preparación real de imágenes, bloqueo, estado ARIA, cancelación, errores e historial. Animar envoltorios de copias inert/aria-hidden, nunca el scroller vivo: de ese modo los controles fijos y la escena sticky conservan su posición al cerrar desde una lectura avanzada. Separar chrome sin perder el contexto about-journey--linear y su base inferior. Las copias remapean los IDs de clipPath y sus referencias locales para conservar los portales tras desmontar el original, sin IDs duplicados.
+
+Escape/Atrás durante entrada rebobinan los mismos efectos desde el fotograma actual. Un destino de historial nuevo durante otra travesía espera su final y respeta el más reciente; no recortar la animación ni dejar dos loaders. Resize/cambio de preferencia completan el intercambio. Entrada directa y movimiento reducido omiten el viaje. Restituir la posición del home antes de preparar su copia y devolver foco solo al completar la entrega. Mantener progreso, firma y cierre compactos.
+
+Chrome: apertura/cierre a 1440×900, 390×844 y 1024×500, 36 muestras con borde común sin huecos, entrega de foto/texto/controles menor a .5px, cierre durante portal con máscaras remapeadas, scroll y toolbar preservados, reversión repetida, resize a 768×1024, Atrás/Adelante (también durante retorno), ruta directa a Mi trabajo, lectura reducida a 320×568 y acceso desde Contacto. Comparación síncrona de rail/paneles/imágenes antes y después de congelar: sin cambios geométricos ni de opacidad/filtro. Sin errores JavaScript ni recursos faltantes. Safari y dispositivos físicos pendientes.
+
 ## Proyectos · tarjetas independientes y apertura medida · 8 de diciembre de 2026
 
 El loop mantiene cámara, composición y portadas aprobadas, pero cada tarjeta amortigua x/y/apertura por separado (45–159ms por cercanía) sin rebote ni deformación. bounds y metadatos siguen la pose realmente pintada. No borrar ese desfase al dibujar sin dt; focus/move y movimiento reducido pueden solicitar ajuste inmediato explícito. Reutilizar matrices equivalentes dentro de un dibujo sin mutarlas.
