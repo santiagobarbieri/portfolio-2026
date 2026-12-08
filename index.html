@@ -393,7 +393,7 @@
         <li><button type="button" data-pending="Redes · Behance" aria-label="Behance — en preparación"><span>Behance</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
       </ul>
     </details>
-    <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters" aria-label="Archivo de pósters y fotografías">Archivo<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
+    <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters" aria-label="Archivo">Archivo<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
   </nav>
   <nav class="study-projects" aria-label="Índice de proyectos">
     <p class="study-projects-title">Proyectos</p>
@@ -2118,11 +2118,20 @@
         return state.done;
       }
 
+      const archiveSelection = new Set([1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58, 66]);
       const posterFilters = { category: 'all', query: '' };
       function openArchive(kind = 'posters', prepared = false) {
         if (!prepared) return openArchiveEntry();
         beginPage('posters', 'ARCHIVO');
         const controller = new AbortController(), { signal } = controller;
+        const publishedItems = archiveItems.filter(item => archiveSelection.has(item.posterNumber));
+        const posters = publishedItems.filter(item => item.kind === 'poster');
+        const photos = publishedItems.filter(item => item.kind === 'photo');
+        // Interleave the photographs while preserving each series and its permanent numbers.
+        const pieces = [...posters];
+        photos.forEach((photo, index) => {
+          pieces.splice(Math.min(2 + Math.floor(index * posters.length / photos.length) + index, pieces.length), 0, photo);
+        });
         const tools = el('details', 'poster-tools');
         const trigger = el('summary', 'poster-tools__trigger');
         const triggerCount = el('span', 'poster-tools__count');
@@ -2136,7 +2145,12 @@
         search.autocomplete = 'off'; search.value = posterFilters.query;
         const categories = el('div', 'poster-tools__categories');
         categories.setAttribute('role', 'group'); categories.setAttribute('aria-label', 'Tipo o tema de la pieza');
-        const categoryLabels = { all: 'Todos', posters: 'Pósters', photography: 'Fotografía', cinema: 'Cine', music: 'Música', literature: 'Literatura', graphic: 'Gráfica' };
+        const kinds = new Set(pieces.map(item => item.kind));
+        const categoryLabels = Object.fromEntries(Object.entries({
+          all: 'Todos', posters: 'Pósters', photography: 'Fotografía', cinema: 'Cine', music: 'Música', literature: 'Literatura', graphic: 'Gráfica'
+        }).filter(([value]) => value === 'all' || (['posters','photography'].includes(value)
+          ? kinds.size > 1 : pieces.some(item => item.posterCategory === value))));
+        if (!categoryLabels[posterFilters.category]) posterFilters.category = 'all';
         const categoryButtons = Object.entries(categoryLabels).map(([value, label]) => {
           const button = el('button', 'poster-tools__category', label); button.type = 'button';
           button.dataset.posterCategory = value;
@@ -2148,15 +2162,8 @@
         const reset = el('button', 'poster-tools__reset', 'Restablecer'); reset.type = 'button';
         footer.append(result, reset); panel.append(searchLabel, search, categories, footer); tools.append(trigger, panel);
         const wall = el('section', 'poster-wall');
-        wall.setAttribute('aria-label', 'Pósters y fotografías numerados. Desplazamiento continuo');
+        wall.setAttribute('aria-label', 'Piezas seleccionadas y numeradas. Desplazamiento continuo');
         pageContent.append(tools, wall);
-        const posters = archiveItems.filter(item => item.kind === 'poster');
-        const photos = archiveItems.filter(item => item.kind === 'photo');
-        // Interleave the photographs while preserving each series and its permanent numbers.
-        const pieces = [...posters];
-        photos.forEach((photo, index) => {
-          pieces.splice(Math.min(2 + Math.floor(index * posters.length / photos.length) + index, pieces.length), 0, photo);
-        });
         const gallery = createPosterWall({
           scroller: page, root: wall, items: pieces,
           initialCategory: posterFilters.category, initialQuery: posterFilters.query,

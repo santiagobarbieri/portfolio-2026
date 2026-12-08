@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo · selección de 18 piezas · 8 de diciembre de 2026
+
+Publicar únicamente estas referencias, conservando sus números y orden relativo: 1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58 y 66. archiveSelection es la selección pública explícita; grilla, conteos, búsquedas y carrusel parten del mismo subconjunto. No incorporar automáticamente otras piezas del inventario ni renumerar las restantes.
+
+Las 18 piezas son pósters. Mostrar solo categorías presentes: Todos, Cine (7), Música (1), Literatura (1) y Gráfica (9); retirar Fotografía y el tipo Pósters redundante. Normalizar cualquier categoría que ya no esté disponible a Todos. Conservar el inventario y los originales porque Sobre mí utiliza algunas piezas excluidas de Archivo, como Talking Heads. La retirada de Archivo no elimina esos contenidos de otras vistas.
+
+Verificado en Chrome a 1440, 390 y 320px: 18 IDs/números únicos exactos, categorías, búsquedas de números excluidos sin resultados, carrusel limitado a la selección, vuelta #066→#001, movimiento reducido y dependencia de Sobre mí. Sin errores JavaScript, imágenes faltantes ni overflow horizontal. Mantener apertura, autoavance, márgenes y controles actuales.
+
 ## Archivo · proyectos primero y llegada escalonada · 7 de diciembre de 2026
 
 La nueva indicación reemplaza el movimiento idéntico y simultáneo anterior. Separar la copia saliente en contenido y navegación: los proyectos arrancan hacia arriba en t0 durante 1080ms; la navegación se desvanece desde 140ms durante 400ms, con retirada de 12px. La grilla comienza 180ms después durante 1020ms; su recorte y desplazamiento base comparten reloj/easing. Las columnas suman una entrada de 56px, desfase de 32ms y duración de 820ms, usando translate para conservar el transform del motor.

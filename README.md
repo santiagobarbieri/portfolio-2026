@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo · selección de 18 piezas · 8 de diciembre de 2026
+
+Archivo muestra únicamente las 18 referencias elegidas, con sus números originales. Grilla, filtros, búsqueda y carrusel usan esa misma selección. Se retiran los filtros vacíos; los originales y las imágenes utilizadas en otras vistas permanecen disponibles.
+
+Verificado en Chrome en escritorio/móvil: selección exacta, categorías, búsqueda, recorrido del visor, movimiento reducido y Sobre mí, sin errores ni desbordes.
+
 ## Archivo · apertura escalonada · 7 de diciembre de 2026
 
 Primero suben los proyectos. Los pósters entran después desde abajo, con pequeños desfases por columna, mientras se desvanece la navegación anterior. Cerrar y Filtrar aparecen únicamente cuando la grilla termina de entrar, con una llegada suave y breve.

@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo, actualizado el 7 de diciembre: botón directo y grilla mixta de 67 pósters y seis fotos. Los proyectos se retiran primero; la navegación se desvanece durante la llegada escalonada de la grilla. Los controles aparecen al asentarse las imágenes. Cruz en margen izquierdo y filtro en el derecho; filtros por tipo/tema/número. Avance suave tras 2,5 s de inactividad, con pausa al interactuar y con movimiento reducido. Visor simple de una imagen y dos flechas sobre la selección filtrada. Conservar 73 referencias y regreso a la selección del home.
+- Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -172,6 +172,10 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Decisión pendiente:** si se conservará un borrador al cerrar la vista. Hoy los datos viven mientras el formulario permanece abierto. No agregar persistencia ni confirmaciones de salida sin definir antes el comportamiento deseado.
 
 ### 13. Archivo / Pósters V.1 y ampliación
+
+**Selección vigente, 8 de diciembre:** publicar solo 18 referencias: 1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58 y 66. Todas son pósters. archiveSelection limita grilla, búsqueda y visor; categorías presentes Cine (7), Música (1), Literatura (1) y Gráfica (9). Fotografía queda fuera de la selección y su filtro no se muestra. El inventario sigue disponible para imágenes de Sobre mí; no borrar originales ni reasignar números.
+
+**Validación de la selección:** 18 IDs/números únicos exactos en Chrome a 1440/390/320px, filtros, búsqueda de #007/#042/#068 sin resultados, carrusel de 18 piezas y vuelta #066→#001. Lectura reducida con 18 figuras y Sobre mí funcionando con Talking Heads, pieza excluida del Archivo. Sin errores JavaScript, recursos faltantes ni overflow horizontal. Evidencia temporal en `/private/tmp/portfolio-archive-selection/`.
 
 **Última coreografía del 7 de diciembre:** proyectos adelantados, navegación que se desvanece mientras entran los pósters y controles posteriores a la llegada. Grilla desde 180ms, desfases de 32ms por columna y botones separados 70ms; los efectos retrasados conservan su primer estado antes de empezar. La copia ya no incorpora cierres de vistas ocultas. Se mantienen autoavance, filtros, carrusel simple y referencias.
 
