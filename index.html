@@ -1413,7 +1413,7 @@
         const collect = (root, selector) => [...root.querySelectorAll(selector)].filter(painted)
           .filter((node, i, nodes) => !nodes.some(parent => parent !== node && parent.contains(node)));
         const homePieces = collect(home, home.querySelector('.study-stage') ? '.study-plane,.focus-meta' : '.study-contact > p,.study-contact [data-form-step] > *,.study-form-actions');
-        const aboutPieces = collect(about, '.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-work-count,.about-model-panel,.about-model-tastes-heading,.about-model-gallery-copy > *,.about-model-piece,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *,.about-model-ending-figure');
+        const aboutPieces = collect(about, '.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,.about-model-discipline-window,.about-model-work-window,.about-model-tastes-heading,.about-model-gallery,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *');
         const descriptors = [];
         const descriptor = (node, frames, duration, delay = 0, easing = 'cubic-bezier(.22,.61,.36,1)') => {
           // Release only animated properties; every existing matrix/clip/rail pose stays frozen.
@@ -1466,8 +1466,8 @@
             descriptor(node, [{ backgroundColor: 'transparent' }, { backgroundColor: color }], 700, 80);
           } else node.style.setProperty('background', 'transparent', 'important');
         });
-        // Relax local rectangular trays; viewport boundaries and actual SVG portals remain intact.
-        about.querySelectorAll('.about-model-gallery,.about-model-scene').forEach(node => node.style.setProperty('overflow', 'visible', 'important'));
+        // Release scene bounds while keeping the vertical rails clipped to their reading windows.
+        about.querySelectorAll('.about-model-scene').forEach(node => node.style.setProperty('overflow', 'visible', 'important'));
         descriptor(backdrop, [{ backgroundColor: '#fff' }, { backgroundColor: '#ededed' }], total, 0, 'linear');
         descriptor(homeChrome, [{ opacity: 1 }, { opacity: 0 }], commands, 0);
         descriptor(aboutChrome, [{ opacity: 0 }, { opacity: 1 }], commands, total - commands);
@@ -1866,7 +1866,7 @@
         const project = catalogue.findIndex(item => item.slug === query.get('project'));
         const requestedView = ['about','contact','archive','posters','photos'].includes(query.get('view')) ? query.get('view') : '';
         const view = ['archive','photos'].includes(requestedView) ? 'posters' : requestedView;
-        const tab = ['opening','testament','work','interests','credentials','ending'].includes(query.get('tab')) ? query.get('tab') : 'opening';
+        const tab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(query.get('tab')) ? query.get('tab') : 'opening';
         return { project, view, tab };
       }
       function rememberPageAddress() {
@@ -2050,7 +2050,7 @@
       }));
       function openAbout(tab = 'opening', prepared = false) {
         if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true)); return; }
-        activeAboutTab = ['opening','testament','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
+        activeAboutTab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
         beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', '#111');
         const journey = el('div','about-journey'); pageContent.append(journey);
         const image = (src,w,h,alt) => ({src,w,h,alt});

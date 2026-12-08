@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · recorrido V4 adaptado · 8 de diciembre de 2026
+
+El About actual incorpora la distribución y las transiciones del nuevo estudio: retrato que crece, textos con recorte, relevos verticales, disciplinas e imágenes por pasos, exploraciones, formación y cierre con el logo. Mantiene el contenido confirmado, los controles compactos y la apertura/cierre por piezas desde Proyectos.
+
+El progreso acompaña los ocho capítulos. El scroll responde en ambos sentidos y conserva una lectura natural con movimiento reducido o pantallas bajas. El archivo de referencia no forma parte del sitio publicado. Verificado en Chrome entre 320 y 1920px, con rutas directas, historial, regreso desde galerías y progreso, sin errores JavaScript ni recursos faltantes.
+
 ## Sobre mí · entrada por piezas · 8 de diciembre de 2026
 
 Se retira la hoja que bajaba como un bloque. Las tarjetas salen individualmente; el retrato entra desde arriba y los textos se acomodan con un desfase breve sobre un fondo neutro fijo. Firma, cierre y progreso aparecen al terminar. La salida invierte el mismo reloj y respeta las piezas visibles de capítulos avanzados.

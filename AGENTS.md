@@ -1,5 +1,15 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · adaptación del estudio V4 · 8 de diciembre de 2026
+
+El recorrido interior adopta ocho momentos del estudio entregado por Santiago: presentación, contexto, mirada, disciplinas, trabajo, exploraciones, formación y cierre. Se adapta el About existente; el HTML de referencia permanece externo e intacto. No copiar su home, controles, contenido ficticio ni imágenes embebidas. Conservar identidad monocromática, retrato real, tres trabajos actuales, ocho intereses y dos credenciales confirmadas.
+
+Scroll nativo con etapa sticky y escenas opacas que se relevan verticalmente en puentes de .62 viewport. El retrato crece mientras el texto sale por sus recortes; contexto revela imagen/filas; disciplinas y trabajos pasan verticalmente por pasos con pausas; exploraciones conserva los tres temas y sus piezas. Separar la entrada de las imágenes del progreso del rail para que el primer grupo se vea entero. Amortiguación temporal de 85ms, sin inercia independiente del scroll. Títulos sensibles al alto y ancho del viewport; reservar la base para progreso/captions.
+
+Mantener la apertura/cierre por piezas aprobada, con reloj compartido de 1120ms. Ampliar su captura a los nuevos elementos; trasladar cada ventana de rail conservando su overflow hidden, matrices y pose congelada. No relajar esos recortes ni mostrar los buffers al cerrar. Las raíces externas siguen quietas y transparentes. Rutas anteriores y opening→testament compatibles; story, approach y disciplines también aceptadas. Firma, Cerrar y progreso circular conservan su tamaño.
+
+Movimiento reducido y ventanas bajas presentan las ocho escenas en flujo natural, con todas las piezas accesibles, sin máscaras ni desplazamientos animados. Retrato lineal acotado a 30vh/240px para que el texto entre en el primer encuadre. Conservar limpieza de listeners/RAF, resize con capítulo preservado, historial, foco e imágenes decodificadas. No modificar loop, casos ni selección del Archivo por este cambio.
+
 ## Sobre mí · piezas coordinadas, sin hoja opaca · 8 de diciembre de 2026
 
 La nueva corrección retira el traslado de las vistas completas. Las raíces de las copias permanecen quietas y transparentes sobre un único fondo neutro fijo que pasa de blanco a gris. Salen únicamente las tarjetas visibles, una por una, con su caption si está en foco. El retrato entra desde arriba; kicker, título, lead y párrafos se acomodan cerca de su posición final con desplazamiento de 36px vertical/18px lateral y desfase de lectura. Hint y controles llegan después. No mover un rectángulo de fondo ni recuperar una máscara común.
