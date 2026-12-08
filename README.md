@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Archivo · entrada sin recortes horizontales · 8 de diciembre de 2026
+
+Cada póster entra desde abajo por separado. Se elimina la máscara horizontal que cortaba las imágenes al subir el bloque completo; las piezas mantienen sus bordes y separación durante la entrada. Al terminar, el loop continúa en la misma posición.
+
+Comprobados fotogramas de escritorio/móvil, ausencia de solapes, entrega sin saltos, cancelación, resize, filtros y movimiento reducido. La selección de 18 piezas se conserva.
+
 ## Archivo · selección de 18 piezas · 8 de diciembre de 2026
 
 Archivo muestra únicamente las 18 referencias elegidas, con sus números originales. Grilla, filtros, búsqueda y carrusel usan esa misma selección. Se retiran los filtros vacíos; los originales y las imágenes utilizadas en otras vistas permanecen disponibles.

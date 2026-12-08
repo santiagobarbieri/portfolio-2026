@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Archivo · entrada por piezas sin máscara común · 8 de diciembre de 2026
+
+La máscara horizontal y el movimiento del wall completo quedan retirados: cortaban los pósters de columnas con bases negativas. Durante sliding, la página es transparente sobre la copia saliente; solo entran las figuras cuyo rectángulo final intersecta el viewport. Cada figura se traslada desde debajo de la pantalla, con distancia inicial común por columna y retrasos crecientes por fila (26ms) y columna (32ms), a partir de 180ms durante 980ms. La distancia común conserva las separaciones y evita superposiciones.
+
+Ocultar temporalmente las piezas del buffer; no animarlas ni traer la banda anterior al viewport. El único recorte de la entrada es el borde de la pantalla. Usar translate en las figuras sin alterar transform de columnas, bases, scrollTop ni proporciones. Restaurar el fondo blanco y retirar clases/efectos al terminar o cancelar; la entrega al loop conserva exactamente la posición. El mensaje sin resultados sigue el mismo recorrido individual.
+
+Conservar proyectos primero, fundido de navegación y controles posteriores, selección de 18, filtros, autoavance y carrusel. Entrada directa y movimiento reducido conservan lectura estática. Verificado en Chrome a 1440×900 y 390×844: diez muestras, bordes completos al ingresar, sin clip ni traslación del bloque, sin solapes y entrega con diferencia menor a 0,5px. También cancelación, resize a 768×1024, filtro vacío/recuperación, visor de 18 y movimiento reducido a 320×568. Sin errores JavaScript ni recursos faltantes. Safari y dispositivos físicos pendientes.
+
 ## Archivo · selección de 18 piezas · 8 de diciembre de 2026
 
 Publicar únicamente estas referencias, conservando sus números y orden relativo: 1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58 y 66. archiveSelection es la selección pública explícita; grilla, conteos, búsquedas y carrusel parten del mismo subconjunto. No incorporar automáticamente otras piezas del inventario ni renumerar las restantes.

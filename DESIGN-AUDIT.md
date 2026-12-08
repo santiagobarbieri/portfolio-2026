@@ -6,7 +6,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 
 ## Alcance y decisiones vigentes
 
-- Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales.
+- Archivo, actualizado el 8 de diciembre: solo 18 pósters elegidos por Santiago (#001, #002, #003, #004, #005, #006, #011, #038, #040, #041, #044, #045, #046, #050, #052, #056, #058 y #066). Grilla, búsqueda y visor comparten la selección; filtros temáticos sin categorías vacías. Conservar apertura escalonada, controles posteriores, autoavance y referencias originales. La entrada se anima por figuras visibles, sin máscara común ni movimiento del bloque que recorte las imágenes; conservar la entrega exacta al loop.
 
 - Revisión del 6 de diciembre: interfaz monocromática, incluidos botones, menús, firma, etiquetas, estados y transiciones. El color pertenece a los trabajos y sus paletas; no filtrar las imágenes. Comprobados 43 estados en Chrome a 1440×900 y 390×844, sin errores de consola, recursos faltantes ni overflow horizontal. Safari y dispositivos físicos pendientes.
 
@@ -37,6 +37,7 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 | DA-13 | La apertura separaba momentos o movía proyectos y navegación rígidamente al mismo tiempo. | Proyectos primero, navegación fundida durante la llegada de columnas y controles al terminar. Recorte y desplazamiento base de grilla coordinados, con fill:both en retrasos. | `index.html`, `css/poster-wall.css` |
 | DA-14 | El área transparente del contenedor de Filtrar interceptaba clics sobre fotos en móvil. | Solo summary y panel reciben puntero; la zona sin contenido deja pasar el clic. Filtro desplazado al margen derecho. | `css/poster-wall.css` |
 | DA-15 | La copia visual incluía Cerrar de una página oculta porque solo se comprobaba el display propio del botón. | Excluir ancestros hidden y elementos sin rectángulos de layout. Verificado en Archivo y Sobre mí. | `index.html` |
+| DA-16 | La máscara horizontal de entrada cortaba las primeras imágenes de columnas con bases negativas. | Entrada individual de figuras visibles, página transparente, buffer oculto y distancias por columna con retrasos por fila. Entrega sin cambiar scroll ni bases. | `index.html`, `css/poster-wall.css` |
 
 ## Revisión por pantalla
 
@@ -172,6 +173,10 @@ Este documento reúne el estado actual, los faltantes y el procedimiento para re
 **Decisión pendiente:** si se conservará un borrador al cerrar la vista. Hoy los datos viven mientras el formulario permanece abierto. No agregar persistencia ni confirmaciones de salida sin definir antes el comportamiento deseado.
 
 ### 13. Archivo / Pósters V.1 y ampliación
+
+**Entrada corregida, 8 de diciembre:** retirar el clip de página y la traslación del wall. Cada figura visible entra con su propio borde desde debajo del viewport; las figuras del buffer permanecen ocultas hasta completar la entrada. Una distancia común por columna y retrasos crecientes por fila mantienen las separaciones. La copia saliente se conserva detrás de la página transparente; proyectos, navegación y controles mantienen su orden. Ni bases ni scroll cambian al entregar el control al loop. La selección vigente sigue siendo de 18 pósters.
+
+**Validación:** diez muestras en 1440×900 y 390×844: todos los bordes iniciales debajo del viewport, ningún clip común, ningún solape, buffer oculto y scrollTop constante. Diferencia de entrega menor a 0,5px. Comprobados visor de 18, cancelación, resize a 768×1024, filtro vacío/recuperación y movimiento reducido a 320×568, sin errores de consola ni recursos faltantes. Evidencia temporal en `/private/tmp/portfolio-archive-card-entry/`.
 
 **Selección vigente, 8 de diciembre:** publicar solo 18 referencias: 1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58 y 66. Todas son pósters. archiveSelection limita grilla, búsqueda y visor; categorías presentes Cine (7), Música (1), Literatura (1) y Gráfica (9). Fotografía queda fuera de la selección y su filtro no se muestra. El inventario sigue disponible para imágenes de Sobre mí; no borrar originales ni reasignar números.
 
