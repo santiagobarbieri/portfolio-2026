@@ -4,6 +4,28 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Auditoría del recorrido About · 8 de diciembre de 2026
+
+Base: `dc5fef9`. Revisión de fotogramas intermedios, lectura en ambos sentidos, ruedas rápidas, touch, historial y cambios de tamaño. Se conserva la secuencia V4, contenido, identidad y controles.
+
+| ID | Problema reproducido | Corrección aplicada |
+| --- | --- | --- |
+| AB-01 | Las fotos de Exploraciones invadían sus captions entre 5 y 22px durante la entrada. | Foto y etiqueta se desplazan dentro de la misma figura; el recorte y el parallax quedan dentro del área de imagen. La etiqueta aparece con la pieza. |
+| AB-02 | El retrato móvil pisaba hasta 14px del párrafo todavía visible. | Completar la salida del texto antes de que la foto alcance su área; crecimiento medido con el espacio real disponible. |
+| AB-03 | Quedaban tiras de glifos al desplazar párrafos completos por máscaras. | Máscaras por línea en los títulos y desplazamiento corto con opacidad para el cuerpo de texto. |
+| AB-04 | El parallax podía superar el margen cubierto por el escalado, exponiendo bandas de fondo. | Acotar el desplazamiento a la altura real de cada imagen y a su margen de ampliación. |
+| AB-05 | A 1920×600 algunos títulos empezaban detrás de la firma. | Medir el borde inferior de la toolbar y reservarlo en títulos, retrato y ventanas; calcular cada ventana después de su encabezado. |
+| AB-06 | El umbral móvil de 760px cambiaba bruscamente de lógica al variar el alto del navegador. | Elegir lectura natural por el espacio real necesario. El recorrido animado funciona a 375×667 y 390×740 sin cambiar de modo al mover la barra del navegador. |
+| AB-07 | Cambiar entre lectura animada y natural devolvía Wildfolk a Apolo. También se perdía el capítulo si el flujo ya había cambiado de ancho antes de medir. | Conservar pieza, fase y fracción pintadas; registrar la ubicación natural antes del reflujo y restaurarla en el modo de destino. Los destinos desde lectura natural caen en una pausa con la pieza completa. |
+| AB-08 | Atrás/Adelante dentro de un mismo capítulo perdía hasta 3384px y volvía de cine a fotografía. | Ubicación por entrada de historial, memoria inmediata y guardado limitado a dos veces por segundo; conservar también la posición al recargar. |
+| AB-09 | La velocidad del contenido cambiaba al terminar un puente. | Entrada y salida del progreso interno con velocidad cero junto al puente, manteniendo el tramo central. |
+| AB-10 | Cerrar una galería movía todas sus piezas como una ventana única. | Cada pieza pintada sale por separado, conservando su porción visible, coordenadas y matrices; excluir el buffer. |
+| AB-11 | Los descendientes congelados podían pintar a través de visibility:hidden; quedaban imágenes y rectángulos de fondo en el cierre. | Retirar el buffer por opacidad y asignar el fondo a una sola superficie neutra fija. |
+| AB-12 | Cambiar a movimiento reducido podía dejar filas de texto con la transformación/opacidad de su animación anterior. | Limpiar también cuerpos de filas, líneas, etiquetas y figuras; todo queda legible en flujo natural. |
+| AB-13 | Cada tarjeta de Mi trabajo repetía la reserva inferior, formando bandas vacías al pasar de imagen y dejando el progreso sobre la foto siguiente. | Reservar el área de progreso una sola vez en la ventana y ajustar el paso a su altura útil. |
+
+**Validación:** 32 poses de ocho capítulos en cuatro tamaños, siete puentes en ambos sentidos, progreso 0–100 y rutas/aliases. Muestreo adicional de 126 posiciones de intro y 198 posiciones de raíles en seis tamaños entre 320 y 1920px: sin cruce del retrato con texto/controles, sin captions tapados ni bandas de fondo del parallax. Cuarenta composiciones en ocho tamaños; lectura natural y movimiento reducido. Rueda real rápida y reversa, gesto táctil, rotación 390×844→844×390→390×740, historial inmediato antes del guardado, recarga y frecuencia de escritura limitada. Cierre desde raíles parciales y puentes con buffers excluidos, matrices preservadas y figuras independientes. Sin errores JavaScript ni recursos faltantes en Chrome. Evidencia temporal: `/private/tmp/portfolio-about-audit-regression/`, `/private/tmp/portfolio-about-audit-layout/`, `/private/tmp/portfolio-about-audit-input/` y `/private/tmp/portfolio-about-pieces/`. Safari, VoiceOver y dispositivos físicos pendientes.
+
 ## Auditoría del loop y aperturas · 8 de diciembre de 2026
 
 Base: `46c3cd4`. Alcance: entrada del inicio, loop libre, foco, índice, flechas, arrastre, progreso y apertura/cierre de casos. Conservar cámara y composición, seis portadas, interfaz monocromática y selección del Archivo. Las correcciones siguientes están implementadas; las propuestas de rendimiento del final necesitan medición antes de otro cambio.

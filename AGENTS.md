@@ -1,5 +1,19 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí · correcciones de auditoría · 8 de diciembre de 2026
+
+Conservar la secuencia V4 y el contenido confirmado. La altura real de firma/cierre define la zona segura superior; títulos y ventanas se miden en orden y reservan la base de progreso. El retrato solo invade el área de copia después de completar su salida. Títulos con máscaras por línea; los párrafos usan desplazamiento corto y opacidad para evitar glifos sueltos. En Exploraciones se mueve la figura con su caption, manteniendo la animación de imagen dentro de su bandeja. El parallax se limita al margen real del escalado.
+
+La ubicación semántica (capítulo, pieza, fase y fracción pintada) se conserva en resize, orientación y cambio entre lectura natural/animada. Guardar la ubicación natural antes de que el nuevo ancho haga refluir el documento; no deducir la posición anterior de un DOM que ya cambió. No recuperar el umbral rígido móvil de 760px: usar ajuste real de composición. Limpiar también las transformaciones/opacidades de los cuerpos de filas al entrar en lectura natural. El progreso interno comienza con velocidad cero al salir de un puente.
+
+Historial mantiene entradas About independientes y guarda la posición profunda dentro del capítulo: memoria inmediata y replaceState limitado a500ms, incluida salida/recarga. No escribir en cada fotograma ni crear entradas por scroll. Conservar getLocation/restoreLocation al integrar nuevas vistas.
+
+Al cerrar, cada panel/figura visible del rail conserva su crop y sale por separado; sus matrices internas quedan intactas. Medir todas las intersecciones antes de liberar los recortes compartidos. Mantener las piezas dentro de su raíl original y aplicar a cada una el crop que tenía pintado, sin reparentar ni cambiar su contexto de rasterización. Ocultar buffers por opacidad, porque visibility puede ser sobrescrita por descendientes congelados. El fondo neutro compartido reemplaza todos los rectángulos vacíos. Conservar reloj de1120ms, reversión, ARIA, foco, cancelación e historial.
+
+Reservar el pie de progreso una sola vez en la ventana de Mi trabajo, sin repetir ese espacio debajo de cada tarjeta.
+
+Hallazgos AB-01–AB-13 y evidencia en DESIGN-AUDIT.md. Mantener loop, casos y selección de18 afiches intactos.
+
 ## Sobre mí · adaptación del estudio V4 · 8 de diciembre de 2026
 
 El recorrido interior adopta ocho momentos del estudio entregado por Santiago: presentación, contexto, mirada, disciplinas, trabajo, exploraciones, formación y cierre. Se adapta el About existente; el HTML de referencia permanece externo e intacto. No copiar su home, controles, contenido ficticio ni imágenes embebidas. Conservar identidad monocromática, retrato real, tres trabajos actuales, ocho intereses y dos credenciales confirmadas.

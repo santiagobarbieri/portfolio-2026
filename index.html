@@ -483,6 +483,9 @@
       const lightbox = document.querySelector('.study-lightbox');
       const loadedCovers = new Map(), loadedOpeningArt = new Map();
       let addressReady = false, handlingHistory = false, activeAboutTab = 'opening', mobileMenuOpen = false;
+      let aboutJourneyAPI = null, aboutEntryId = null, aboutEntrySequence = 0;
+      let aboutHistoryTimer = 0, aboutHistoryLastWrite = -Infinity;
+      const aboutHistoryEntries = new Map();
       // Widen the support; the original 4:5 cover stays centered at its native ratio.
       const coverWidth = config.size * .80, coverHeight = config.size * .60;
       let enteredAt = Infinity, infoSequence = null, pageName = '', lastFocus = null, openingToken = 0, pageVideoObserver = null;
@@ -1413,7 +1416,50 @@
         const collect = (root, selector) => [...root.querySelectorAll(selector)].filter(painted)
           .filter((node, i, nodes) => !nodes.some(parent => parent !== node && parent.contains(node)));
         const homePieces = collect(home, home.querySelector('.study-stage') ? '.study-plane,.focus-meta' : '.study-contact > p,.study-contact [data-form-step] > *,.study-form-actions');
-        const aboutPieces = collect(about, '.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,.about-model-discipline-window,.about-model-work-window,.about-model-tastes-heading,.about-model-gallery,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *');
+        // Freeze only the portion each rail piece currently paints. Its own crop
+        // travels with it, so a shared reading window cannot slice the departure.
+        const railSelector = '.about-model-discipline-item,.about-model-project,.about-model-gallery-copy,.about-model-piece';
+        const clippedRect = node => {
+          const rect = node.getBoundingClientRect();
+          const clip = { left: Math.max(0, rect.left), top: Math.max(0, rect.top), right: Math.min(innerWidth, rect.right), bottom: Math.min(innerHeight, rect.bottom) };
+          const intersect = (box, x = true, y = true) => {
+            if (x) { clip.left = Math.max(clip.left, box.left); clip.right = Math.min(clip.right, box.right); }
+            if (y) { clip.top = Math.max(clip.top, box.top); clip.bottom = Math.min(clip.bottom, box.bottom); }
+          };
+          for (let parent = node; parent && parent !== about; parent = parent.parentElement) {
+            const style = getComputedStyle(parent), bounds = parent.getBoundingClientRect();
+            if (parent !== node) intersect(bounds, /hidden|clip|auto|scroll/.test(style.overflowX), /hidden|clip|auto|scroll/.test(style.overflowY));
+            const inset = /^inset\(([^)]+)\)$/.exec(style.clipPath);
+            if (inset) {
+              const values = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
+              const edges = [values[0], values[1] || values[0], values[2] || values[0], values[3] || values[1] || values[0]];
+              const length = (value, size) => Number.parseFloat(value) * (value.endsWith('%') ? size / 100 : 1) || 0;
+              intersect({ top: bounds.top + length(edges[0], bounds.height), right: bounds.right - length(edges[1], bounds.width), bottom: bounds.bottom - length(edges[2], bounds.height), left: bounds.left + length(edges[3], bounds.width) });
+            }
+            if (clip.right <= clip.left || clip.bottom <= clip.top) return null;
+          }
+          return { ...clip, width: clip.right - clip.left, height: clip.bottom - clip.top };
+        };
+        const railPieces = [...about.querySelectorAll(railSelector)], crops = new Map();
+        for (const node of railPieces) if (painted(node)) {
+          const crop = clippedRect(node);
+          if (crop && crop.width > .5 && crop.height > .5) { crop.sourceRect = node.getBoundingClientRect().toJSON(); crops.set(node, crop); }
+        }
+        // Removing a flex/grid child can move its buffered siblings. Hide those
+        // before lifting painted pieces out of the frozen layout.
+        railPieces.filter(node => !crops.has(node)).forEach(node => node.style.setProperty('opacity', '0', 'important'));
+        const lift = node => {
+          if (!crops.has(node)) return node;
+          const crop = crops.get(node), rect = crop.sourceRect;
+          // Keep the original rail and rasterization context. Each piece owns
+          // the intersection it painted before its shared windows are released.
+          const inset = [crop.top - rect.top, rect.right - crop.right, rect.bottom - crop.bottom, crop.left - rect.left].map(value => Math.max(0, value) + 'px');
+          node.style.setProperty('clip-path', `inset(${inset.join(' ')})`, 'important');
+          node.classList.add('about-space-piece');
+          node.dataset.spaceChapter = node.closest('.about-model-scene').dataset.aboutChapter;
+          return node;
+        };
+        const aboutPieces = collect(about, `.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,${railSelector},.about-model-tastes-heading,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *`).map(lift);
         const descriptors = [];
         const descriptor = (node, frames, duration, delay = 0, easing = 'cubic-bezier(.22,.61,.36,1)') => {
           // Release only animated properties; every existing matrix/clip/rail pose stays frozen.
@@ -1460,14 +1506,14 @@
           const opacity = baseline(node).opacity;
           descriptor(node, [{ opacity: 0 }, { opacity }], 200, total - 200);
         }
-        about.querySelectorAll('.about-model-scene,.about-model-gallery-group').forEach(node => {
-          const color = getComputedStyle(node).backgroundColor;
-          if (painted(node) && (node.matches('.about-model-gallery-group') || scenes.length > 1 || color !== 'rgb(237, 237, 237)')) {
-            descriptor(node, [{ backgroundColor: 'transparent' }, { backgroundColor: color }], 700, 80);
-          } else node.style.setProperty('background', 'transparent', 'important');
+        // The shared neutral field owns the background. Empty rail groups must
+        // not leave rectangular paper surfaces behind their lifted photographs.
+        about.querySelectorAll('.about-model-scene,.about-model-gallery-group,.about-model-project,.about-model-caption').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
+        // Piece crops now travel independently of their former reading windows.
+        about.querySelectorAll('.about-model-scene,.about-model-discipline-window,.about-model-work-window,.about-model-gallery,.about-model-gallery-group').forEach(node => {
+          node.style.setProperty('overflow', 'visible', 'important');
+          if (node.matches('.about-model-discipline-window')) node.style.setProperty('clip-path', 'none', 'important');
         });
-        // Release scene bounds while keeping the vertical rails clipped to their reading windows.
-        about.querySelectorAll('.about-model-scene').forEach(node => node.style.setProperty('overflow', 'visible', 'important'));
         descriptor(backdrop, [{ backgroundColor: '#fff' }, { backgroundColor: '#ededed' }], total, 0, 'linear');
         descriptor(homeChrome, [{ opacity: 1 }, { opacity: 0 }], commands, 0);
         descriptor(aboutChrome, [{ opacity: 0 }, { opacity: 1 }], commands, total - commands);
@@ -1709,7 +1755,7 @@
                 await Promise.all(nearImages);
               }
               enteredAt = performance.now(); measure(); document.body.classList.remove('study-loading');
-              if (route.view === 'about') await openAbout(route.tab, true);
+              if (route.view === 'about') await openAbout(route.tab, true, aboutHistoryRecord(history.state));
               else if (route.view === 'contact') openContact(true);
               else if(route.view==='posters')openArchive('posters',true);
               syncSectionLoading();
@@ -1869,13 +1915,63 @@
         const tab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(query.get('tab')) ? query.get('tab') : 'opening';
         return { project, view, tab };
       }
+      function newAboutEntryId() {
+        return 'about-' + Date.now().toString(36) + '-' + (++aboutEntrySequence).toString(36);
+      }
+      function cancelAboutHistoryWrite() {
+        clearTimeout(aboutHistoryTimer); aboutHistoryTimer = 0;
+      }
+      function captureAboutPosition() {
+        if (pageName !== 'about' || !aboutEntryId || !aboutJourneyAPI) return null;
+        const record = { scrollTop: page.scrollTop };
+        const aboutLocation = aboutJourneyAPI.getLocation?.();
+        if (aboutLocation) record.aboutLocation = aboutLocation;
+        aboutHistoryEntries.set(aboutEntryId, record);
+        if (aboutHistoryEntries.size > 64) aboutHistoryEntries.delete(aboutHistoryEntries.keys().next().value);
+        return record;
+      }
+      function aboutHistoryRecord(state) {
+        const saved = state?.portfolio || {};
+        const entryId = saved.aboutEntryId || newAboutEntryId();
+        return { ...saved, ...aboutHistoryEntries.get(entryId), aboutEntryId: entryId };
+      }
+      function restoreAboutPosition(saved) {
+        if (saved?.aboutLocation && aboutJourneyAPI?.restoreLocation) {
+          if (aboutJourneyAPI.restoreLocation(saved.aboutLocation) !== false) return;
+        }
+        if (Number.isFinite(saved?.scrollTop)) page.scrollTop = saved.scrollTop;
+      }
+      function scheduleAboutHistory() {
+        if (pageName !== 'about' || handlingHistory || location.protocol === 'file:') return;
+        captureAboutPosition();
+        if (aboutHistoryTimer) return;
+        const entryId = aboutEntryId;
+        // Keep the painted position in memory; Safari gets at most two scroll writes per second.
+        aboutHistoryTimer = setTimeout(() => {
+          aboutHistoryTimer = 0;
+          if (pageName !== 'about' || handlingHistory || activeSectionLoad || aboutEntryId !== entryId || history.state?.portfolio?.aboutEntryId !== entryId) return;
+          if (performance.now() - aboutHistoryLastWrite < 500) { scheduleAboutHistory(); return; }
+          syncPageAddress('about', '', true);
+        }, Math.max(0, 500 - (performance.now() - aboutHistoryLastWrite)));
+      }
       function rememberPageAddress() {
         if (!addressReady || handlingHistory || location.protocol === 'file:') return;
-        history.replaceState({ ...history.state, portfolio: { position, scrollTop: pageName ? page.scrollTop : 0 } }, '', location.href);
+        const portfolio = { position, scrollTop: pageName ? page.scrollTop : 0 };
+        if (pageName === 'about') {
+          aboutEntryId ||= history.state?.portfolio?.aboutEntryId || newAboutEntryId();
+          Object.assign(portfolio, captureAboutPosition() || {}, { aboutEntryId });
+          aboutHistoryLastWrite = performance.now();
+        }
+        history.replaceState({ ...history.state, portfolio }, '', location.href);
       }
+      window.addEventListener('pagehide', () => {
+        cancelAboutHistoryWrite();
+        if (pageName === 'about') rememberPageAddress();
+      });
       function syncPageAddress(kind = '', slug = '', replace = false) {
         if (handlingHistory || location.protocol === 'file:') return;
         const url = new URL(location.href);
+        const existingAboutEntry = url.searchParams.get('view') === 'about' ? history.state?.portfolio?.aboutEntryId : null;
         for (const key of ['project','view','tab','p']) url.searchParams.delete(key);
         url.hash = '';
         if (kind === 'project') url.searchParams.set('project', slug);
@@ -1883,13 +1979,22 @@
         if (kind === 'about' && activeAboutTab !== 'opening') url.searchParams.set('tab', activeAboutTab);
         const address = url.pathname + url.search;
         const state = { portfolio: { position, scrollTop: pageName ? page.scrollTop : 0 } };
+        if (kind === 'about') {
+          aboutEntryId ||= existingAboutEntry || newAboutEntryId();
+          Object.assign(state.portfolio, captureAboutPosition() || {}, { aboutEntryId });
+          aboutHistoryLastWrite = performance.now();
+        } else aboutEntryId = null;
         if (replace || !addressReady || address === location.pathname + location.search) history.replaceState(state, '', address);
         else history.pushState(state, '', address);
       }
       let historyVersion = 0;
       async function restorePageAddress(state) {
         if (!addressReady) return;
-        const route = readPageAddress(), version = ++historyVersion; handlingHistory = true;
+        // popstate already exposes the destination entry: preserve the departing About in memory.
+        captureAboutPosition(); cancelAboutHistoryWrite();
+        const route = readPageAddress(), version = ++historyVersion;
+        const savedAbout = route.view === 'about' ? aboutHistoryRecord(state) : null;
+        handlingHistory = true;
         const wasArchiveEntering = Boolean(activeArchiveEntry);
         const archiveReturn = !route.view && route.project < 0 && (pageName === 'posters' || wasArchiveEntering);
         if (!archiveReturn) cancelArchiveEntry();
@@ -1933,12 +2038,12 @@
           syncSectionLoading();
           load.done = finishSectionLoad(load, { prepare: async () => {
             closePageImmediately(true, null, load);
-            if (route.view === 'about') await openAbout(route.tab);
+            if (route.view === 'about') await openAbout(route.tab, false, savedAbout);
             else if (route.view === 'contact') openContact();
             else if (route.view) openArchive(route.view);
             else document.body.dataset.sectionRevealing = 'home';
             const saved = state?.portfolio;
-            if (pageName && Number.isFinite(saved?.scrollTop)) page.scrollTop = saved.scrollTop;
+            if (pageName && pageName !== 'about' && Number.isFinite(saved?.scrollTop)) page.scrollTop = saved.scrollTop;
             else if (!pageName && Number.isFinite(saved?.position)) {
               position = saved.position; focusLoop?.move(position); offset = target = position - drift(); pointer.inside = false; hovered = null; draw();
             }
@@ -2048,10 +2153,11 @@
         else if (kind === 'contact') openContact();
         else openArchive(kind);
       }));
-      function openAbout(tab = 'opening', prepared = false) {
-        if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true)); return; }
+      function openAbout(tab = 'opening', prepared = false, restoration = null) {
+        if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true, restoration)); return; }
         activeAboutTab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
         beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', '#111');
+        if (restoration?.aboutEntryId) aboutEntryId = restoration.aboutEntryId;
         const journey = el('div','about-journey'); pageContent.append(journey);
         const image = (src,w,h,alt) => ({src,w,h,alt});
         const work = ['apolo-studios','wildfolk'].map(slug => {
@@ -2089,12 +2195,25 @@
             {kind:'design',label:'Blood Meridian · Afiche personal',image:image('./assets/images/poster-previews/blood-meridian.webp',0,0,'Afiche personal de Blood Meridian')},
             {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/DSC01575-800.webp',0,0,'Fotografía propia de Zapallar')}
           ],
-          onChapter:key=>{activeAboutTab=key;syncPageAddress('about','',true)},
+          onChapter:key=>{activeAboutTab=key;scheduleAboutHistory()},
           openProject:slug=>{const id=catalogue.findIndex(item=>item.slug===slug);if(id>=0&&!activeProjectTransition&&!activeSectionLoad)loadProject(id)},
           close:closePage
         });
-        clearPageExtras=()=>journeyAPI.destroy();
-        return journeyAPI.ready;
+        aboutJourneyAPI = journeyAPI;
+        const saveAboutScroll = () => scheduleAboutHistory();
+        page.addEventListener('scroll', saveAboutScroll, { passive: true });
+        scheduleAboutHistory();
+        clearPageExtras=()=>{
+          cancelAboutHistoryWrite();
+          page.removeEventListener('scroll', saveAboutScroll);
+          if (aboutJourneyAPI === journeyAPI) { aboutJourneyAPI = null; aboutEntryId = null; }
+          journeyAPI.destroy();
+        };
+        return journeyAPI.ready.then(() => {
+          if (aboutJourneyAPI !== journeyAPI) return;
+          if (restoration) restoreAboutPosition(restoration);
+          scheduleAboutHistory();
+        });
       }
       const contactSettings = Object.freeze({ endpoint: '', email: '' });
       function openContact(prepared = false) {

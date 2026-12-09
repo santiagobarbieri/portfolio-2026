@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Sobre mí · auditoría visual y de scroll · 8 de diciembre de 2026
+
+Corregidos solapes de retrato/texto y fotos/etiquetas, títulos detrás de controles, bandas de parallax y restos de imágenes al cerrar. El recorrido conserva la pieza visible al cambiar de tamaño, rotar, usar Atrás/Adelante o recargar. Cada figura sale por separado; la lectura natural limpia las animaciones anteriores.
+
+[DESIGN-AUDIT.md](./DESIGN-AUDIT.md) documenta los trece hallazgos y las verificaciones de escritorio/móvil, rueda, touch, historial y movimiento reducido.
+
 ## Sobre mí · recorrido V4 adaptado · 8 de diciembre de 2026
 
 El About actual incorpora la distribución y las transiciones del nuevo estudio: retrato que crece, textos con recorte, relevos verticales, disciplinas e imágenes por pasos, exploraciones, formación y cierre con el logo. Mantiene el contenido confirmado, los controles compactos y la apertura/cierre por piezas desde Proyectos.
