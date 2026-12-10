@@ -1,5 +1,14 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Controles GOOEY.14 · 10 de diciembre de 2026
+
+Esta primera etapa de reestructuración adapta botones y hovers al estudio GOOEY.14. Conservar los destinos y acciones del portfolio: Sobre mí, Contacto, Tienda, Redes y Archivo. La tira conecta superficies negras y mantiene los textos nativos fuera del filtro SVG. El círculo de cierre se separa horizontalmente y regresa a la píldora en 850ms; cerrar usa 280ms. Los estados activos usan los acentos de la referencia, sin recolorear imágenes ni fondos de las vistas.
+
+El navegador inferior permanece negro/blanco en hover y clic: conservar flechas por tarjeta, anillo de progreso real, + para foco y × para salir, estados ocupados, teclado y tacto. No sustituir sus acciones por el contador del prototipo. Las etiquetas informativas y botones de imágenes no reciben el tratamiento de acción. Mantener hover sobre la superficie sin desplazar el objetivo nativo, foco visible y movimiento reducido.
+
+Los filtros compartidos viven fuera de las copias de transición; incluir la superficie superior al capturar chrome. Liberar los targets ResizeObserver al desmontar una vista. Cancelar una apertura antes de crear su página también restablece el botón activo. El HTML de referencia permanece externo e intacto. Registro de correcciones y verificaciones en DESIGN-AUDIT.md.
+
+
 ## Sobre mí · correcciones de auditoría · 8 de diciembre de 2026
 
 Conservar la secuencia V4 y el contenido confirmado. La altura real de firma/cierre define la zona segura superior; títulos y ventanas se miden en orden y reservan la base de progreso. El retrato solo invade el área de copia después de completar su salida. Títulos con máscaras por línea; los párrafos usan desplazamiento corto y opacidad para evitar glifos sueltos. En Exploraciones se mueve la figura con su caption, manteniendo la animación de imagen dentro de su bandeja. El parallax se limita al margen real del escalado.

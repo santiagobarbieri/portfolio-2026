@@ -363,6 +363,7 @@
   <link rel="stylesheet" href="./css/wildfolk-case.css">
   <link rel="stylesheet" href="./css/poster-wall.css">
   <link rel="stylesheet" href="./css/about-journey.css">
+  <link rel="stylesheet" href="./css/gooey-interface.css">
 </head>
 <body class="study-loading">
   <h1 class="study-heading">
@@ -445,6 +446,7 @@
 <script src="./assets/scripts/focus-loop.js"></script>
 <script src="./assets/scripts/poster-wall.js"></script>
 <script src="./assets/scripts/about-journey.js"></script>
+<script src="./assets/scripts/gooey-interface.js"></script>
   <script>
     (() => {
       let focusLoop=null;
@@ -478,6 +480,7 @@
       const pageContent = document.querySelector('[data-page-content]');
       const heading = document.querySelector('.study-heading > span');
       const normalHeading = heading.textContent;
+      let interfaceUI = null;
       const menuInitial = new Map([...document.querySelectorAll('.study-nav-trigger')].map(n => [n, n.innerHTML]));
       const menuLabels = new Map([...document.querySelectorAll('.study-nav-trigger')].map(n => [n, n.getAttribute('aria-label')]));
       const lightbox = document.querySelector('.study-lightbox');
@@ -1208,7 +1211,7 @@
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
-        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
+        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources), maskIds = new Map();
         const maskPrefix = `space-copy-${++snapshotSequence}-`;
@@ -1768,7 +1771,7 @@
             focusLoop?.enter({
               onChrome: () => {
                 document.body.dataset.loopArriving = 'chrome';
-                document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.study-colophon,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
+                document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
               },
               onControls: () => {
                 document.body.dataset.loopArriving = 'controls';
@@ -1783,7 +1786,7 @@
           }
           addressReady = true; rememberPageAddress();
           (pageName ? page : stage).focus({ preventScroll: true });
-          if (pageName) document.querySelectorAll('.study-heading,.study-navigation,.study-projects').forEach(node => node.classList.add('study-chrome-enter'));
+          if (pageName) document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects').forEach(node => node.classList.add('study-chrome-enter'));
         } finally {
           startupPreparing = false; stage.removeAttribute('aria-busy');
           syncSectionLoading();
@@ -2057,7 +2060,7 @@
       window.addEventListener('popstate', event => restorePageAddress(event.state));
 
       function headingState(label, color = '') {
-        heading.textContent = pageName === 'about' ? 'Sobre mí' : pageName === 'contact' ? 'Trabajemos juntos' : label; heading.style.backgroundColor = color; heading.title = label;
+        heading.textContent = interfaceUI ? normalHeading : pageName === 'about' ? 'Sobre mí' : pageName === 'contact' ? 'Trabajemos juntos' : label; heading.style.backgroundColor = color; heading.title = label;
         if (['about','contact'].includes(document.body.dataset.studyPage)) heading.style.removeProperty('background-color');
         const logo = document.querySelector('[data-logo-runner]');
         logo.dispatchEvent(new Event('logo-runner:reset'));
@@ -2071,9 +2074,10 @@
           group.classList.toggle('is-page-active', matches);
           if (matches) { trigger.setAttribute('aria-current','page'); trigger.setAttribute('aria-label','Volver a proyectos'); }
           else { trigger.removeAttribute('aria-current'); const originalLabel = menuLabels.get(trigger); if (originalLabel) trigger.setAttribute('aria-label',originalLabel); else trigger.removeAttribute('aria-label'); }
-          trigger.innerHTML = matches ? 'CERRAR <span aria-hidden="true">×</span>' : menuInitial.get(trigger);
+          if (!interfaceUI) trigger.innerHTML = matches ? 'CERRAR <span aria-hidden="true">×</span>' : menuInitial.get(trigger);
           if (group.tagName === 'DETAILS') setNavMenu(group, false, false);
         });
+        interfaceUI?.setSection(kind);
       }
       function beginPage(kind, title, color = '') {
         if (kind !== 'posters') cancelArchiveEntry();
@@ -2117,7 +2121,7 @@
         cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) lightbox.close(); releasePageMedia(pageContent);
         if (activeProjectTransition && !holdingTransition) finishProjectTransition(activeProjectTransition);
         caseNavigation.hidden = true; caseStatus.textContent = '';
-        if (!pageName) { stage.inert = false; navigation.inert = false; index.inert = false; syncPageAddress(); syncMobileShell(); stage.focus({ preventScroll: true }); return; }
+        if (!pageName) { activeMenu(''); stage.inert = false; navigation.inert = false; index.inert = false; syncPageAddress(); syncMobileShell(); stage.focus({ preventScroll: true }); return; }
         clearCaseJourney?.(); clearCaseJourney = null; navigation.inert = false;
         document.body.style.removeProperty('--case-cover-ink'); document.body.style.removeProperty('--case-cover-surface');
         openingToken += 1;
@@ -2145,8 +2149,9 @@
         else stage.focus({ preventScroll: true });
       });
       document.querySelector('.study-page-close').addEventListener('click', closePage);
-      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (activeSectionLoad?.node.dataset.effect === 'about-space') { closeAboutView(); return; } if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
-      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (interfaceUI?.cancelPending()) { event.preventDefault(); return; } if (activeSectionLoad?.node.dataset.effect === 'about-space') { closeAboutView(); return; } if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
+      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', async () => {
+        if (interfaceUI && !await interfaceUI.prepare(button)) return;
         const kind = button.dataset.view;
         if (pageName === kind || kind === 'about' && pageName.startsWith('about')) { closePage(); return; }
         if (kind === 'about') openAbout();
@@ -2199,6 +2204,7 @@
           openProject:slug=>{const id=catalogue.findIndex(item=>item.slug===slug);if(id>=0&&!activeProjectTransition&&!activeSectionLoad)loadProject(id)},
           close:closePage
         });
+        interfaceUI?.refresh();
         aboutJourneyAPI = journeyAPI;
         const saveAboutScroll = () => scheduleAboutHistory();
         page.addEventListener('scroll', saveAboutScroll, { passive: true });
@@ -3230,6 +3236,7 @@
         const tabs = page.querySelector('[role="tablist"]'); if (tabs) tabs.setAttribute('aria-orientation',smallScreen.matches?'horizontal':'vertical');
         measure(); wake(); syncCaseVideos();
       });
+      interfaceUI = window.createPortfolioInterface();
       focusLoop=window.createPortfolioFocusLoop({stage,cam:camera,idx:index,items:catalogue,planes,createPlane,
         blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||activeArchiveEntry||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
         seek:()=>{setMobileMenu(false,false);if(pageName||activeProjectTransition)closePageImmediately();},

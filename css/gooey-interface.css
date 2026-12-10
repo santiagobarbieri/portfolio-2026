@@ -1,0 +1,351 @@
+/* GOOEY.14 controls: vector surfaces stay separate from readable, native text. */
+.gooey-defs { position:absolute;width:0;height:0;overflow:hidden;pointer-events:none; }
+.gooey-surface { position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible;pointer-events:none;z-index:0;fill:none;stroke:none!important; }
+.gooey-surface * { stroke:none!important; }
+.gooey-header { position:fixed;left:0;right:0;top:var(--shell-top);height:var(--gooey-height,44px);z-index:59;pointer-events:none; }
+.gooey-interface { --gooey-height:clamp(32px,3.05vw,44px);--gooey-font:clamp(12px,1.46vw,21px); }
+.gooey-interface .study-heading,.gooey-interface .study-navigation { isolation:isolate; }
+.gooey-interface .study-nav-group { position:relative;flex:none;min-width:0;width:max-content;z-index:1; }
+.gooey-interface .study-nav-trigger { position:relative;display:block;isolation:auto;width:auto;max-width:none;min-width:0;height:var(--gooey-height);min-height:0;margin:0;padding:0;border:0;background:transparent;color:#fff;font-size:var(--gooey-font);line-height:1;letter-spacing:-.045em;overflow:visible;transform:none;transition:none;touch-action:manipulation; }
+.gooey-interface .study-nav-trigger::before { content:none; }
+.gooey-interface .study-nav-group.is-page-active > .study-nav-trigger { background:transparent; }
+.gooey-tab-label { position:absolute;left:10px;top:50%;translate:0 -50%;width:max-content;line-height:1;pointer-events:none; }
+.gooey-glyph { position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none; }
+.gooey-interface .gooey-glyph svg { display:block;width:100%;height:100%;transform:none; }
+.gooey-interface .gooey-glyph path { fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:none; }
+.gooey-arrow { transition:translate 180ms; }
+.gooey-arrow--menu { rotate:90deg; }
+.gooey-interface .study-nav-trigger[data-gooey-solid="false"] .gooey-close,.gooey-interface .study-nav-trigger[data-gooey-solid="true"] .gooey-arrow { visibility:hidden; }
+.gooey-interface .study-nav-trigger[data-gooey-solid="true"] { color:#000; }
+.gooey-interface .study-nav-trigger:focus-visible { outline:2px solid currentColor;outline-offset:-3px;border-radius:999px; }
+.gooey-interface .study-nav-trigger:not([data-gooey-solid="true"]):is(:hover,:focus-visible) .gooey-arrow { translate:2px 0; }
+.gooey-interface .study-submenu { width:max(164px,100%);max-width:calc(100vw - 24px); }
+.gooey-interface .study-nav-group--social .study-submenu { right:0;left:auto; }
+@media(min-width:601px) and (hover:hover) and (pointer:fine), (min-width:901px) {
+ .gooey-interface:not([data-study-page="project"]) .study-heading { left:0;right:auto;top:var(--shell-top);width:max-content;min-width:0;max-width:none;height:var(--gooey-height);min-height:0;gap:10px;padding:0 21px 0 10px;margin:0;background:transparent;border:0;color:#fff;font-size:var(--gooey-font);line-height:1;letter-spacing:-.045em; }
+ .gooey-interface:not([data-study-page="project"]) .study-heading > span { overflow:visible;white-space:nowrap;text-overflow:clip; }
+ .gooey-interface:not([data-study-page="project"]) .study-home { position:static;display:flex;align-items:center;width:auto;height:100%;margin:0;padding:0;color:#fff; }
+ .gooey-interface:not([data-study-page="project"]) .study-home::after { content:'';position:absolute;inset:0;border-radius:0 999px 999px 0; }
+ .gooey-interface:not([data-study-page="project"]) .study-mark { width:23px;height:23px;transform:none;transition:none; }
+ body.gooey-interface:not([data-study-page="project"]) .study-navigation { display:flex;flex-direction:row;flex-wrap:nowrap;top:var(--shell-top);right:auto;left:300px;width:max-content;max-width:none;gap:2px;transform:none; }
+ .gooey-interface .study-heading.study-chrome-enter,.gooey-interface .study-navigation.study-chrome-enter,.gooey-header.study-chrome-enter { animation-delay:0ms; }
+ .gooey-interface .study-navigation > .gooey-surface { display:none; }
+}
+body[data-about-journey] .gooey-header,body[data-study-page="project"] .gooey-header,body[data-study-page="posters"] .gooey-header { display:none; }
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ .gooey-header { display:none; }
+ .gooey-interface:not([data-study-page="project"]) .study-heading { left:0;right:auto;width:calc(100% - 54px);max-width:none;padding-right:16px;border-radius:0 999px 999px 0; }
+ .gooey-interface .study-menu-toggle,.gooey-interface .study-menu-close { background:#000;color:#fff;border-radius:50%; }
+ .gooey-interface[data-mobile-menu="open"] .study-menu-panel { padding-left:16px;padding-right:16px;background:#fff; }
+ .gooey-interface .study-menu-brand,.gooey-interface .study-menu-brand .study-mark,.gooey-interface .study-menu-colophon { color:#000; }
+ .gooey-interface[data-mobile-menu="open"] .study-navigation { position:relative;gap:3px;isolation:isolate; }
+ .gooey-interface .study-nav-group { width:100%; }
+ .gooey-interface .study-nav-trigger { height:44px;font-size:19px;letter-spacing:-.045em; }
+ .gooey-interface .study-submenu { position:relative;inset:auto;width:100%; }
+ .gooey-interface .study-projects { margin-top:30px!important; }
+}
+@media(prefers-reduced-motion:reduce) { .gooey-arrow { transition:none;translate:none!important; } }
+
+/* GOOEY.14 — action controls only. Identification labels and media stay untouched. */
+.gooey-button {
+  --gooey-fill:#000;
+  --gooey-ink:#fff;
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  min-width:0;
+  min-height:var(--gooey-control-height,44px);
+  padding:7px 14px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--gooey-ink);
+  font:inherit;
+  line-height:1.2;
+  text-decoration:none;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  transition:color 160ms,opacity 160ms;
+}
+.gooey-button::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border:0;
+  border-radius:inherit;
+  background:var(--gooey-fill);
+  pointer-events:none;
+  transition:inset 180ms cubic-bezier(.2,.8,.2,1),background-color 180ms;
+}
+.gooey-button:focus-visible { outline:2px solid currentColor;outline-offset:-4px; }
+.gooey-button:is(:disabled,[aria-disabled="true"]) { opacity:.4;cursor:default; }
+.gooey-button:not(:disabled):not([aria-disabled="true"]):focus-visible::before { inset:-1.3px; }
+@media(hover:hover) and (pointer:fine) {
+  .gooey-button:not(:disabled):not([aria-disabled="true"]):hover::before { inset:-1.3px; }
+}
+/* High-specificity legacy surfaces must not paint another box over the pill. */
+body :is(.study-page-close,.study-transition-close,.about-model-close,.about-model-return,.poster-tools__trigger,.poster-tools__reset,.study-text-button,.study-contact-submit,.focus-open).gooey-button {
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--gooey-ink);
+  translate:none;
+  transform:none;
+}
+body :is(.study-page-close,.study-transition-close,.study-menu-toggle).gooey-button { position:fixed; }
+body .study-menu-close.gooey-button { position:absolute; }
+body .study-lightbox > .gooey-button { position:absolute; }
+body .study-lightbox .study-lightbox-error .gooey-button { position:relative; }
+body :is(.about-model-close,.about-model-return,.poster-tools__trigger,.study-form-actions .study-text-button,.study-contact-submit,.focus-open,.study-submenu button).gooey-button { min-height:var(--gooey-control-height,44px); }
+body :is(.about-model-close,.about-model-return,.study-form-actions .study-text-button,.study-contact-submit,.focus-open).gooey-button { padding:7px 14px; }
+body .focus-open.gooey-button { margin-top:4px; }
+body .poster-tools__trigger.gooey-button .poster-tools__count { color:inherit;opacity:.72; }
+/* A shared SVG owns connected surfaces; native controls keep their hit targets. */
+.gooey-cluster { isolation:isolate; }
+.study-form-actions.gooey-cluster { position:relative; }
+.gooey-cluster > .gooey-surface {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+  stroke:none;
+  transform:none;
+}
+.gooey-cluster .gooey-surface-target {
+  position:relative;z-index:1;
+  border:0;
+  background:transparent;
+  color:#fff;
+}
+.gooey-cluster .gooey-surface-target::before { content:none; }
+.about-model-toolbar.gooey-cluster > .gooey-surface-target { position:relative;z-index:1; }
+/* Archive categories have an explicit selected mark as well as contrast. */
+.poster-tools__category.gooey-button {
+  --gooey-fill:#e7e7e7;
+  --gooey-ink:#111;
+  min-height:40px;
+  padding:8px 28px 8px 12px;
+  border:0;
+  background:transparent;
+  color:var(--gooey-ink);
+  translate:none;
+}
+.poster-tools__category.gooey-button[aria-pressed="true"] { --gooey-fill:#111;--gooey-ink:#fff; }
+.poster-tools__category.gooey-button[aria-pressed="true"]::after {
+  content:'';
+  position:absolute;
+  right:12px;
+  top:50%;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:currentColor;
+  translate:0 -50%;
+  pointer-events:none;
+}
+/* Preserve case navigation's destination name, growth direction and brand color. */
+body[data-case-layout="reference"] .study-case-navigation button.gooey-button {
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--gooey-ink);
+  transition:width 260ms cubic-bezier(.2,.7,.2,1),color 180ms,opacity 160ms;
+}
+body[data-case-layout="reference"] .study-case-navigation button.gooey-button:focus-visible {
+  --gooey-fill:var(--destination-color,#000);
+  --gooey-ink:var(--destination-ink,#fff);
+  background:transparent;
+  color:var(--gooey-ink);
+}
+@media(hover:hover) and (pointer:fine) {
+  body[data-case-layout="reference"] .study-case-navigation button.gooey-button:hover {
+    --gooey-fill:var(--destination-color,#000);
+    --gooey-ink:var(--destination-ink,#fff);
+    background:transparent;
+    color:var(--gooey-ink);
+  }
+}
+/* Index: typography, contrast and a five-pixel marker; no button frames. */
+.study-projects .study-projects-title {
+  display:block;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  padding:0;
+  margin:0 0 12px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font-size:12px;
+  line-height:1.3;
+  font-weight:400;
+}
+.study-projects ul { display:flex;flex-direction:column;align-items:flex-start;gap:4px; }
+.study-projects button[data-project] {
+  position:relative;
+  display:block;
+  width:max-content;
+  min-width:0;
+  max-width:100%;
+  min-height:0;
+  height:auto;
+  padding:5px 9px 5px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  opacity:.48;
+  font-size:15px;
+  line-height:1.2;
+  font-weight:400;
+  letter-spacing:-.045em;
+  text-align:left;
+  transition:opacity 170ms;
+}
+.study-projects button[data-project] > span { display:inline-block;transform:none;translate:0;transition:translate 220ms cubic-bezier(.2,.8,.2,1); }
+.study-projects button[data-project]::before {
+  content:'';
+  position:absolute;
+  left:-10px;
+  top:50%;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:currentColor;
+  opacity:1;
+  transform:translateY(-50%) scale(0);
+  transition:transform 200ms;
+}
+.study-projects button[data-project]::after { content:none; }
+.study-projects button[data-project]:is(:hover,:focus-visible,[aria-current="true"]) { opacity:1; }
+.study-projects button[data-project]:is(:hover,:focus-visible) > span { transform:none;translate:8px 0; }
+.study-projects button[data-project]:is(:hover,:focus-visible,[aria-current="true"])::before { transform:translateY(-50%) scale(1); }
+.study-projects button[data-project][aria-current="true"] { font-weight:600; }
+.study-projects button[data-project]:focus-visible { outline:2px solid currentColor;outline-offset:2px; }
+/* Bottom controls remain monochrome. The center still owns the live ring and +/×. */
+.nav-controls.gooey-cluster {
+  --bg:transparent;
+  --ink:#fff;
+  gap:2px;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:#fff;
+}
+.nav-controls.gooey-cluster > .gooey-surface-target {
+  position:relative;
+  z-index:1;
+  flex:none;
+  box-sizing:border-box;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#fff;
+}
+.nav-controls.gooey-cluster > .gooey-surface :is(rect,ellipse,path) { fill:#000;stroke:none; }
+.nav-controls.gooey-cluster > .nav-progress {
+  width:var(--gooey-progress-width,74px);
+  --ring-a:#fff;
+  --ring-b:#ffffff45;
+}
+.nav-controls.gooey-cluster .nav-progress > svg { width:100%;height:100%;stroke-width:1.8; }
+body .nav-controls.gooey-cluster #closeFocus {
+  position:absolute;
+  inset:0 auto auto 50%;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#fff;
+  transform:translateX(-50%);
+  opacity:1;
+}
+body .nav-controls.gooey-cluster #closeFocus:disabled { opacity:0; }
+.nav-controls.gooey-cluster > button:disabled { opacity:.35; }
+.nav-controls.gooey-cluster button:focus-visible { outline:2px solid #fff;outline-offset:-4px; }
+.nav-controls.gooey-cluster button:active { opacity:.7; }
+.study-stage:focus-visible ~ .nav-controls.gooey-cluster .nav-progress .ring-track { stroke:#fff;stroke-width:3; }
+.nav-controls.gooey-cluster > button:first-of-type:not(:disabled):focus-visible > svg { translate:-3px 0; }
+.nav-controls.gooey-cluster > button:last-of-type:not(:disabled):focus-visible > svg { translate:3px 0; }
+.nav-controls.gooey-cluster #closeFocus:not(:disabled):focus-visible > svg,
+.nav-controls.gooey-cluster #closeFocus:not(:disabled):focus-visible::after { translate:0 -2px; }
+@media(hover:hover) and (pointer:fine) {
+  .nav-controls.gooey-cluster > button:first-of-type:not(:disabled):hover > svg { translate:-3px 0; }
+  .nav-controls.gooey-cluster > button:last-of-type:not(:disabled):hover > svg { translate:3px 0; }
+  .nav-controls.gooey-cluster #closeFocus:not(:disabled):hover > svg,
+  .nav-controls.gooey-cluster #closeFocus:not(:disabled):hover::after { translate:0 -2px; }
+}
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+  .gooey-button { min-height:44px; }
+  .poster-tools__category.gooey-button { min-height:44px; }
+  body[data-mobile-menu="open"] .study-projects { padding:24px 20px;width:100%;min-width:0;max-width:none; }
+  body[data-mobile-menu="open"] .study-projects .study-projects-title { color:#fff; }
+  body[data-mobile-menu="open"] .study-projects button[data-project] { width:100%;min-height:44px;padding:8px 10px 8px 0;border:0;background:transparent;color:#fff; }
+  body[data-mobile-menu="open"] .study-projects button[data-project] > span { overflow:visible;white-space:normal;text-overflow:clip; }
+  body[data-mobile-menu="open"] .study-projects button[data-project]::before { content:''; }
+  body[data-mobile-menu="open"] .study-projects button[data-project]::after { content:none; }
+  body[data-mobile-menu="open"] .study-submenu .gooey-button { min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gooey-button,.gooey-button::before,.study-projects button[data-project],.study-projects button[data-project] > span,.study-projects button[data-project]::before { transition:none; }
+  .study-projects button[data-project]:is(:hover,:focus-visible) > span { translate:none; }
+  body[data-case-layout="reference"] .study-case-navigation button.gooey-button { transition:none; }
+  .nav-controls.gooey-cluster button > svg,.nav-controls.gooey-cluster #closeFocus::after { transition:none;translate:none!important; }
+}
+
+/* Keep the existing media lanes; only actionable surfaces use the new skin. */
+.study-project-meta { display:none; }
+body .study-lightbox > .gooey-button,body .archive-viewer__nav.gooey-button,body[data-study-page="posters"] .study-page > .study-page-close.gooey-button { color:var(--gooey-ink,#fff);background:transparent;border:0; }
+body[data-study-page="project"] .study-heading { border:0;border-radius:999px 0 0 999px;overflow:hidden; }
+body[data-study-page="project"] .study-page-close.gooey-button::before { border-radius:0 999px 999px 0; }
+.about-model-close.gooey-button > span:last-child { rotate:none!important; }
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.gooey-interface[data-mobile-menu="open"] .study-projects .study-projects-title { color:#555; }
+ body.gooey-interface[data-mobile-menu="open"] .study-projects button[data-project] { color:#000; }
+}
+
+body.gooey-interface .study-projects { width:max-content;min-width:0;max-width:calc(100vw - 32px);padding:8px 12px 8px 0;background:#fff; }
+body.gooey-interface .study-projects button[data-project] { text-transform:none; }
+body.gooey-interface .study-projects button[data-project] > span:first-child { white-space:nowrap;overflow:visible;text-overflow:clip; }
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.gooey-interface[data-mobile-menu="open"] .study-projects { width:100%;max-width:none;padding:24px 10px; }
+ body.gooey-interface[data-mobile-menu="open"] .study-projects button[data-project] > span:first-child { white-space:normal; }
+}
+
+@media(min-width:601px) and (max-width:899px) and (hover:hover) and (pointer:fine) {
+ body.gooey-interface:not([data-study-page="project"]) .study-heading { gap:7px;padding-right:16px; }
+ body.gooey-interface:not([data-study-page="project"]) .study-mark { width:19px;height:19px; }
+ .gooey-tab-label { left:8px; }
+ .gooey-glyph { width:14px;height:14px; }
+}
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.gooey-interface[data-mobile-menu="open"] .study-navigation { left:0!important;right:auto;top:0;bottom:auto;transform:none; }
+}
+/* Hover deforms the vector surface, never the native click target. */
+body.gooey-interface .study-nav-group:hover > .study-nav-trigger,
+body.gooey-interface .study-nav-trigger:focus-visible { transform:none;translate:none; }
+
+@media(min-width:601px) and (hover:hover) and (pointer:fine), (min-width:901px) {
+ .gooey-interface .study-submenu { position:absolute;left:0;top:calc(100% + 6px); }
+ .gooey-interface .study-nav-group--social .study-submenu { left:auto;right:0; }
+}
+body[data-study-page] > .nav-controls > .gooey-surface,
+body[data-project-transition]:not([data-project-transition="preparing"]):not([data-project-transition="lift"]) > .nav-controls > .gooey-surface,
+body[data-section-loading]:not([data-section-underlay]) > .nav-controls > .gooey-surface,
+body[data-mobile-menu="open"] > .nav-controls > .gooey-surface { display:none!important; }
+
+body .study-lightbox.is-archive-carousel > .archive-viewer__nav.gooey-button { border-radius:999px;background:transparent;color:#fff; }

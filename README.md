@@ -1,5 +1,12 @@
 # Santiago Barbieri — Portfolio
 
+## Botones y hovers GOOEY.14 · 10 de diciembre de 2026
+
+Navegación con superficies conectadas, hover orgánico y cierre que se separa antes de volver a la píldora. Se conservan los destinos actuales y las interacciones del stack: flechas, foco y progreso circular. El navegador inferior sigue en negro/blanco, también al hacer hover o clic.
+
+Adaptados también cierres, acciones del formulario, filtros y visor. Revisados escritorio/móvil, teclado, cancelación y movimiento reducido. Los detalles y la evidencia están en [DESIGN-AUDIT.md](./DESIGN-AUDIT.md). El estudio de referencia permanece fuera del sitio.
+
+
 ## Sobre mí · auditoría visual y de scroll · 8 de diciembre de 2026
 
 Corregidos solapes de retrato/texto y fotos/etiquetas, títulos detrás de controles, bandas de parallax y restos de imágenes al cerrar. El recorrido conserva la pieza visible al cambiar de tamaño, rotar, usar Atrás/Adelante o recargar. Cada figura sale por separado; la lectura natural limpia las animaciones anteriores.

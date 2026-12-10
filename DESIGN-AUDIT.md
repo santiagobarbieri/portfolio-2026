@@ -4,6 +4,24 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Botones y hovers GOOEY.14 · 10 de diciembre de 2026
+
+Base: `26cd15f`. Alcance: controles e integración con las transiciones existentes. Se conserva el recorrido About V4, las seis portadas, la física del loop, los entregables y la selección de 18 piezas del Archivo.
+
+| ID | Hallazgo durante la adaptación | Corrección |
+| --- | --- | --- |
+| GI-01 | La regla antigua de hover escalaba el botón completo. | Deformar solo la superficie; el objetivo y el texto mantienen su geometría. |
+| GI-02 | El menú móvil heredaba el desplazamiento horizontal del escritorio. | Restablecer posición y medir la superficie dentro del panel móvil. |
+| GI-03 | A 601px, abrir Tienda ensanchaba su grupo y empujaba los últimos destinos fuera de pantalla. | Desplegable absoluto en escritorio, medidas compactas y espacio para el círculo separado. |
+| GI-04 | Descendientes SVG con visibility visible atravesaban el footer oculto en About/Contacto. | Ocultar la superficie mediante display cuando la raíz está oculta, conservando las copias de transición. |
+| GI-05 | El fondo del formulario se posicionaba respecto de toda la página y tapaba el texto. | Contenedor relativo y controles encima de su superficie; objetivos de al menos 44px. |
+| GI-06 | El estado activo anterior pintaba un rectángulo sobre el nuevo botón de Contacto. | Retirar el fondo heredado; el SVG define la superficie activa. |
+| GI-07 | Las flechas del visor heredaban texto negro y forma cuadrada. | Píldoras con flechas blancas y objetivos de 44px. |
+| GI-08 | Escape después de la transformación del botón, pero antes de crear la página, dejaba el estado pendiente. | Restablecer también la navegación cuando se cancela desde el home. |
+| GI-09 | Los targets ResizeObserver de acciones desmontadas quedaban retenidos. | Registrar y liberar los targets de cada grupo; abortar listeners al destruir la interfaz. |
+
+**Verificaciones:** menú superior en 601, 768, 1024 y 1440px; menú móvil a 390px; Contacto, casos, filtros y visor a 320 y 1440px. Vuelta completa de seis proyectos y anillo 2–6→1, flecha anterior, estados deshabilitados al asentar, +/×, teclado y apertura/cierre de About, Contacto y Archivo. Hover inferior monocromático. Sin desplazamiento del objetivo al hacer hover; superficie del formulario y submenús coincidente con su contenedor. Rutas directas, cancelación antes y durante la carga, foco visible, movimiento reducido y ausencia de IDs duplicados. Evidencia temporal en `/private/tmp/portfolio-gooey-root-qa/`, `/private/tmp/portfolio-gooey-final-qa/`, `/private/tmp/portfolio-gooey-qa-agent/` y `/private/tmp/portfolio-gooey-qa-agent-diag/`. Safari y dispositivos físicos pendientes.
+
 ## Auditoría del recorrido About · 8 de diciembre de 2026
 
 Base: `dc5fef9`. Revisión de fotogramas intermedios, lectura en ambos sentidos, ruedas rápidas, touch, historial y cambios de tamaño. Se conserva la secuencia V4, contenido, identidad y controles.
