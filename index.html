@@ -377,22 +377,6 @@
   <nav class="study-navigation" aria-label="Navegación principal">
     <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about" aria-label="Sobre mí">Sobre mí<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
     <div class="study-nav-group study-nav-group--contact"><button class="study-nav-trigger" type="button" data-view="contact" aria-label="Contacto">Contacto<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
-    <details class="study-nav-group study-nav-group--shop">
-      <summary class="study-nav-trigger">Tienda<svg class="study-chevron" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 3 3.5 3L8 3"/></svg></summary>
-      <ul class="study-submenu">
-        <li><button type="button" data-pending="Tienda · Freebies" aria-label="Freebies — en preparación"><span>Freebies</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-        <li><button type="button" data-pending="Tienda · Mockups" aria-label="Mockups — en preparación"><span>Mockups</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-        <li><button type="button" data-pending="Tienda · Gumroad" aria-label="Gumroad — en preparación"><span>Gumroad</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-      </ul>
-    </details>
-    <details class="study-nav-group study-nav-group--social">
-      <summary class="study-nav-trigger">Redes<svg class="study-chevron" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 3 3.5 3L8 3"/></svg></summary>
-      <ul class="study-submenu">
-        <li><button type="button" data-pending="Redes · Instagram" aria-label="Instagram — en preparación"><span>Instagram</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-        <li><button type="button" data-pending="Redes · LinkedIn" aria-label="LinkedIn — en preparación"><span>LinkedIn</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-        <li><button type="button" data-pending="Redes · Behance" aria-label="Behance — en preparación"><span>Behance</span><svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></li>
-      </ul>
-    </details>
     <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters" aria-label="Archivo">Archivo<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
   </nav>
   <nav class="study-projects" aria-label="Índice de proyectos">
@@ -547,7 +531,7 @@
           event.preventDefault(); event.stopImmediatePropagation();
           const dropdown = menuPanel.querySelector('details.study-nav-group[open]');
           if (dropdown) { navMenuRequest += 1; desiredNavMenu = null; setNavMenu(dropdown, false); dropdown.querySelector('summary').focus({ preventScroll: true }); }
-          else setMobileMenu(false);
+          else { interfaceUI?.cancelPending(); setMobileMenu(false); }
         }
         else if (event.key === 'Tab') {
           const controls = [...menuPanel.querySelectorAll('button:not(:disabled),summary,a[href]')].filter(n => n.getClientRects().length && !n.closest('[inert]'));
@@ -1078,6 +1062,18 @@
             lightbox.append(button);
           }
         }
+        let swipe = null;
+        lightbox.addEventListener('pointerdown', event => {
+          if (event.pointerType !== 'touch') return;
+          if (!event.isPrimary || event.target.closest('button')) { swipe=null; return; }
+          swipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+        }, {signal:controller.signal});
+        lightbox.addEventListener('pointerup', event => {
+          if (!swipe || event.pointerId !== swipe.id) return;
+          const dx=event.clientX-swipe.x,dy=event.clientY-swipe.y;swipe=null;
+          if (Math.abs(dx)>44 && Math.abs(dx)>Math.abs(dy)*1.25) stepArchiveCarousel(dx<0?1:-1);
+        }, {signal:controller.signal});
+        lightbox.addEventListener('pointercancel',()=>{swipe=null},{signal:controller.signal});
         lightbox.addEventListener('keydown', event => {
           if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select')) return;
           event.preventDefault(); event.stopPropagation(); stepArchiveCarousel(event.key === 'ArrowRight' ? 1 : -1);
@@ -1098,10 +1094,13 @@
       function fitLightbox() {
         const image = lightbox.querySelector('img'); if (!image.naturalWidth) return;
         const caption = lightbox.querySelector('.study-lightbox-caption');
-        const verticalSpace = Math.max(smallScreen.matches ? 104 : 100, caption ? (caption.offsetHeight + 32) * 2 : 0);
+        let verticalSpace = Math.max(smallScreen.matches ? 104 : 100, caption ? (caption.offsetHeight + 32) * 2 : 0);
+        if (archiveCarousel && innerWidth <= 700) verticalSpace = Math.max(196,(caption?.offsetHeight || 0) + 168);
         let horizontalSpace = smallScreen.matches ? 32 : 80;
         const previous = lightbox.querySelector('.archive-viewer__nav--previous'), next = lightbox.querySelector('.archive-viewer__nav--next');
-        if (archiveCarousel && previous && next) horizontalSpace = Math.max(horizontalSpace, 2 * Math.max(previous.getBoundingClientRect().right + 12, innerWidth - next.getBoundingClientRect().left + 12));
+        const mobileArchive = archiveCarousel && innerWidth <= 700;
+        if (mobileArchive) horizontalSpace = 32;
+        else if (archiveCarousel && previous && next) horizontalSpace = Math.max(horizontalSpace, 2 * Math.max(previous.getBoundingClientRect().right + 12, innerWidth - next.getBoundingClientRect().left + 12));
         const ratio = Math.max(0, Math.min(1 / (devicePixelRatio || 1), (innerWidth - horizontalSpace) / image.naturalWidth, (innerHeight - verticalSpace) / image.naturalHeight));
         image.style.width = `${image.naturalWidth * ratio}px`; image.style.height = `${image.naturalHeight * ratio}px`;
       }
@@ -1619,8 +1618,8 @@
         document.body.toggleAttribute('data-section-loading', Boolean(activeSectionLoad));
         syncMobileShell();
       }
-      async function loadProject(id, sequence = null) {
-        const item = catalogue[id], origin = sequence === null ? null : focusLoop?.bounds(sequence);
+      async function loadProject(id, sequence = null, source = null) {
+        const item = catalogue[id], origin = source?.getBoundingClientRect() || (sequence === null ? null : focusLoop?.bounds(sequence));
         const state = projectTransition(item, 'preparing');
         state.wash.style.background = '#fff'; state.wash.style.zIndex = '85'; state.wash.style.opacity = origin || pageName ? '0' : '1';
         const initialWash = Number(state.wash.style.opacity);
@@ -1639,8 +1638,8 @@
           const destination = projectCoverRect(item);
           const source = origin || {left:destination.width*.04,top:destination.height*.04,width:destination.width*.92,height:destination.height*.92};
           Object.assign(card.style, coverFrame(source), {opacity:origin?'1':'0',visibility:'visible'});
-          if (sequence !== null) {
-            state.face = planes.find(record => record.sequence === sequence)?.face;
+          if (source || sequence !== null) {
+            state.face = source?.querySelector('img') || planes.find(record => record.sequence === sequence)?.face;
             if (state.face) state.face.style.visibility = 'hidden';
           }
           document.body.dataset.projectTransition = 'lift';
@@ -2221,14 +2220,17 @@
           scheduleAboutHistory();
         });
       }
-      const contactSettings = Object.freeze({ endpoint: '', email: '' });
+      const contactSettings = Object.freeze({ endpoint: '', email: 'sabarbieri2018@gmail.com' });
+      let contactDraft = null;
       function openContact(prepared = false) {
         if (!prepared && !handlingHistory) { loadPanel('contact', () => openContact(true)); return; }
         beginPage('contact','¡TRABAJEMOS JUNTOS!','#111');
         const form = el('form','study-contact'); form.noValidate = true;
         form.innerHTML = '<p class="study-form-progress" aria-live="polite" data-form-progress></p><div data-form-step></div><div class="study-form-actions"><button class="study-text-button" type="button" data-form-back>Anterior</button><button class="study-text-button" type="submit" data-form-next>Continuar</button></div>';
-        const data = {kind:'Un proyecto',brand:'',idea:'',deadline:'',budget:'',name:'',email:''};
-        let step = 0, sending = false, request = null, requestTimer = 0;
+        const intro = el('p','study-contact-intro','Escribime directamente o prepará tu consulta en cuatro pasos. ');
+        const emailLink = el('a','study-contact-email',contactSettings.email); emailLink.href = `mailto:${contactSettings.email}`; intro.append(emailLink); form.prepend(intro);
+        const data = {kind:'Un proyecto',brand:'',idea:'',deadline:'',budget:'',name:'',email:'',...contactDraft?.data};
+        let step = contactDraft?.step || 0, sending = false, request = null, requestTimer = 0;
         const area = form.querySelector('[data-form-step]'), back = form.querySelector('[data-form-back]'), next = form.querySelector('[data-form-next]');
         const fields = [['kind','¿Qué tenés en mente?','select',true],['brand','Marca o empresa','text',false],['idea','La idea y lo que querés lograr','textarea',true],['deadline','Plazo o fecha ideal','text',false],['budget','Presupuesto estimado','text',false],['name','Tu nombre','text',true],['email','Correo electrónico','email',true]];
         function save() { area.querySelectorAll('[name]').forEach(input => { if (input.name in data) data[input.name] = input.value.trim(); }); }
@@ -2257,7 +2259,7 @@
           }
         }
         function paint() {
-          area.replaceChildren(); form.querySelector('[data-form-progress]').textContent = `${step+1} / 4`; back.hidden = step === 0; next.hidden = step === 3;
+          area.replaceChildren(); form.dataset.step=String(step); form.querySelector('[data-form-progress]').textContent = `${String(step+1).padStart(2,'0')} / 04 · ${['Proyecto','Contexto','Tus datos','Revisión'][step]}`; back.hidden = step === 0; next.hidden = step === 3;
           if (step === 3) {
             area.append(el('h2','study-page-title','Revisá tu consulta.'));
             const review = el('dl','study-contact-review');
@@ -2266,7 +2268,7 @@
             const submit = el('button','study-text-button study-contact-submit','Enviar consulta'); submit.type = 'button';
             if (contactSettings.endpoint) submit.addEventListener('click',() => send(status,submit));
             else if (contactSettings.email) {
-              submit.textContent = 'Abrir en mi correo'; submit.addEventListener('click',() => { location.href = `mailto:${contactSettings.email}?subject=${encodeURIComponent('Consulta desde el portfolio')}&body=${encodeURIComponent(summary())}`; });
+              submit.textContent = 'Enviar por email'; submit.addEventListener('click',() => { location.href = `mailto:${contactSettings.email}?subject=${encodeURIComponent('Consulta desde el portfolio')}&body=${encodeURIComponent(summary())}`; });
               status.textContent = 'Se abrirá tu aplicación de correo con la consulta preparada. El envío se completa desde ahí.';
             } else { submit.disabled = true; status.textContent = 'El envío está en preparación. Podés copiar el resumen de tu consulta.'; }
             const copy = el('button','study-text-button study-contact-submit','Copiar resumen'); copy.type = 'button';
@@ -2295,7 +2297,7 @@
         }
         back.addEventListener('click',() => { if (sending) return; save(); step = Math.max(0,step-1); paint(); focusStep(); });
         form.addEventListener('submit',event => { event.preventDefault(); if (sending || step === 3 || !form.reportValidity()) return; save(); step = Math.min(3,step+1); paint(); focusStep(); });
-        clearPageExtras = () => { request?.abort(); clearTimeout(requestTimer); };
+        clearPageExtras = () => { save(); contactDraft = {data:{...data},step}; request?.abort(); clearTimeout(requestTimer); };
         paint(); pageContent.append(form);
       }
 
@@ -2768,7 +2770,19 @@
         description.append(mark,label('Descripción'));
         model.description.forEach(text=>description.append(el('p','case-description__text',text)));
         if(model.note)description.append(el('p','case-description__note',model.note));
-        summary.append(specimen,description);sequence.append(summary);pageContent.append(flow);
+        summary.append(specimen,description);sequence.append(summary);
+        const continuation=el('nav','case-next-projects');continuation.setAttribute('aria-label','Seguir explorando');
+        for (const [direction,delta,title] of [['previous',-1,'Anterior'],['next',1,'Siguiente']]) {
+          const destinationId=(id+delta+catalogue.length)%catalogue.length,destination=catalogue[destinationId];
+          const button=el('button','case-next-projects__item');button.type='button';button.dataset.direction=direction;
+          button.setAttribute('aria-label',`${title}: ${destination.title}`);
+          button.append(imageNode({src:destination.cover,alt:'',w:destination.w,h:destination.h}));
+          button.querySelector('img').classList.add('case-next-projects__image');
+          const caption=el('span','case-next-projects__label');caption.append(el('span','',title),el('strong','',destination.title));
+          const arrow=el('span','case-next-projects__arrow',direction==='previous'?'↖':'↗');arrow.setAttribute('aria-hidden','true');
+          button.append(caption,arrow);button.addEventListener('click',()=>loadProject(destinationId,null,button));continuation.append(button);
+        }
+        sequence.append(continuation);pageContent.append(flow);
         const ready=cover.decode().then(()=>true).catch(()=>false);
         const clearReader=setupFiniteReader(flow,{arrange:false,drift:false});
         const clearMotion=setupReferenceMotion(flow,top);
@@ -2796,10 +2810,12 @@
         }
         const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target)}),{root:page,threshold:.08});
         targets.forEach(target=>observer.observe(target));
-        const onReady=()=>{document.body.dataset.caseReady='true';targets.forEach(reveal);};
+        const updateScroll=()=>{const scrolled=page.scrollTop>page.clientHeight*.55;document.body.toggleAttribute('data-case-scrolled',scrolled);top.inert=scrolled;};
+        page.addEventListener('scroll',updateScroll,{passive:true,signal:controller.signal});updateScroll();
+        const onReady=()=>{document.body.dataset.caseReady='true';updateScroll();targets.forEach(reveal);};
         page.addEventListener('case:ready',onReady,{signal:controller.signal});
         preference.addEventListener('change',()=>{if(preference.matches)effects.forEach(effect=>effect.cancel())},{signal:controller.signal});
-        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel())};
+        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel());delete document.body.dataset.caseScrolled};
       }
 
       function renderProject(id) {

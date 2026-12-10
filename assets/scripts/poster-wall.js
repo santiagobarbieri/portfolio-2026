@@ -4,7 +4,8 @@
   window.createPosterWall = ({scroller, root, items, makeImage, openImage, onResults, isActive, initialDensity=4, initialQuery='', initialCategory='all', beforeRender=()=>{}}) => {
     const controller = new AbortController(), {signal} = controller;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const narrow = matchMedia('(max-width: 700px)');
+    const compact = matchMedia('(max-width: 600px)');
+    const narrow = matchMedia('(max-width: 1023px)');
     let density=initialDensity, query=initialQuery, category=initialCategory, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
     let resizeFrame=0, width=0, idleTimer=0, lastInput=performance.now();
     let selection=[], ownScroll=NaN, autoPosition=0, autoplaying=false, touchHeld=false;
@@ -26,15 +27,29 @@
     const visible = new IntersectionObserver(entries => entries.forEach(({target,isIntersecting}) => {
       target.querySelector('button').tabIndex=isIntersecting?0:-1;
     }), {root:scroller,rootMargin:'0px',threshold:.05});
-    function render() {
+    function captureLocation() {
+      const reader=scroller.getBoundingClientRect(),top=reader.top+(parseFloat(getComputedStyle(scroller).paddingTop)||0);
+      const figures=[...root.querySelectorAll('.poster-piece')].map(node=>({node,rect:node.querySelector('img').getBoundingClientRect()})).filter(({rect})=>rect.bottom>top&&rect.top<reader.bottom);
+      const anchor=figures.find(({rect})=>rect.top<=top&&rect.bottom>top)||figures.sort((a,b)=>a.rect.top-b.rect.top)[0];
+      return anchor?{id:anchor.node.dataset.posterId,fraction:Math.max(0,Math.min(1,(top-anchor.rect.top)/Math.max(1,anchor.rect.height)))}:null;
+    }
+    function restoreLocation(location) {
+      if(!location)return;
+      const reader=scroller.getBoundingClientRect(),top=reader.top+(parseFloat(getComputedStyle(scroller).paddingTop)||0);
+      const matches=[...root.querySelectorAll('.poster-piece')].filter(node=>node.dataset.posterId===location.id);
+      const image=matches.map(node=>node.querySelector('img').getBoundingClientRect()).sort((a,b)=>Math.abs(a.top-top)-Math.abs(b.top-top))[0];
+      if(image)writeScroll(scroller.scrollTop+image.top-top+image.height*location.fraction);
+    }
+    function render(preserveLocation=false) {
       if(disposed)return;
+      const location=preserveLocation===true?captureLocation():null;
       rebuilding=true; cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;autoplaying=false;lastInput=performance.now();visible.disconnect();beforeRender();root.replaceChildren();columns=[];
       const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
       selection=items.filter(item=>
         (category==='all'||(category==='posters'?item.kind==='poster':item.posterCategory===category))&&
         (number?item.posterNumber===Number(number[1]):normalize(`${item.name||''} ${item.alt||''}`).includes(needle))
       );
-      const count=Math.min(narrow.matches?2:density,Math.max(1,selection.length));
+      const count=Math.min(compact.matches?1:narrow.matches?2:density,Math.max(1,selection.length));
       onResults({total:selection.length,available:items.length,columns:count,density,category,query,selection:[...selection]});
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
       if(!selection.length){
@@ -75,7 +90,7 @@
         col.node.style.transform=`translateY(${motion.matches?0:col.base}px)`;
       });
       root.style.height=motion.matches?'auto':(period*3)+'px';
-      writeScroll(motion.matches?0:period);
+      writeScroll(motion.matches?0:period);restoreLocation(location);
       autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;armIdle();
     }
     function piece(item) {
@@ -134,9 +149,9 @@
     window.addEventListener('blur',()=>{heldPointers.clear();touchHeld=false;interact();},{signal});
     const observer=new ResizeObserver(()=>{
       const next=root.clientWidth;if(Math.abs(next-width)<1)return;width=next;
-      cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);
+      cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>render(true));
     });observer.observe(root);
-    motion.addEventListener('change',render,{signal});narrow.addEventListener('change',render,{signal});
+    motion.addEventListener('change',()=>render(true),{signal});narrow.addEventListener('change',()=>render(true),{signal});compact.addEventListener('change',()=>render(true),{signal});
     document.addEventListener('visibilitychange',()=>{
       cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;last=0;
       heldPointers.clear();touchHeld=false;autoplaying=false;autoPosition=lastScroll=scroller.scrollTop;

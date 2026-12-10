@@ -445,3 +445,7 @@ body[data-study-page="project"] .study-page-close { color: #fff; background: #11
 
 /* Keep the close label and cross on one line, including the compact reader. */
 body[data-study-page="project"] .study-page-close { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* The reader owns the scroll; controls and artwork keep safe areas of their own. */
+body[data-study-page="project"] .study-page { scrollbar-width:thin;scrollbar-color:#a7a7a7 transparent; }
+body[data-case-layout="reference"] .study-page { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)); }
