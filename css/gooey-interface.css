@@ -275,9 +275,9 @@ body .nav-controls.gooey-cluster #closeFocus {
   opacity:1;
 }
 body .nav-controls.gooey-cluster #closeFocus:disabled { opacity:0; }
-.nav-controls.gooey-cluster > button:disabled { opacity:.35; }
+.nav-controls.gooey-cluster > button:disabled { opacity:1;cursor:progress; }
 .nav-controls.gooey-cluster button:focus-visible { outline:2px solid #fff;outline-offset:-4px; }
-.nav-controls.gooey-cluster button:active { opacity:.7; }
+.nav-controls.gooey-cluster button:active { opacity:1; }
 .study-stage:focus-visible ~ .nav-controls.gooey-cluster .nav-progress .ring-track { stroke:#fff;stroke-width:3; }
 .nav-controls.gooey-cluster > button:first-of-type:not(:disabled):focus-visible > svg { translate:-3px 0; }
 .nav-controls.gooey-cluster > button:last-of-type:not(:disabled):focus-visible > svg { translate:3px 0; }
@@ -370,3 +370,24 @@ body .study-lightbox-error .study-text-button.gooey-button { color:#fff;backgrou
 .study-static-grid h2 { margin:16px 0 8px;font-size:24px;font-weight:500;letter-spacing:-.03em; }
 .study-static-grid p { max-width:42em;margin:0;color:#555; }
 @media(max-width:600px){.study-static-grid{grid-template-columns:1fr;gap:36px}.study-static-portfolio header{margin-bottom:40px}}
+
+/* Desktop navigation is a single stable surface; busy never erases its arrows. */
+@media(min-width:601px) and (hover:hover) and (pointer:fine), (min-width:901px) {
+ .nav-controls.gooey-cluster { bottom:20px;gap:4px;padding:4px;border-radius:999px;background:#000; }
+ .nav-controls.gooey-cluster > .gooey-surface { display:none!important; }
+ .nav-controls.gooey-cluster > .nav-progress { width:44px; }
+ .nav-controls.gooey-cluster > button { border-radius:50%;transition:background-color 160ms; }
+ .nav-controls.gooey-cluster > button:not(:disabled):hover { background:#ffffff1c; }
+ .nav-controls.gooey-cluster #closeFocus { transition:background-color 160ms; }
+ .nav-controls.gooey-cluster #closeFocus:not(:disabled):hover { background:#ffffff12; }
+ body .focus-meta .focus-open.gooey-button { min-width:0;width:max-content;min-height:44px;padding:4px 0;border-radius:0;background:transparent;color:#111;transform:none; }
+ body .focus-meta .focus-open.gooey-button::before { content:none; }
+ body .focus-meta .focus-open.gooey-button:is(:hover,:focus-visible) { text-decoration:underline;text-underline-offset:4px; }
+ .study-colophon { bottom:20px;display:flex;align-items:center;min-height:52px;max-width:calc(50vw - 120px);font-size:12px;text-transform:none;color:#555; }
+ .study-home-guide { bottom:20px; }
+ .study-home-guide .study-motion-toggle { min-height:52px;gap:8px;padding:0 2px;text-decoration:none;color:#555; }
+ .study-motion-toggle::before { content:'';display:block;width:8px;height:11px;border-inline:2px solid currentColor; }
+ .study-motion-toggle[aria-pressed="true"]::before { width:0;height:0;border-inline:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent; }
+ .study-motion-toggle:is(:hover,:focus-visible) { color:#111; }
+}
+@media(prefers-reduced-motion:reduce) { .nav-controls.gooey-cluster > button,.nav-controls.gooey-cluster #closeFocus { transition:none; } }

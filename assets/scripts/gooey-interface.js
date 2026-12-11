@@ -123,7 +123,8 @@
         if(!node.classList.contains('gooey-surface-target'))node.classList.add('gooey-surface-target');
         if(!entry.observed.has(node)){entry.observed.add(node);resize.observe(node)}
         const r=rs[i],s=getComputedStyle(node),hover=!node.matches(':disabled')&&(node.matches(':focus-visible')||matchMedia('(hover:hover) and (pointer:fine)').matches&&node.matches(':hover')),extra=hover?2.6:0;
-        attr(entry.shapes[i],{x:r.x-extra/2,y:r.y-extra/2,width:r.w+extra,height:r.h+extra,rx:(r.h+extra)/2,opacity:s.visibility==='hidden'?0:s.opacity});
+        // The alpha threshold needs opaque input; busy controls must not cut holes in the shared surface.
+        attr(entry.shapes[i],{x:r.x-extra/2,y:r.y-extra/2,width:r.w+extra,height:r.h+extra,rx:(r.h+extra)/2,opacity:s.visibility==='hidden'?0:1});
         if(node.getAnimations().some(a=>a.playState==='running'))moving=true;
         if(i){const a=rs[i-1],gap=r.x-a.x-a.w;if(Math.abs(a.y-r.y)<2&&gap>=-1&&gap<8)attr(entry.seams[i-1],{cx:(a.x+a.w+r.x)/2,cy:r.y+r.h/2,rx:Math.max(3,gap/2+3),ry:Math.min(a.h,r.h)*(hover?.24:.12),visibility:'visible'})}
       });

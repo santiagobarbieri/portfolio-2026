@@ -439,6 +439,7 @@
   </main>
 </noscript>
 <section class="focus-meta" id="focusMeta" aria-hidden="true"><div class="focus-logo" id="focusCounter">01 / 06</div><div><h2 id="focusTitle"></h2><p id="focusDesc"></p></div><div class="focus-kind" id="focusKind"></div><button id="focusOpen" class="focus-open" type="button">Abrir proyecto <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></section>
+<div class="study-bottom-field" aria-hidden="true"></div>
 <aside class="study-home-guide" aria-label="Cómo recorrer los proyectos"><p class="study-home-guide__project" data-home-project>Apolo Studios</p><p class="study-home-guide__hint">Deslizá para recorrer · Tocá para enfocar</p><button class="study-motion-toggle" type="button" aria-pressed="false">Pausar movimiento</button></aside>
 <nav class="nav-controls" aria-label="Navegación entre proyectos"><button id="prev" type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(225 4.5 4.5)"/></svg></button><div class="nav-progress" ><svg id="projectProgress" viewBox="0 0 60 60" role="progressbar" aria-label="Posición en el carrusel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><circle class="ring-track" id="projectTrack" cx="30" cy="30" r="27"/><circle class="ring-value" id="projectRing" cx="30" cy="30" r="27" pathLength="100"/></svg><button id="closeFocus" type="button" title="Enfocar proyecto" aria-label="Enfocar proyecto" disabled><svg class="close-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><button id="next" type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(45 4.5 4.5)"/></svg></button></nav>
 
@@ -1234,7 +1235,7 @@
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
-        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-home-guide,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
+        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-bottom-field,.study-home-guide,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources), maskIds = new Map();
         const maskPrefix = `space-copy-${++snapshotSequence}-`;
@@ -1796,7 +1797,7 @@
             focusLoop?.enter({
               onChrome: () => {
                 document.body.dataset.loopArriving = 'chrome';
-                document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-home-guide,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
+                document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-bottom-field,.study-home-guide,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
               },
               onControls: () => {
                 document.body.dataset.loopArriving = 'controls';
@@ -3119,9 +3120,10 @@
           frameId = 0;
           if (!inside || !mouse || !fine.matches || document.hidden || document.body.classList.contains('study-loading')) { hide(); return; }
           const target = document.elementFromPoint(x, y);
-          if (target?.closest(editable)) { hide(); return; }
-          // The moving logo is the hover cue here; keep the cursor label from covering it.
-          if (target?.closest('[data-logo-runner]')) { hide(); document.documentElement.classList.add('has-study-cursor'); return; }
+          const control=target?.closest(interactive);
+          const imageCommand=control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open,.about-model-image-action,.case-next-projects__item');
+          // Native commands keep a native pointer. The artwork alone owns the custom cursor.
+          if (target?.closest(editable) || control&&!imageCommand || target?.closest('[data-logo-runner]')) { hide(); return; }
           const host = lightbox.open ? lightbox : document.body;
           if (cursor.parentElement !== host) host.append(cursor);
           cursor.hidden = false; document.documentElement.classList.add('has-study-cursor');

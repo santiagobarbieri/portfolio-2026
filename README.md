@@ -1,5 +1,12 @@
 # Santiago Barbieri — Portfolio
 
+## Escritorio · carrusel y pie revisados · 11 de diciembre de 2026
+
+Corregidas las flechas que desaparecían al avanzar: mantienen fondo e icono visibles durante el asentamiento. El pager es una cápsula compacta, con el progreso y +/× originales. Pausa y colofón quedan alineados sobre un pie legible; la acción de abrir en modo foco tiene menos peso visual.
+
+Los comandos usan el puntero nativo para que el cursor personalizado no tape sus iconos ni desaparezca sobre Inicio. Verificados fotogramas de movimiento, teclado, otras vistas y regresión móvil. Detalles en [DESIGN-AUDIT.md](./DESIGN-AUDIT.md).
+
+
 ## Auditoría integral de diseño · 11 de diciembre de 2026
 
 Revisados inicio, seis casos, Sobre mí, Contacto, Archivo y visor. La adaptación móvil incluye tarjetas mayores con nombre/guía/pausa, menú más limpio, controles táctiles de44px, afiches amplios y filtros legibles. Los casos terminan con dos portadas que llevan a los trabajos vecinos; las etiquetas iniciales dejan de tapar el recorrido.

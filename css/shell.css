@@ -363,3 +363,17 @@ body[data-loop-arriving]:not([data-loop-arriving="controls"]) .study-home-guide 
 @media (prefers-reduced-motion:reduce) {
   .study-home-guide .study-motion-toggle { display:none; }
 }
+
+
+/* One quiet field gives the desktop footer a common, legible baseline. */
+.study-bottom-field { display:none; }
+@media(min-width:601px) and (hover:hover) and (pointer:fine), (min-width:901px) {
+ .study-bottom-field { display:block;position:fixed;z-index:54;inset:auto 0 0;height:108px;background:linear-gradient(#ffffff00,#fff 50%);pointer-events:none; }
+ body[data-study-page] .study-bottom-field,
+ body[data-mobile-menu="open"] .study-bottom-field,
+ body[data-project-transition] .study-bottom-field,
+ body[data-section-loading]:not([data-section-underlay]) .study-bottom-field,
+ .study-loading .study-bottom-field,
+ body[data-loop-arriving]:not([data-loop-arriving="controls"]) .study-bottom-field { visibility:hidden; }
+ .study-bottom-field.study-chrome-enter { animation-name:study-home-guide-enter; }
+}

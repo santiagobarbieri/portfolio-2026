@@ -1,5 +1,12 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Escritorio · controles estables y pie compacto · 11 de diciembre de 2026
+
+El pager de escritorio usa una cápsula negra continua de148×52px y tres objetivos de44px, con el anillo y +/× reales. Conservar navegación por tarjeta, busy, disabled y teclado. No atenuar flechas al asentarse: la opacidad.35 aplicada al SVG antes del filtro alpha24−11 borraba sus fondos. Las superficies compartidas reciben entrada opaca; ocultar solo controles realmente invisibles. En escritorio el fondo del pager se pinta por CSS, sin lóbulos separados.
+
+Usar cursor nativo en navegación, botones, formularios, cierres y firma/Inicio. Reservar el cursor personalizado para tarjetas y medios; nunca ocultar a la vez ambos cursores sobre el logo. Pie, pausa y colofón comparten centro/altura; un campo neutro degradado da contraste sin interceptar gestos. Incluir ese campo en las copias de transición. Abrir proyecto en la ficha de foco se presenta como acción tipográfica discreta en escritorio. Móvil conserva su distribución.
+
+
 ## Auditoría integral UX/UI y publicación · 11 de diciembre de 2026
 
 Santiago autorizó una revisión general con libertad para resolver diseño, navegación y adaptación móvil. Conservar contenido, identidad GOOEY.14, seis casos y selección de18 afiches. La navegación pública muestra Sobre mí, Contacto y Archivo; Tienda/Redes se retiran hasta disponer de destinos reales. No reponer botones en preparación ni inventar enlaces.

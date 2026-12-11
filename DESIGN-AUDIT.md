@@ -4,6 +4,21 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Escritorio · continuidad de controles y pie · 11 de diciembre de 2026
+
+Base: `3835e0f`. Alcance: interacciones de computadora, carrusel y composición inferior; conservar los recorridos y la distribución móvil.
+
+| ID | Problema reproducido | Corrección |
+| --- | --- | --- |
+| DT-01 | Clic en flecha aplicaba opacity.35 al botón y al rectángulo SVG antes del filtro alpha24−11; ambos extremos desaparecían durante el movimiento. | Superficies opacas y flechas a contraste completo, conservando disabled/busy y guardia contra acumulación de pasos. |
+| DT-02 | El cursor personalizado de13px tapaba iconos de9–18px y textos de controles. | Puntero nativo sobre comandos; cursor personalizado reservado a tarjetas/medios. |
+| DT-03 | Sobre Inicio/logo se ocultaban el cursor personalizado y el nativo simultáneamente. | Al elegir cursor nativo, retirar también la clase que lo ocultaba. |
+| DT-04 | El colofón quedaba14,5px por encima del centro del pager a1440px y34px a1920px. | Centro común de52px para pager, pausa y colofón. |
+| DT-05 | La pausa caía sobre fotografías y perdía contraste. | Campo neutro degradado, sin interceptar puntero y coordinado con las copias de entrada/salida. |
+| DT-06 | Centro de74px y lóbulos separados daban demasiado peso al pager; Abrir proyecto añadía otra píldora en foco. | Cápsula continua de148×52px, centro de44px y acción tipográfica de apertura en escritorio. |
+
+**Verificación:** 36 muestras del carrusel a1024/1440/1920px, libre y en foco, antes y a0/80/180/360/700ms del clic. Flechas a opacidad1, fondo negro, geometría fija y cursor nativo. Pausa/pager/colofón comparten centro con diferencia menor a0,5px. Revisión de Contacto, About/capítulos, casos y visor de Archivo en1024/1440; regresión táctil a320/390/768/844. Apertura y regreso desde About en modo libre/foco sin capas remanentes ni cambios de posición. Evidencia temporal: `/private/tmp/portfolio-desktop-footer-review/`, `/private/tmp/portfolio-desktop-footer-fixed/`, `/private/tmp/portfolio-desktop-views-fixed/`, `/private/tmp/portfolio-desktop-footer-transition/` y `/private/tmp/portfolio-home-final/`.
+
 ## Auditoría integral UX/UI · 11 de diciembre de 2026
 
 Alcance autorizado: resolver diseño, continuidad y adaptación móvil de todo el portfolio. Base funcional: `fda6cc0`; la primera parte de esta auditoría quedó guardada en `1ea77a1`. Conservar seis casos, contenido confirmado, imágenes y selección de18 afiches.

@@ -268,6 +268,7 @@ function updateControls(){
  stage.dataset.focusMode=mode;stage.dataset.focusTarget=target;stage.dataset.focusEngagement=engagement;
  const moving=(mode==='stepping'||mode==='active')&&(Math.abs(target-pos)>.003||mode==='active'&&!focusCardReady());
  $('projectProgress').setAttribute('aria-busy',String(moving||mode==='seeking'));
+ $('projectProgress').closest('.nav-controls').setAttribute('aria-busy',String(Boolean(entrance)||moving||mode==='seeking'));
  $('closeFocus').disabled=Boolean(entrance);$('prev').disabled=$('next').disabled=Boolean(entrance)||moving;$('closeFocus').setAttribute('aria-label',canClose?'Cerrar foco':'Enfocar proyecto');$('closeFocus').title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';$('closeFocus').dataset.focus=String(canClose);$('focusCounter').textContent=String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
 }
 $('closeFocus').addEventListener('click',()=>mode==='active'||mode==='seeking'?closeFocus():goTo(Math.round(pos)));$('focusOpen').addEventListener('click',()=>{const seq=Number($('focusOpen').dataset.sequence);if(isFocused(seq))bridge.open(seq)});
