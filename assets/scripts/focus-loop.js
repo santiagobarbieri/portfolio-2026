@@ -10,6 +10,7 @@ const SETTINGS={hold:0,autoSpeed:.12,autoRamp:1000,maxSpeed:2.2,response:.10,eng
 let pos=0,target=0,last=0,drag=null,active=-1,metaSeq=null,geo;
 let mode='idle',engagement=0,lastInput=-Infinity,idleStart=performance.now();
 let wheelGesture=null, pending=[], pointerGesture=null, focusReadyAt=0;
+let manuallyPaused=false;
 let hovered=null, entrance=null, geometryDirty=false, wasBlocked=false, keyboardReading=false;
 let poseCache=new Map();
 const ENTRY={cards:1.35,chrome:.20,controls:.20};
@@ -63,8 +64,10 @@ function measure(){
  const groupW=focusW+24+metaW;
  const focusX=landscape?-(groupW-focusW)/2:0;
  const focusY=landscape?(top+bottom)/2-h/2:top+Math.max(0,(available-imageH-metaH-12)/2)+imageH/2-h/2;
- const deckW=Math.min(w*(m?.57:.32),h*(m?.40:.44)*CW/CH,focusW*.79);
- geo={w,h,m,landscape,metaW,metaH,focusW,deckW,focusX,focusY,gap:Math.max(15,w*.024),stack:Math.max(40,deckW*.42),persp:Math.max(1800,w*3.9)};
+ const deckW=Math.min(w*(m?.82:.32),h*(m?.48:.44)*CW/CH,focusW*(m?.98:.79));
+ const guideTop=document.querySelector('.study-home-guide')?.getBoundingClientRect().top||bottom;
+ const deckY=m&&!landscape?(top+guideTop-12)/2-h/2:0;
+ geo={w,h,m,landscape,metaW,metaH,focusW,deckW,deckY,focusX,focusY,gap:Math.max(15,w*.024),stack:Math.max(40,deckW*.42),persp:Math.max(1800,w*3.9)};
  meta.dataset.compact=String(metaW<580);
  for(const r of planes)Object.assign(r.el.style,{width:CW+'px',height:CH+'px',marginLeft:-CW/2+'px',marginTop:-CH/2+'px'});
 }
@@ -107,7 +110,7 @@ function focusedLayout(position){
 function deckLayout(position){
  const floor=Math.floor(position),center=Math.round(position),map=new Map();
  for(let seq=floor-HALF;seq<=floor+HALF;seq++){
-  const p=pose(0,0);p.x=(seq-position)*geo.stack;p.y=-p.x*(geo.m?.20:.27);map.set(seq,p);
+  const p=pose(0,0);p.x=(seq-position)*geo.stack;p.y=-p.x*(geo.m?.20:.27)+geo.deckY;map.set(seq,p);
  }
  return {floor,center,map};
 }
@@ -121,7 +124,7 @@ function layout(){
  const {floor,center,map}=focused;
  for(const [seq,g] of map){
   const p=pose(0,g.f*engagement),x=(seq-pos)*geo.stack;
-  p.x=mix(x,g.x,engagement);p.y=mix(-x*(geo.m?.20:.27),g.y,engagement);map.set(seq,p);
+  p.x=mix(x,g.x,engagement);p.y=mix(-x*(geo.m?.20:.27)+geo.deckY,g.y,engagement);map.set(seq,p);
  }
  return {floor,center,map};
 }
@@ -313,7 +316,7 @@ function frame(t){
 }
 function autoReading(){
  const focus=document.activeElement;
- return Boolean(document.querySelector('.study-navigation details[open]')||keyboardReading&&focus?.matches(':focus-visible')&&focus.closest('.study-stage,.study-heading,.study-navigation,.study-projects,.nav-controls,.focus-meta'));
+ return Boolean(manuallyPaused||document.querySelector('.study-navigation details[open]')||keyboardReading&&focus?.matches(':focus-visible')&&focus.closest('.study-stage,.study-heading,.study-navigation,.study-projects,.nav-controls,.focus-meta,.study-home-guide'));
 }
 document.addEventListener('keydown',()=>{keyboardReading=true});
 document.addEventListener('pointerdown',()=>{keyboardReading=false},{passive:true});
@@ -369,6 +372,7 @@ rm.addEventListener('change',()=>{last=0;idleStart=performance.now();wheelGestur
 window.addEventListener('blur',()=>{drag=null;pointerGesture=null;wheelGesture=null;setHover(null);idleStart=performance.now()});
 document.addEventListener('visibilitychange',()=>{last=0;idleStart=performance.now();drag=null;pointerGesture=null;wheelGesture=null;setHover(null)});
 measure();draw();return {tick:frame,measure,draw,step,goTo,closeFocus,activate,isFocused,
+ setPaused(value){manuallyPaused=Boolean(value);idleStart=performance.now()},get paused(){return manuallyPaused},
  enter({onChrome,onControls,onReady}={}){setHover(null);drag=null;pointerGesture=null;pending.length=0;wheelGesture=null;target=pos;entrance={elapsed:0,onChrome,onControls,onReady};if(rm.matches){onChrome?.();onControls?.();releaseEntrance()}draw(0,true);updateControls()},cancelEntrance,
  focus(value){releaseEntrance();pos=target=value;pending.length=0;wheelGesture=null;focusReadyAt=performance.now()+SETTINGS.settle;mode='active';engagement=1;lastInput=performance.now();draw(0,true);updateControls()},
  bounds(sequence){

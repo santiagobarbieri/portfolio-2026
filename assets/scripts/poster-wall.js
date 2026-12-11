@@ -8,7 +8,7 @@
     const narrow = matchMedia('(max-width: 1023px)');
     let density=initialDensity, query=initialQuery, category=initialCategory, columns=[], period=0, frame=0, last=0, lastScroll=0, rebuilding=false, disposed=false;
     let resizeFrame=0, width=0, idleTimer=0, lastInput=performance.now();
-    let selection=[], ownScroll=NaN, autoPosition=0, autoplaying=false, touchHeld=false;
+    let selection=[], ownScroll=NaN, autoPosition=0, autoplaying=false, touchHeld=false, readingLocation=null;
     const heldPointers=new Set(), idleDelay=2500, autoSpeed=18;
     const keyboardReading=()=>root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
     const canAdvance=now=>period>0&&!document.hidden&&!motion.matches&&isActive()&&!heldPointers.size&&!touchHeld&&!keyboardReading()&&now-lastInput>=idleDelay;
@@ -33,6 +33,9 @@
       const anchor=figures.find(({rect})=>rect.top<=top&&rect.bottom>top)||figures.sort((a,b)=>a.rect.top-b.rect.top)[0];
       return anchor?{id:anchor.node.dataset.posterId,fraction:Math.max(0,Math.min(1,(top-anchor.rect.top)/Math.max(1,anchor.rect.height)))}:null;
     }
+    function rememberLocation() {
+      if(Math.abs(root.clientWidth-width)<1)readingLocation=captureLocation();
+    }
     function restoreLocation(location) {
       if(!location)return;
       const reader=scroller.getBoundingClientRect(),top=reader.top+(parseFloat(getComputedStyle(scroller).paddingTop)||0);
@@ -42,7 +45,8 @@
     }
     function render(preserveLocation=false) {
       if(disposed)return;
-      const location=preserveLocation===true?captureLocation():null;
+      const location=preserveLocation===true?(readingLocation||captureLocation()):null;
+      width=root.clientWidth;
       rebuilding=true; cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;autoplaying=false;lastInput=performance.now();visible.disconnect();beforeRender();root.replaceChildren();columns=[];
       const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
       selection=items.filter(item=>
@@ -53,7 +57,7 @@
       onResults({total:selection.length,available:items.length,columns:count,density,category,query,selection:[...selection]});
       root.dataset.columns=String(count);root.classList.toggle('is-empty',!selection.length);
       if(!selection.length){
-        period=0;last=0;lastScroll=0;root.style.height='auto';
+        period=0;last=0;lastScroll=0;readingLocation=null;root.style.height='auto';
         const empty=document.createElement('p');empty.className='poster-wall__empty';empty.textContent='No hay piezas con esos filtros.';
         root.append(empty);writeScroll(0);autoPosition=0;rebuilding=false;return;
       }
@@ -91,7 +95,7 @@
       });
       root.style.height=motion.matches?'auto':(period*3)+'px';
       writeScroll(motion.matches?0:period);restoreLocation(location);
-      autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;armIdle();
+      autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;readingLocation=location||captureLocation();armIdle();
     }
     function piece(item) {
       const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.archiveKind=item.kind;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;
@@ -129,12 +133,13 @@
         if(Math.abs(col.lag)>.05)unsettled=true;else col.lag=0;
         col.node.style.transform=`translateY(${col.base+col.lag}px)`;
       });
+      if(advancing||unsettled||Math.abs(delta)>.5)rememberLocation();
       if(unsettled||advancing)wake();else{last=0;armIdle();}
     }
     function scroll() {
       if(disposed||rebuilding)return;
       // Scroll events from our own advance/rebase must not restart the idle clock.
-      if(!Number.isFinite(ownScroll)||Math.abs(scroller.scrollTop-ownScroll)>.5)interact();
+      if(!Number.isFinite(ownScroll)||Math.abs(scroller.scrollTop-ownScroll)>.5){interact();rememberLocation();}
       ownScroll=NaN;wake();
     }
     scroller.addEventListener('scroll',scroll,{passive:true,signal});
@@ -148,7 +153,7 @@
     root.addEventListener('focusin',interact,{signal});root.addEventListener('focusout',interact,{signal});
     window.addEventListener('blur',()=>{heldPointers.clear();touchHeld=false;interact();},{signal});
     const observer=new ResizeObserver(()=>{
-      const next=root.clientWidth;if(Math.abs(next-width)<1)return;width=next;
+      const next=root.clientWidth;if(Math.abs(next-width)<1)return;
       cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>render(true));
     });observer.observe(root);
     motion.addEventListener('change',()=>render(true),{signal});narrow.addEventListener('change',()=>render(true),{signal});compact.addEventListener('change',()=>render(true),{signal});

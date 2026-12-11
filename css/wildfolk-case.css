@@ -82,7 +82,7 @@ body[data-case-layout="reference"] .study-case-navigation button:focus-visible .
  body[data-case-layout="reference"] .study-case-navigation { top:calc(var(--shell-top) + var(--ui-box-height) + 12px); width:min(560px,calc(100vw - 32px)); }
  .case-summary { padding-right:8%; padding-left:8%; }
 }
-@media(max-width:700px) {
+@media(max-width:700px), (max-width:900px) and (hover:none) and (pointer:coarse) {
  body[data-case-layout="reference"] .study-heading,body[data-case-layout="reference"] .study-page-close { top:calc(12px + env(safe-area-inset-top,0px)); }
  .case-top-tags { top:calc(76px + env(safe-area-inset-top,0px)); left:12px; right:auto; max-width:calc(100% - 24px); }
  .case-top-tags .case-label { font-size:11px; min-height:26px; padding:3px 6px; }
@@ -108,7 +108,7 @@ body[data-case-layout="reference"] .study-case-navigation button:focus-visible .
 }
 
 /* Reduced motion keeps the background and its assets together without pinning. */
-@media(prefers-reduced-motion:reduce) and (min-width:701px) {
+@media(prefers-reduced-motion:reduce) and (min-width:701px) and (hover:hover) and (pointer:fine), (prefers-reduced-motion:reduce) and (min-width:901px) {
  .case-exhibit { display:grid; grid-template-columns:52% 48%; }
  .case-backdrop { grid-column:1; grid-row:1; height:100svh; }
  .case-backdrop--photo > .case-piece { width:100%; }
@@ -135,7 +135,7 @@ body[data-case-project="orfeo"] .case-asset-grid > .case-piece:nth-child(-n+6) .
 .case-description__text { line-height:1.5; }
 .case-type-sheet__font { max-width:32ch; }
 .case-next-projects { position:relative;z-index:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0;background:#111;isolation:isolate; }
-.case-next-projects__item { position:relative;display:block;width:100%;height:78svh;min-height:360px;max-height:1000px;padding:0;border:0;border-radius:0;overflow:hidden;background:#111;color:#fff;text-align:left;isolation:isolate;touch-action:manipulation; }
+.case-next-projects__item { position:relative;display:block;width:100%;height:100svh;min-height:360px;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;background:#111;color:#fff;text-align:left;isolation:isolate;touch-action:manipulation; }
 .case-next-projects__item::after { content:"";position:absolute;z-index:1;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.48));pointer-events:none; }
 .case-next-projects__image { display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transition:scale 650ms cubic-bezier(.2,.7,.2,1); }
 .case-next-projects__label { position:absolute;z-index:2;left:24px;right:24px;bottom:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:fit-content;max-width:calc(100% - 48px);padding:14px 18px;border-radius:24px;background:#000;color:#fff; }
@@ -149,7 +149,7 @@ body[data-case-project="orfeo"] .case-asset-grid > .case-piece:nth-child(-n+6) .
  .case-next-projects__item[data-direction="previous"]:hover .case-next-projects__label > span:last-child { translate:-3px 0; }
 }
 
-@media(max-width:700px) {
+@media(max-width:700px), (max-width:900px) and (hover:none) and (pointer:coarse) {
  /* Closing and changing project are separate, comfortable touch zones. */
  body[data-case-layout="reference"] .study-heading { left:12px;width:44px;height:44px;min-height:44px; }
  body[data-case-layout="reference"] .study-heading .study-mark { width:20px;height:20px; }
@@ -183,7 +183,7 @@ body[data-case-project="orfeo"] .case-asset-grid > .case-piece:nth-child(-n+6) .
  .case-next-projects__label { left:16px;right:16px;bottom:20px;max-width:calc(100% - 32px);padding:12px 16px;gap:8px;border-radius:22px; }
  .case-next-projects__label strong { font-size:26px; }
 }
-@media(max-width:700px) and (max-height:500px) {
+@media(max-width:700px) and (max-height:500px), (max-width:900px) and (max-height:500px) and (hover:none) and (pointer:coarse) {
  .case-top-tags { top:calc(12px + env(safe-area-inset-top,0px));left:auto;right:12px;max-width:calc(100% - 184px);justify-content:flex-end; }
  .case-top-tags .case-label { font-size:10px;min-height:22px;padding:3px 4px; }
  .case-summary { padding-top:76px; }
@@ -201,10 +201,18 @@ body[data-case-project="orfeo"] .case-asset-grid > .case-piece:nth-child(-n+6) .
  .case-next-projects__item[data-direction="next"]:hover .case-next-projects__arrow { translate:3px 0; }
  .case-next-projects__item[data-direction="previous"]:hover .case-next-projects__arrow { translate:-3px 0; }
 }
-@media(max-width:700px) {
+@media(max-width:700px), (max-width:900px) and (hover:none) and (pointer:coarse) {
  .case-next-projects__label { max-width:calc(100% - 96px); }
  .case-next-projects__arrow { right:16px;bottom:20px;width:44px;height:44px;font-size:26px; }
  .case-next-projects__item:last-child { padding-bottom:0; }
  .case-next-projects__item:last-child .case-next-projects__arrow { bottom:calc(92px + env(safe-area-inset-bottom,0px)); }
 }
 @media(prefers-reduced-motion:reduce) { .case-next-projects__arrow { transition:none;translate:none!important; } }
+
+/* At the final choice, the destinations themselves replace the duplicate navigator. */
+body[data-case-ending] .study-case-navigation { opacity:0;visibility:hidden;pointer-events:none;animation:none!important; }
+@media(max-width:700px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ .case-next-projects__item,.case-next-projects__item:last-child { height:50svh;min-height:240px;max-height:none;padding-bottom:0; }
+ .case-next-projects__item:last-child .case-next-projects__label,
+ .case-next-projects__item:last-child .case-next-projects__arrow { bottom:20px; }
+}

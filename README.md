@@ -1,5 +1,14 @@
 # Santiago Barbieri — Portfolio
 
+## Auditoría integral de diseño · 11 de diciembre de 2026
+
+Revisados inicio, seis casos, Sobre mí, Contacto, Archivo y visor. La adaptación móvil incluye tarjetas mayores con nombre/guía/pausa, menú más limpio, controles táctiles de44px, afiches amplios y filtros legibles. Los casos terminan con dos portadas que llevan a los trabajos vecinos; las etiquetas iniciales dejan de tapar el recorrido.
+
+Sobre mí mantiene la animación de escritorio y ofrece lectura natural en teléfono/tablet táctil, navegación opcional por capítulos, ampliaciones y acceso a los proyectos. Corregida la pausa vacía de su entrada móvil; historial y rotación conservan la lectura. Contacto prepara el email a sabarbieri2018@gmail.com, conserva el borrador y ofrece una vía directa. Tienda y Redes quedan fuera de la navegación mientras no tengan enlaces reales.
+
+Verificados recorridos de320 a1440px, tacto, teclado, orientación horizontal, movimiento reducido, cancelación e historial, sin errores JavaScript, imágenes faltantes ni desbordes en Chrome. Existe una selección estática con contacto si JavaScript está desactivado. [DESIGN-AUDIT.md](./DESIGN-AUDIT.md) contiene los hallazgos y la evidencia. Safari y dispositivos físicos siguen requiriendo comprobación directa.
+
+
 ## Botones y hovers GOOEY.14 · 10 de diciembre de 2026
 
 Navegación con superficies conectadas, hover orgánico y cierre que se separa antes de volver a la píldora. Se conservan los destinos actuales y las interacciones del stack: flechas, foco y progreso circular. El navegador inferior sigue en negro/blanco, también al hacer hover o clic.
@@ -276,7 +285,7 @@ En teléfono, el primer toque selecciona y desplaza la tarjeta con su preview y 
 
 Archivo conserva 84 afiches, tapas y fotografías personales y continúa bloqueado con candado, incluidas sus rutas antiguas. Tienda y perfiles sin URL permanecen pendientes. El retrato y el texto final de Sobre mí todavía deben ser aportados por Santiago.
 
-Contacto valida y permite revisar la consulta, pero `contactSettings.endpoint` y `contactSettings.email` siguen vacíos. El envío permanece deshabilitado hasta configurar un destino real; no se simula éxito. Las pruebas de transporte se hacen con un endpoint local aislado, sin correos reales ni claves privadas en el HTML.
+Contacto valida y permite revisar la consulta. El email confirmado es `sabarbieri2018@gmail.com`: la acción abre la aplicación de correo con el resumen preparado; el envío se completa allí. No se simula una entrega ni se envían pruebas a la casilla. El endpoint POST permanece sin configurar porque esta versión usa correo directo.
 
 ## Estructura y vista local
 

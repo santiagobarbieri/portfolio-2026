@@ -1,5 +1,22 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Auditoría integral UX/UI y publicación · 11 de diciembre de 2026
+
+Santiago autorizó una revisión general con libertad para resolver diseño, navegación y adaptación móvil. Conservar contenido, identidad GOOEY.14, seis casos y selección de18 afiches. La navegación pública muestra Sobre mí, Contacto y Archivo; Tienda/Redes se retiran hasta disponer de destinos reales. No reponer botones en preparación ni inventar enlaces.
+
+Contacto usa el email confirmado sabarbieri2018@gmail.com. La revisión abre la aplicación de correo con la consulta preparada; nunca anunciar entrega confirmada por mailto. Conservar acceso directo al email, copia del resumen, validación y borrador en memoria durante la visita. No enviar consultas de prueba a la casilla.
+
+Mobile: tarjetas más amplias, guía con proyecto actual y pausa manual independiente del pager; no alterar flechas, foco ni progreso. Medir el deck contra el espacio disponible encima de la guía y mezclar esa misma base al enfocar. Menú con cierre persistente y animación breve; Escape cancela también el destino pendiente. Movimiento reducido oculta la pausa porque no hay autoavance.
+
+Casos: controles táctiles44px separados del cierre; tags iniciales se retiran al avanzar. Final con dos portadas navegables, expansión desde la elegida y sin navegación duplicada. Archivo usa1/2/4 columnas según espacio, filtros amplios, visor móvil con flechas inferiores/swipe y lectura preservada al rotar. Mantener números/selección.
+
+Sobre mí conserva el estudio V4 en escritorio; móvil/tablet táctil hasta900px usa flujo natural, capítulos opcionales, fotos ampliables, trabajos enlazados y CTA a Contacto. Los saltos reservan el encabezado. En transiciones de flujo natural, no aplicar la retirada de capas superpuestas: ocultaba la intro hasta920ms. Recortar todas las piezas visibles a su porción real antes de moverlas; preservar la retirada de capas en el estudio sticky. Conservar historial, reversión y ubicación semántica.
+
+Incluir salto al contenido y selección estática con contacto cuando JavaScript no está disponible. Registro de hallazgos/verificación en DESIGN-AUDIT.md.
+
+**Publicación:** Santiago indicó «Cuando termines publica siempre». Publicar los cambios completados y verificados al terminar, sin volver a pedir autorización rutinaria; comprobar el despliegue. Esta indicación sustituye las restricciones anteriores de no publicar sin una confirmación por versión.
+
+
 ## Controles GOOEY.14 · 10 de diciembre de 2026
 
 Esta primera etapa de reestructuración adapta botones y hovers al estudio GOOEY.14. Conservar los destinos y acciones del portfolio: Sobre mí, Contacto, Tienda, Redes y Archivo. La tira conecta superficies negras y mantiene los textos nativos fuera del filtro SVG. El círculo de cierre se separa horizontalmente y regresa a la píldora en 850ms; cerrar usa 280ms. Los estados activos usan los acentos de la referencia, sin recolorear imágenes ni fondos de las vistas.

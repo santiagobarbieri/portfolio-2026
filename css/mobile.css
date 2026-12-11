@@ -282,3 +282,51 @@
   body[data-study-page="contact"] .study-contact-review dd { font-size:16px; }
   body[data-study-page="contact"] .study-contact-intro { margin-bottom:24px;font-size:14px;line-height:1.5; }
 }
+
+
+/* The resting deck gets a name and a short touch cue, without a second pager. */
+@media (max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+  body.gooey-interface:not([data-study-page]):not([data-mobile-menu="open"]) .study-heading {
+    width:max-content;
+    max-width:calc(100% - 60px);
+    padding-right:16px;
+  }
+  .study-home-guide {
+    left:max(20px,env(safe-area-inset-left,0px));
+    right:max(20px,env(safe-area-inset-right,0px));
+    bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 64px);
+    display:grid;
+    justify-items:center;
+    gap:2px;
+    width:auto;
+    max-width:none;
+    text-align:center;
+    background:transparent;
+  }
+  .study-home-guide__project { display:block;max-width:100%;margin:0;font-size:20px;line-height:1.15;font-weight:500;letter-spacing:-.035em;overflow-wrap:anywhere; }
+  .study-home-guide__hint { display:block;margin:0;font-size:12px;line-height:1.4;color:#666; }
+  .study-home-guide .study-motion-toggle { min-height:44px;padding:4px 10px;font-size:12px; }
+}
+@media (max-height:519px) and (max-width:900px) and (hover:none) and (pointer:coarse) and (orientation:landscape) {
+  .study-home-guide {
+    left:max(16px,env(safe-area-inset-left,0px));
+    right:auto;
+    bottom:max(14px,env(safe-area-inset-bottom,0px));
+    width:calc(50vw - 112px);
+    justify-items:start;
+    gap:0;
+    text-align:left;
+  }
+  .study-home-guide::before {
+    content:'';
+    position:fixed;
+    z-index:-1;
+    inset:auto 0 0;
+    height:96px;
+    background:#fff;
+    pointer-events:none;
+  }
+  .study-home-guide__project { font-size:18px; }
+  .study-home-guide__hint { display:none; }
+  .study-home-guide .study-motion-toggle { padding-left:0; }
+}

@@ -4,6 +4,40 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Auditoría integral UX/UI · 11 de diciembre de 2026
+
+Alcance autorizado: resolver diseño, continuidad y adaptación móvil de todo el portfolio. Base funcional: `fda6cc0`; la primera parte de esta auditoría quedó guardada en `1ea77a1`. Conservar seis casos, contenido confirmado, imágenes y selección de18 afiches.
+
+| ID | Problema comprobado | Resolución |
+| --- | --- | --- |
+| UX-01 | Tienda/Redes abrían opciones sin destino real. | Navegación pública limitada a las tres vistas funcionales. |
+| UX-02 | Contacto terminaba con Enviar deshabilitado. | Email confirmado, acceso directo y consulta preparada por mailto; explicación explícita del envío desde la aplicación de correo. |
+| UX-03 | Salir de Contacto borraba lo escrito. | Borrador y paso recordados en memoria durante la visita. |
+| UX-04 | Campos pegados, revisión dispersa y Anterior fuera de pantalla a320px. | Separación, jerarquía, grilla de revisión y acciones flexibles; controles mínimos de44px. |
+| UX-05 | Contacto heredaba un inset que recortaba la lectura y dependía del menú para salir. | Scroll de alto completo y cierre persistente. |
+| UX-06 | Menú móvil desbalanceado y cierre que se perdía al desplazarlo. | Tres destinos, índice de proyectos en dos columnas, cierre fijo y entrada/salida breves. Escape cancela también la apertura pendiente. |
+| UX-07 | Las portadas del inicio móvil se veían demasiado pequeñas y carecían de nombre/guía. | Deck mayor, centrado en el área útil; nombre activo y guía táctil. |
+| UX-08 | El movimiento automático no tenía pausa explícita. | Pausar/Reanudar independiente de las tres acciones del pager; oculto con movimiento reducido. |
+| UX-09 | En los casos móviles, cierre y cambio de proyecto se apretaban en la parte superior con objetivos de30px. | Cierre superior y navegación inferior de44px, también en tablet táctil/landscape. |
+| UX-10 | Las etiquetas fijas tapaban piezas durante todo el caso. | Conservar al entrar y retirar después de avanzar por la portada. |
+| UX-11 | Fotos de Apolo/Orfeo quedaban pequeñas dentro de cajas vacías; algunas aplicaciones sumaban bandas. | Encuadres fotográficos que llenan sus cajas, logos completos y paletas móviles con altura propia. |
+| UX-12 | El final carecía de continuidad visual y duplicaba navegación. | Dos portadas de pantalla completa, labels sobre imagen, expansión desde la elegida; retirar la barra al llegar al final. |
+| UX-13 | Dos columnas y márgenes grandes reducían los afiches móviles a108px. | Una columna amplia en teléfono, dos en tablet y cuatro en escritorio; captions legibles. |
+| UX-14 | El filtro móvil tapaba la obra con un panel estrecho. | Panel flotante amplio, búsqueda de16px, objetivos cómodos y cierre visible. |
+| UX-15 | El visor móvil perdía ancho por las flechas laterales. | Imagen de288/358px a320/390px, flechas inferiores y swipe de un dedo que respeta pinch zoom. |
+| UX-16 | Rotar Archivo devolvía al inicio o a otro afiche. | Guardar la ubicación antes del reflujo y mientras se asienta; restaurar pieza/fracción. |
+| UX-17 | El About móvil obligaba a recorrer escenas fijadas al viewport. | Lectura vertical natural con composición propia; mantener estudio V4 de escritorio. |
+| UX-18 | No había acceso rápido a capítulos ni acciones en las imágenes de About. | Índice opcional, fotos ampliables, trabajos enlazados y CTA final a Contacto. |
+| UX-19 | La intro móvil de About permanecía oculta hasta920ms y se anticipaba el título siguiente. | No retirar capas en flujo natural; mover la porción realmente visible de cada pieza. |
+| UX-20 | Faltaba salto al contenido y sin JavaScript solo aparecía un aviso de prototipo. | Salto contextual de teclado y selección estática de seis trabajos con contacto. |
+| UX-21 | Los botones de error heredaban texto negro sobre superficie negra. | Contraste y objetivos consistentes con el resto de acciones. |
+
+**Pruebas:** 30 recorridos de seis casos en cinco tamaños, seis recorridos táctiles adicionales, expansión desde las portadas finales, cierre y movimiento reducido. Home en320/390/768/844 y pausa real en320/390/1440; foco, metadatos y regreso desde menú. Contacto y borrador revisados en320/390/768/1024/1440, sin enviar correos de prueba. Archivo con selección18, Cine7, búsqueda, vacío/reset, swipe táctil real, resize y lectura reducida; rotación conserva el afiche y la fracción con desviación máxima de0,11 puntos porcentuales. About: 24 composiciones de ocho capítulos,16 comprobaciones de apertura/retorno/historial, imágenes, proyectos y Contacto, cinco poses del puente móvil corregido, rotación y navegación reducida. Versión sin JavaScript comprobada a320px. Sin errores JavaScript, recursos faltantes ni overflow horizontal en Chrome.
+
+**Evidencia temporal:** `/private/tmp/portfolio-case-final-qa/`, `/private/tmp/portfolio-case-coarse-qa/`, `/private/tmp/portfolio-home-final/`, `/private/tmp/portfolio-home-motion/`, `/private/tmp/portfolio-shell-final/`, `/private/tmp/portfolio-archive-ux-final/`, `/private/tmp/portfolio-design-about-audit/`, `/private/tmp/portfolio-about-integration-qa-fixed/`, `/private/tmp/portfolio-about-entry-diagnostic-fixed/` y `/private/tmp/portfolio-design-final-check/`.
+
+**Límites de la verificación:** Safari, VoiceOver y hardware físico no comprobados en esta sesión. Correo abre el cliente del visitante; no es un servicio de entrega por servidor. Tienda y Redes necesitan sus URLs reales antes de reincorporarse; no quedan acciones vacías en la navegación pública.
+
 ## Botones y hovers GOOEY.14 · 10 de diciembre de 2026
 
 Base: `26cd15f`. Alcance: controles e integración con las transiciones existentes. Se conserva el recorrido About V4, las seis portadas, la física del loop, los entregables y la selección de 18 piezas del Archivo.

@@ -1,8 +1,9 @@
 /* The existing About content follows a measured vertical sequence inspired by V4. */
 (() => {
-  window.createAboutJourney = ({scroller,root,makeImage,work,interests,bio,credentials,portrait=null,initial='opening',onChapter,close}) => {
+  window.createAboutJourney = ({scroller,root,makeImage,work,interests,bio,credentials,portrait=null,initial='opening',onChapter,close,openProject,openImage,onContact}) => {
     const controller=new AbortController(),{signal}=controller;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const touchReading=matchMedia('(max-width:700px), (max-width:900px) and (hover:none) and (pointer:coarse)');
     const keys=['testament','story','approach','disciplines','work','interests','credentials','ending'];
     const names=['Presentación','Recorrido','Mirada','Lo que hago','Mi trabajo','Exploraciones','Formación','Seguimos'];
     const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -11,6 +12,11 @@
     const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
     const mark=cls=>{const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 50 50');el.setAttribute('class',cls);el.setAttribute('aria-hidden','true');const path=document.createElementNS(el.namespaceURI,'path');path.setAttribute('d',document.querySelector('.study-home .study-mark path').getAttribute('d'));el.append(path);return el};
     const imageField=image=>{const field=node('div','about-model-image');field.append(makeImage(image,false));return field};
+    const interactiveImage=(image,label,action)=>{
+      const field=imageField(image),button=node('button','about-model-image-action');button.type='button';
+      button.setAttribute('aria-label',label);button.append(node('span','',label.startsWith('Ver ')?'Ver proyecto ↗':'Ampliar ↗'));
+      button.addEventListener('click',action,{signal});field.append(button);return field;
+    };
     const cut=(parent,tag,cls,text)=>{
       const wrap=node('div','about-model-cut'+(tag==='p'?' about-model-cut--body':'')),inner=node(tag,cls);
       if(text.includes('\n')){
@@ -43,10 +49,18 @@
     const ring=document.createElementNS('http://www.w3.org/2000/svg','svg');ring.setAttribute('viewBox','0 0 60 60');ring.setAttribute('aria-hidden','true');
     const circles=['ring-track','ring-value'].map(cls=>{const el=document.createElementNS(ring.namespaceURI,'circle');el.setAttribute('class',cls);el.setAttribute('cx','30');el.setAttribute('cy','30');el.setAttribute('r','27');el.setAttribute('pathLength','100');ring.append(el);return el});
     const percentage=node('span','about-model-progress__value','0');percentage.setAttribute('aria-hidden','true');progress.append(ring,percentage);
-    const chapterLabel=node('span','about-model-chapter');chapterLabel.setAttribute('aria-hidden','true');controls.append(toolbar,progress,chapterLabel);root.append(controls,track);document.body.dataset.aboutJourney='true';
+    const chapters=node('details','about-model-navigation'),chapterLabel=node('summary','about-model-chapter'),chapterList=node('nav','about-model-index');chapterList.setAttribute('aria-label','Capítulos de Sobre mí');
+    const chapterButtons=keys.map((key,i)=>{
+      const button=node('button','about-model-index-button');button.type='button';
+      button.append(node('span','',String(i+1).padStart(2,'0')),node('span','',names[i]));
+      button.addEventListener('click',()=>{chapters.open=false;goTo(key);scroller.focus({preventScroll:true})},{signal});chapterList.append(button);return button;
+    });
+    chapters.append(chapterLabel,chapterList);controls.append(toolbar,progress,chapters);root.append(controls,track);document.body.dataset.aboutJourney='true';
+    chapters.addEventListener('keydown',event=>{if(event.key==='Escape'&&chapters.open){event.preventDefault();event.stopPropagation();chapters.open=false;chapterLabel.focus()}},{signal});
+    document.addEventListener('pointerdown',event=>{if(chapters.open&&!chapters.contains(event.target))chapters.open=false},{signal});
 
     const intro=node('div','about-model-intro'),copy=node('div','about-model-copy');
-    cut(copy,'p','about-model-kicker','Sobre mí · Buenos Aires');cut(copy,'h1','about-model-title','Hola, soy\nSantiago.');cut(copy,'p','about-model-lead',bio.lead);
+    cut(copy,'p','about-model-kicker','Sobre mí · Buenos Aires');cut(copy,'h2','about-model-title','Hola, soy\nSantiago.');cut(copy,'p','about-model-lead',bio.lead);
     bio.paragraphs.slice(1).forEach(text=>cut(copy,'p','about-model-paragraph',text));
     const portraitField=portrait?imageField(portrait):node('div','about-model-image');portraitField.classList.add('about-model-portrait');intro.append(copy,portraitField);scenes[0].append(intro);
     const scrollHint=node('p','about-model-scroll-hint','Seguí scrolleando');scenes[0].append(scrollHint);
@@ -61,14 +75,15 @@
     const disciplineData=[{title:'Identidad visual',item:work[1]},{title:'Dirección creativa',item:work[0]},{title:'Fotografía',item:work[2]}];
     const disciplineItems=disciplineData.map(({title,item})=>{const el=node('article','about-model-panel about-model-discipline-item'),media=imageField(item.image),caption=node('div','about-model-discipline-copy');caption.append(node('h3','',title),node('p','',item.detail));el.append(media,caption);disciplineRail.append(el);return el});scenes[3].append(disciplineHeading,disciplineWindow);
     const workWindow=node('div','about-model-work-window'),workRail=node('div','about-model-rail');workWindow.append(workRail);
-    const projects=work.map(item=>{const figure=node('figure','about-model-project'),media=imageField(item.image),caption=node('figcaption','about-model-caption');caption.append(node('h2','',item.name));if(item.year)caption.append(node('span','about-model-caption-year',item.year));caption.append(node('p','',item.detail));figure.append(media,caption);workRail.append(figure);return figure});scenes[4].append(workWindow);
+    const projects=work.map(item=>{const figure=node('figure','about-model-project'),media=item.slug&&openProject?interactiveImage(item.image,'Ver '+item.name,()=>openProject(item.slug)):openImage?interactiveImage(item.image,'Ampliar '+item.name,()=>openImage(item.image)):imageField(item.image),caption=node('figcaption','about-model-caption');caption.append(node('h2','',item.name));if(item.year)caption.append(node('span','about-model-caption-year',item.year));caption.append(node('p','',item.detail));figure.append(media,caption);workRail.append(figure);return figure});scenes[4].append(workWindow);
     const tasteHeading=node('header','about-model-tastes-heading');cut(tasteHeading,'h2','about-model-heading','Fuera del encargo.');
     const gallery=node('div','about-model-gallery'),galleryRail=node('div','about-model-gallery-rail');gallery.append(galleryRail);
     const topics=[{key:'photography',name:'Fotografía',detail:'Paisajes y escenas de Zapallar, Chile.',items:interests.filter(i=>i.kind==='photography')},{key:'music',name:'Música',detail:'Afiches personales.',items:interests.filter(i=>i.kind==='music')},{key:'cinema',name:'Cine y libros',detail:'Afiches y tapas rediseñadas.',items:interests.filter(i=>i.kind==='cinema'||i.kind==='design')}];
-    const groups=topics.map((topic,i)=>{const group=node('article','about-model-gallery-group'),heading=node('header','about-model-gallery-copy'),grid=node('div','about-model-gallery-grid');group.dataset.topic=topic.key;group.dataset.count=String(topic.items.length);group.setAttribute('aria-label',topic.name);heading.append(node('h3','',topic.name),node('p','',topic.detail),node('span','about-model-gallery-count',`${String(i+1).padStart(2,'0')} / 03`));topic.items.forEach(item=>{const figure=node('figure','about-model-piece');figure.dataset.kind=item.kind;figure.append(imageField(item.image),node('figcaption','',item.label));grid.append(figure)});group.append(heading,grid);galleryRail.append(group);return group});scenes[5].append(tasteHeading,gallery);
+    const groups=topics.map((topic,i)=>{const group=node('article','about-model-gallery-group'),heading=node('header','about-model-gallery-copy'),grid=node('div','about-model-gallery-grid');group.dataset.topic=topic.key;group.dataset.count=String(topic.items.length);group.setAttribute('aria-label',topic.name);heading.append(node('h3','',topic.name),node('p','',topic.detail),node('span','about-model-gallery-count',`${String(i+1).padStart(2,'0')} / 03`));topic.items.forEach(item=>{const figure=node('figure','about-model-piece');figure.dataset.kind=item.kind;figure.append(openImage?interactiveImage(item.image,'Ampliar '+item.label,()=>openImage(item.image)):imageField(item.image),node('figcaption','',item.label));grid.append(figure)});group.append(heading,grid);galleryRail.append(group);return group});scenes[5].append(tasteHeading,gallery);
     const credentialBody=node('div','about-model-credential-body'),credentialIntro=node('header','about-model-credential-intro');cut(credentialIntro,'h2','about-model-heading','En constante\nproceso.');cut(credentialIntro,'p','about-model-paragraph','Formación en desarrollo web e inglés.');const rows=node('div','about-model-rows');
     const credentialRows=credentials.map(item=>{const row=node('article','about-model-row'),body=node('div','about-model-row-body');body.append(node('h3','',item.title),node('p','',item.detail),node('p','about-model-issuer',item.issuer));row.append(body);rows.append(row);return row});credentialBody.append(credentialIntro,rows);scenes[6].append(credentialBody);
     const ending=node('div','about-model-ending'),endingCopy=node('div','about-model-ending-copy');const endMark=mark('about-model-ending-mark'),markCut=node('div','about-model-cut');markCut.append(endMark);endingCopy.append(markCut);cut(endingCopy,'h2','about-model-heading','Sigamos.');cut(endingCopy,'p','about-model-paragraph','Identidades, imágenes y exploraciones.');
+    if(onContact){const contactCut=node('div','about-model-cut'),contactButton=node('button','about-model-contact','Hablemos de tu proyecto ↗');contactButton.type='button';contactButton.addEventListener('click',onContact,{signal});contactCut.append(contactButton);endingCopy.append(contactCut)}
     const returnCut=node('div','about-model-cut'),returnButton=node('button','about-model-return','Volver a proyectos');returnButton.type='button';returnButton.dataset.cursorLabel='Volver a proyectos';returnButton.addEventListener('click',close,{signal});returnCut.append(returnButton);endingCopy.append(returnCut);ending.append(endingCopy);scenes[7].append(ending);
 
     const introText=[...copy.querySelectorAll('.about-model-cut > *')];
@@ -87,7 +102,8 @@
     };
     const reset=()=>{[...root.querySelectorAll('.about-model-cut > *,.about-model-line-inner,.about-model-row-body,.about-model-story-line-body,.about-model-piece,.about-model-piece figcaption'),...allFields,scrollHint,...allImages,copy,portraitField,statementInner,disciplineWindow,disciplineRail,workRail,galleryRail,endMark,...storyRows,...credentialRows,...groups,...projects,...disciplineItems].forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('clip-path');el.style.removeProperty('opacity');el.style.removeProperty('height');el.style.removeProperty('top')});};
     function setChapter(index){
-      if(active===index)return;active=index;root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;
+      if(active===index)return;active=index;root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;chapterLabel.setAttribute('aria-label',`Capítulos. ${names[index]}, ${index+1} de 8`);
+      chapterButtons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current')});
       scenes.forEach((scene,i)=>{scene.inert=!linear&&i!==index;if(linear)scene.removeAttribute('aria-hidden');else scene.setAttribute('aria-hidden',String(i!==index));if(scene.inert&&scene.contains(document.activeElement))scroller.focus({preventScroll:true})});lastPercent=-1;onChapter(keys[index]);
     }
     function paintProgress(value){const percent=Math.round(value*100);circles[1].style.strokeDashoffset=String(100*(1-value));if(percent===lastPercent)return;lastPercent=percent;percentage.textContent=String(percent);progress.setAttribute('aria-valuenow',String(percent));progress.setAttribute('aria-valuetext',`${percent}% · ${names[Math.max(0,active)]}`)}
@@ -127,7 +143,7 @@
       setChapter(bridging&&k>.7?index+1:index);paintProgress(clamp(current/total));if(current!==target)requestPaint();
     }
     function requestPaint(){if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
-    function goTo(key,instant=false){const name=key==='opening'?'testament':key,index=Math.max(0,keys.indexOf(name));if(instant)current=null;scroller.scrollTo({top:linear?scenes[index].offsetTop:timeline[index].destination*H,behavior:instant||reduced.matches?'instant':'smooth'});requestPaint()}
+    function goTo(key,instant=false){const name=key==='opening'?'testament':key,index=Math.max(0,keys.indexOf(name));if(instant)current=null;scroller.scrollTo({top:linear?Math.max(0,scenes[index].offsetTop+(Number.parseFloat(getComputedStyle(scenes[index]).paddingTop)||0)-safeTop):timeline[index].destination*H,behavior:instant||reduced.matches?'instant':'smooth'});requestPaint()}
     function getLocation(){
       if(linear){
         if(linearAnchor&&Math.abs(scroller.scrollTop-linearAnchor.scrollTop)<1)return {...linearAnchor.location};
@@ -187,8 +203,8 @@
     function measure(keep=true){
       if(disposed)return;cancelAnimationFrame(frame);frame=0;
       const location=keep&&timeline.length?(linear&&lastReadingLocation?{...lastReadingLocation}:getLocation()):null;
-      W=scroller.clientWidth;H=scroller.clientHeight;linear=reduced.matches||H<560;
-      root.classList.toggle('about-journey--compact',H<740);root.classList.toggle('about-journey--linear',linear);root.style.setProperty('--about-screen',H+'px');reset();
+      W=scroller.clientWidth;H=scroller.clientHeight;linear=reduced.matches||H<560||touchReading.matches;
+      root.classList.toggle('about-journey--mobile',touchReading.matches);root.classList.toggle('about-journey--compact',H<740);root.classList.toggle('about-journey--linear',linear);root.style.setProperty('--about-screen',H+'px');reset();
       if(layout()===false){linear=true;root.classList.add('about-journey--linear');reset()}
       const lengths=[1.45,2.05,1.2,3.7,Math.max(2.9,work.length*1.1+.5),4.7,1.6,1.2],landing=[0,.72,.45,.12,.05,.05,.65,.7];let cursor=0;
       timeline=lengths.map((length,i)=>{const section={start:cursor,length,destination:cursor+length*landing[i]};cursor+=length+(i<keys.length-1?bridge:0);scenes[i].dataset.aboutStart=String(section.start);scenes[i].dataset.aboutLength=String(length);return section});total=cursor;root.dataset.aboutDistance=String(total);root.style.setProperty('--about-distance',(total+1)*H+'px');
@@ -196,7 +212,7 @@
       if(location)restoreLocation(location);else paint();
     }
     const resize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>measure())};
-    scroller.addEventListener('scroll',requestPaint,{passive:true,signal});window.addEventListener('resize',resize,{passive:true,signal});reduced.addEventListener('change',resize,{signal});document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)requestPaint()},{signal});
+    scroller.addEventListener('scroll',requestPaint,{passive:true,signal});window.addEventListener('resize',resize,{passive:true,signal});reduced.addEventListener('change',resize,{signal});touchReading.addEventListener('change',resize,{signal});document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)requestPaint()},{signal});
     document.fonts.ready.then(()=>{if(!disposed)resize()});measure(false);goTo(initial,true);paint();
     return {ready:Promise.all(allImages.map(image=>image.decode().catch(()=>{}))).then(()=>{if(!disposed)measure()}),goTo:key=>goTo(key),getLocation,restoreLocation,destroy(){disposed=true;controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);delete document.body.dataset.aboutJourney}};
   };

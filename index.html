@@ -366,6 +366,7 @@
   <link rel="stylesheet" href="./css/gooey-interface.css">
 </head>
 <body class="study-loading">
+  <a class="study-skip-link" href="#portfolio-main">Saltar al contenido</a>
   <h1 class="study-heading">
     <a class="study-home" data-logo-runner href="./index.html" aria-label="Volver a proyectos"><svg class="study-mark" viewBox="0 0 50 50" aria-hidden="true"><path d="M14.5933 0L0 15.5254L10.9479 27.5192H23.3061C23.3061 27.5192 15.9221 34.4746 10.9479 34.4746H0V50H11.3485C18.7221 50 24.7084 34.4977 24.6996 34.4746C24.6996 34.5903 35.4067 50 35.4067 50L50 34.4746L39.0521 22.4808H26.6939C26.6939 22.4808 34.0779 15.5254 39.0521 15.5254H50V0H38.6515C31.2779 0 25.2916 15.5023 25.3004 15.5254C25.3004 15.4097 14.5933 0 14.5933 0Z" fill="currentColor"/></svg></a>
     <span>Santiago Barbieri</span>
@@ -393,7 +394,7 @@
   <p class="study-menu-colophon">Buenos Aires, Argentina | Portfolio 2026</p>
   </div>
   <p class="study-colophon">Buenos Aires, Argentina | Portfolio 2026</p>
-  <main class="study-stage" tabindex="0" aria-label="Carrusel de proyectos. Usá la rueda, arrastrá o presioná las flechas para recorrerlo." aria-describedby="study-help">
+  <main id="portfolio-main" class="study-stage" tabindex="0" aria-label="Carrusel de proyectos. Usá la rueda, arrastrá o presioná las flechas para recorrerlo." aria-describedby="study-help">
     <div class="study-scene">
       <div class="study-camera"></div>
     </div>
@@ -416,15 +417,29 @@
 
   <div class="study-loader" role="status" aria-label="Cargando proyectos"></div>
   <a class="study-card-info" href="#" aria-hidden="true" tabindex="-1"><h2 data-info-title></h2><p data-info-description></p><span class="study-card-info__year" data-info-year></span><span class="study-card-info__open">ABRIR <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></span></a>
-  <section class="study-page" hidden tabindex="-1" aria-label="Contenido de la sección"><button class="study-page-close" type="button"><span>Cerrar</span><span aria-hidden="true">×</span></button><div data-page-content></div></section>
+  <section id="portfolio-reader" class="study-page" hidden tabindex="-1" aria-label="Contenido de la sección"><button class="study-page-close" type="button"><span>Cerrar</span><span aria-hidden="true">×</span></button><div data-page-content></div></section>
   <nav class="study-case-navigation" hidden aria-label="Cambiar proyecto">
     <button type="button" data-case-previous aria-label="Proyecto anterior"><svg class="ui-arrow ui-arrow--left" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
     <button type="button" data-case-next aria-label="Proyecto siguiente"><svg class="ui-arrow ui-arrow--right" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
   </nav>
   <p class="visually-hidden" data-case-status role="status" aria-live="polite"></p>
   <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close><span>Cerrar</span><span aria-hidden="true">×</span></button><img alt=""></dialog>
-  <noscript><style>.study-loader { display: none; }.study-noscript { z-index: 120; }</style><p class="study-noscript">Activá JavaScript para probar el movimiento.</p></noscript>
+  <noscript>
+  <style>body{height:auto;overflow:auto}body > :not(noscript){display:none!important}</style>
+  <main class="study-static-portfolio">
+    <header><h1>Santiago Barbieri</h1><p>Identidad visual, dirección creativa, diseño gráfico, fotografía y desarrollo web.</p><a href="mailto:sabarbieri2018@gmail.com">Hablemos de tu proyecto ↗</a></header>
+    <section class="study-static-grid" aria-label="Proyectos seleccionados">
+      <article><a href="./assets/images/project-covers/apolo-studios.webp" aria-label="Ver portada de Apolo Studios"><img src="./assets/images/project-covers/apolo-studios.webp" alt="Apolo Studios: gráfica de prenda en una escena urbana" width="1600" height="1072" loading="lazy"><h2>Apolo Studios</h2></a><p>Identidad, gráficas de prendas y dirección creativa para Apolo Studios, Buenos Aires.</p></article>
+      <article><a href="./assets/images/project-covers/orfeo.webp" aria-label="Ver portada de Orfeo"><img src="./assets/images/project-covers/orfeo.webp" alt="Orfeo: campaña de la colección En la Esquina" width="1600" height="1072" loading="lazy"><h2>Orfeo</h2></a><p>Dirección creativa, audiovisual y web para la colección En la Esquina de ORFEO.</p></article>
+      <article><a href="./assets/images/reference-cases/olas-pins.webp" aria-label="Ver portada de OLAS Di Tella"><img src="./assets/images/reference-cases/olas-pins.webp" alt="Pines de OLAS con la ola y la flecha" width="1600" height="1200" loading="lazy"><h2>OLAS Di Tella</h2></a><p>Identidad y afiches para la campaña «Tu voz transforma» de OLAS Di Tella.</p></article>
+      <article><a href="./assets/images/project-covers/club-de-economia-utdt.webp" aria-label="Ver portada de Club de Economía — UTDT"><img src="./assets/images/project-covers/club-de-economia-utdt.webp" alt="Club de Economía: aplicación de la identidad en un teléfono" width="1600" height="1072" loading="lazy"><h2>Club de Economía — UTDT</h2></a><p>Marca y sistema gráfico para el relanzamiento del Club de Economía de la UTDT.</p></article>
+      <article><a href="./assets/images/project-covers/el-armado.webp" aria-label="Ver portada de El Armado"><img src="./assets/images/project-covers/el-armado.webp" alt="El Armado: afiche aplicado sobre una superficie" width="1600" height="1072" loading="lazy"><h2>El Armado</h2></a><p>Identidad ilustrada para la segunda edición de El Armado, en La Dama de Bollini.</p></article>
+      <article><a href="./assets/images/wildfolk-web/ice-pair-1400.webp" aria-label="Ver portada de Wildfolk"><img src="./assets/images/wildfolk-web/ice-pair-1400.webp" alt="Mockup de dos latas Wildfolk con gotas sobre hielo" width="1400" height="1050" loading="lazy"><h2>Wildfolk</h2></a><p>Proyecto personal de identidad y packaging para una marca ficticia de cerveza artesanal.</p></article>
+    </section>
+  </main>
+</noscript>
 <section class="focus-meta" id="focusMeta" aria-hidden="true"><div class="focus-logo" id="focusCounter">01 / 06</div><div><h2 id="focusTitle"></h2><p id="focusDesc"></p></div><div class="focus-kind" id="focusKind"></div><button id="focusOpen" class="focus-open" type="button">Abrir proyecto <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></section>
+<aside class="study-home-guide" aria-label="Cómo recorrer los proyectos"><p class="study-home-guide__project" data-home-project>Apolo Studios</p><p class="study-home-guide__hint">Deslizá para recorrer · Tocá para enfocar</p><button class="study-motion-toggle" type="button" aria-pressed="false">Pausar movimiento</button></aside>
 <nav class="nav-controls" aria-label="Navegación entre proyectos"><button id="prev" type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(225 4.5 4.5)"/></svg></button><div class="nav-progress" ><svg id="projectProgress" viewBox="0 0 60 60" role="progressbar" aria-label="Posición en el carrusel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><circle class="ring-track" id="projectTrack" cx="30" cy="30" r="27"/><circle class="ring-value" id="projectRing" cx="30" cy="30" r="27" pathLength="100"/></svg><button id="closeFocus" type="button" title="Enfocar proyecto" aria-label="Enfocar proyecto" disabled><svg class="close-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><button id="next" type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(45 4.5 4.5)"/></svg></button></nav>
 
 <script src="./assets/scripts/focus-loop.js"></script>
@@ -490,6 +505,7 @@
       const menuClose = document.querySelector('.study-menu-close'), mobileCaption = document.querySelector('.study-mobile-caption');
       let mobileSequence = 0;
       function syncMobileShell() {
+        document.querySelector('.study-skip-link').href=pageName?'#portfolio-reader':'#portfolio-main';
         const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad || activeArchiveEntry) || document.body.hasAttribute('data-loop-arriving');
         document.querySelector('.nav-controls').inert = loading || Boolean(pageName) || Boolean(activeProjectTransition);
         stage.setAttribute('aria-busy', String(loading || Boolean(activeProjectTransition)));
@@ -505,9 +521,17 @@
         menuToggle.setAttribute('aria-expanded', String(modal));
         menuToggle.setAttribute('aria-label', modal ? 'Cerrar menú' : 'Abrir menú');
       }
+      let menuAnimation = null;
       function setMobileMenu(open, restoreFocus = true) {
         if (open && (activeSectionLoad || activeArchiveEntry || document.body.hasAttribute('data-loop-arriving'))) return;
         const wasOpen = mobileMenuOpen;
+        if (!open && wasOpen && restoreFocus && !preference.matches) {
+          if (menuAnimation?.playState==='running' && menuAnimation.id==='menu-close') return;
+          const opacity=getComputedStyle(menuPanel).opacity;menuAnimation?.cancel();
+          const animation=menuPanel.animate([{opacity},{opacity:0}],{duration:120,easing:'ease-out'});animation.id='menu-close';menuAnimation=animation;
+          animation.finished.then(()=>{if(menuAnimation!==animation)return;menuAnimation=null;setMobileMenu(false,false);menuToggle.focus({preventScroll:true})}).catch(()=>{});return;
+        }
+        menuAnimation?.cancel();menuAnimation=null;
         mobileMenuOpen = open && smallScreen.matches;
         if (mobileMenuOpen) {
           setTouchSelection(null);
@@ -520,7 +544,7 @@
           menuPanel.removeAttribute('role'); menuPanel.removeAttribute('aria-modal'); menuPanel.removeAttribute('aria-label');
         }
         syncMobileShell(); syncCaseVideos();
-        if (mobileMenuOpen) menuClose.focus({preventScroll:true});
+        if (mobileMenuOpen) { menuClose.focus({preventScroll:true});if(!wasOpen&&!preference.matches){const animation=menuPanel.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});menuAnimation=animation;animation.finished.then(()=>{if(menuAnimation===animation)menuAnimation=null}).catch(()=>{})} }
         else if (wasOpen && restoreFocus) menuToggle.focus({preventScroll:true});
       }
       menuToggle.addEventListener('click', () => setMobileMenu(!mobileMenuOpen));
@@ -1210,7 +1234,7 @@
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
-        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
+        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-home-guide,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources), maskIds = new Map();
         const maskPrefix = `space-copy-${++snapshotSequence}-`;
@@ -1406,6 +1430,7 @@
         const returning = Boolean(state.options.returning), total = 1120, commands = 160;
         const home = returning ? destination : state.snapshot, about = returning ? state.snapshot : destination;
         const homeChrome = returning ? incomingChrome : outgoingChrome, aboutChrome = returning ? outgoingChrome : incomingChrome;
+        const linearAbout=Boolean(about.querySelector('.about-journey--linear'));
         const painted = node => {
           const rect = node.getBoundingClientRect();
           if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) return false;
@@ -1442,7 +1467,8 @@
           }
           return { ...clip, width: clip.right - clip.left, height: clip.bottom - clip.top };
         };
-        const railPieces = [...about.querySelectorAll(railSelector)], crops = new Map();
+        const aboutSelector=`.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,${railSelector},.about-model-tastes-heading,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *`;
+        const railPieces = [...new Set([...about.querySelectorAll(railSelector),...(linearAbout?collect(about,aboutSelector):[])])], crops = new Map();
         for (const node of railPieces) if (painted(node)) {
           const crop = clippedRect(node);
           if (crop && crop.width > .5 && crop.height > .5) { crop.sourceRect = node.getBoundingClientRect().toJSON(); crops.set(node, crop); }
@@ -1461,7 +1487,7 @@
           node.dataset.spaceChapter = node.closest('.about-model-scene').dataset.aboutChapter;
           return node;
         };
-        const aboutPieces = collect(about, `.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,${railSelector},.about-model-tastes-heading,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *`).map(lift);
+        const aboutPieces = collect(about,aboutSelector).map(lift);
         const descriptors = [];
         const descriptor = (node, frames, duration, delay = 0, easing = 'cubic-bezier(.22,.61,.36,1)') => {
           // Release only animated properties; every existing matrix/clip/rail pose stays frozen.
@@ -1504,7 +1530,7 @@
         // Retire lower painted layers before an upper opaque surface becomes transparent.
         // Otherwise old intro/gallery text can shine through the departing next chapter.
         const overlappingGroups = collect(about, '.about-model-gallery-group');
-        for (const node of [...scenes.slice(0, -1), ...overlappingGroups.slice(0, -1)]) {
+        for (const node of linearAbout?[]:[...scenes.slice(0, -1), ...overlappingGroups.slice(0, -1)]) {
           const opacity = baseline(node).opacity;
           descriptor(node, [{ opacity: 0 }, { opacity }], 200, total - 200);
         }
@@ -1636,14 +1662,14 @@
           if (!current()) return false;
           clearTimeout(state.waitTimer);
           const destination = projectCoverRect(item);
-          const source = origin || {left:destination.width*.04,top:destination.height*.04,width:destination.width*.92,height:destination.height*.92};
-          Object.assign(card.style, coverFrame(source), {opacity:origin?'1':'0',visibility:'visible'});
+          const sourceRect = origin || {left:destination.width*.04,top:destination.height*.04,width:destination.width*.92,height:destination.height*.92};
+          Object.assign(card.style, coverFrame(sourceRect), {opacity:origin?'1':'0',visibility:'visible'});
           if (source || sequence !== null) {
             state.face = source?.querySelector('img') || planes.find(record => record.sequence === sequence)?.face;
             if (state.face) state.face.style.visibility = 'hidden';
           }
           document.body.dataset.projectTransition = 'lift';
-          const expansion = state.play(card, [{...coverFrame(source),opacity:origin?1:0},{...coverFrame(destination),opacity:1}],
+          const expansion = state.play(card, [{...coverFrame(sourceRect),opacity:origin?1:0},{...coverFrame(destination),opacity:1}],
             {duration:origin?680:380,easing:'cubic-bezier(.22,.7,.2,1)'});
           const covered = state.play(state.wash, [{opacity:initialWash},{opacity:1}], {duration:origin?400:280,easing:'ease-in-out'});
           const preparation = (async () => {
@@ -1770,7 +1796,7 @@
             focusLoop?.enter({
               onChrome: () => {
                 document.body.dataset.loopArriving = 'chrome';
-                document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
+                document.querySelectorAll('.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-home-guide,.study-menu-toggle').forEach(node => node.classList.add('study-chrome-enter'));
               },
               onControls: () => {
                 document.body.dataset.loopArriving = 'controls';
@@ -2174,7 +2200,7 @@
           image:image('./assets/images/zapallar/IMG_4660-1600.webp',1600,898,'Costa de Zapallar, fotografía de Santiago Barbieri')});
         const poster = id => {
           const item = archiveItems.find(item=>item.id===id);
-          return {...item.preview,alt:item.alt};
+          return {...item.preview,fullSrc:item.src,alt:item.alt};
         };
         const journeyAPI=createAboutJourney({scroller:page,root:journey,makeImage:imageNode,initial:activeAboutTab,work,
           portrait:image('./assets/images/about/santiago-barbieri.webp',400,576,'Santiago Barbieri, retrato en blanco y negro'),
@@ -2200,6 +2226,8 @@
             {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/DSC01575-800.webp',0,0,'Fotografía propia de Zapallar')}
           ],
           onChapter:key=>{activeAboutTab=key;scheduleAboutHistory()},
+          openImage:image=>openLightbox(image.fullSrc||image.src,image.alt),
+          onContact:()=>openContact(),
           openProject:slug=>{const id=catalogue.findIndex(item=>item.slug===slug);if(id>=0&&!activeProjectTransition&&!activeSectionLoad)loadProject(id)},
           close:closePage
         });
@@ -2810,12 +2838,12 @@
         }
         const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target)}),{root:page,threshold:.08});
         targets.forEach(target=>observer.observe(target));
-        const updateScroll=()=>{const scrolled=page.scrollTop>page.clientHeight*.55;document.body.toggleAttribute('data-case-scrolled',scrolled);top.inert=scrolled;};
+        const updateScroll=()=>{const scrolled=page.scrollTop>page.clientHeight*.55;document.body.toggleAttribute('data-case-scrolled',scrolled);top.inert=scrolled;const ending=flow.querySelector('.case-next-projects');document.body.toggleAttribute('data-case-ending',Boolean(ending&&ending.getBoundingClientRect().top<page.clientHeight*.35));};
         page.addEventListener('scroll',updateScroll,{passive:true,signal:controller.signal});updateScroll();
         const onReady=()=>{document.body.dataset.caseReady='true';updateScroll();targets.forEach(reveal);};
         page.addEventListener('case:ready',onReady,{signal:controller.signal});
         preference.addEventListener('change',()=>{if(preference.matches)effects.forEach(effect=>effect.cancel())},{signal:controller.signal});
-        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel());delete document.body.dataset.caseScrolled};
+        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel());delete document.body.dataset.caseScrolled;delete document.body.dataset.caseEnding};
       }
 
       function renderProject(id) {
@@ -3252,6 +3280,8 @@
         const tabs = page.querySelector('[role="tablist"]'); if (tabs) tabs.setAttribute('aria-orientation',smallScreen.matches?'horizontal':'vertical');
         measure(); wake(); syncCaseVideos();
       });
+      const motionToggle=document.querySelector('.study-motion-toggle'),homeProject=document.querySelector('[data-home-project]');let guideProject=-1;
+      motionToggle.addEventListener('click',()=>{const paused=!focusLoop.paused;focusLoop.setPaused(paused);motionToggle.setAttribute('aria-pressed',String(paused));motionToggle.textContent=paused?'Reanudar movimiento':'Pausar movimiento'});
       interfaceUI = window.createPortfolioInterface();
       focusLoop=window.createPortfolioFocusLoop({stage,cam:camera,idx:index,items:catalogue,planes,createPlane,
         blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||activeArchiveEntry||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
@@ -3260,6 +3290,7 @@
         hover:sequence=>{if(sequence!==null)hoverSound(sequence);},
         pointer:event=>{pointer.x=event.clientX;pointer.y=event.clientY;},
         paint:(pos,hover)=>{position=pos;hovered=hover;mobileSequence=Math.round(pos);stage.dataset.position=pos.toFixed(5);stage.dataset.hoverSequence=hover===null?'':hover;
+                    const current=modulo(Math.round(pos),catalogue.length);if(current!==guideProject){guideProject=current;homeProject.textContent=catalogue[current].title}
                     updatePreview();updateStudyCursor();}
       });
       syncMobileShell(); measure(); wake(); prepare();
