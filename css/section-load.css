@@ -140,16 +140,47 @@ body[data-project-transition="error"] .study-transition-wash { pointer-events:au
 
 /* Individual About pieces and project cards share a stationary neutral field. */
 .study-section-loader__snapshot { position:absolute;z-index:2;inset:0;background:#fff;pointer-events:none;overflow:hidden;isolation:isolate; }
-.study-section-loader[data-effect="about-space"] { background:var(--section-load-base,#ededed)!important; }
-.study-section-loader[data-effect="about-space"][data-snapshot] { background:transparent!important; }
-.study-section-loader[data-effect="about-space"] > .study-section-loader__wash,
-.study-section-loader[data-effect="about-space"] > .study-section-loader__content { display:none; }
-.about-space-screen { background:transparent; }
-.about-space-backdrop { position:absolute;inset:0;z-index:0; }
 [data-space-part] { will-change:translate,opacity; }
-.about-space-screen--incoming { z-index:3; }
-.about-space-scene,.about-space-chrome { position:absolute;inset:0; }
-.about-space-chrome { z-index:1; }
-.study-section-loader[data-effect="about-space"][data-phase="error"] { background:#ededed!important; }
-.study-section-loader[data-effect="about-space"][data-phase="error"] .study-section-loader__snapshot { display:none; }
-.study-section-loader[data-effect="about-space"][data-phase="error"] > .study-section-loader__content { display:grid; }
+
+/* Persistent navigation, stationary canvas, independent horizontal pieces. */
+.study-section-loader[data-effect="section-flow"] { background:var(--section-load-base,#fff)!important; }
+.study-section-loader[data-effect="section-flow"][data-snapshot] { background:transparent!important; }
+.study-section-loader[data-effect="section-flow"] > :is(.study-section-loader__wash,.study-section-loader__content) { display:none; }
+.study-section-loader[data-effect="section-flow"] .section-flow-screen { background:transparent; }
+.section-flow-backdrop { position:absolute;inset:0;z-index:0; }
+.study-section-loader[data-effect="section-flow"][data-phase="error"] { background:#fff!important; }
+.study-section-loader[data-effect="section-flow"][data-phase="error"] .study-section-loader__snapshot { display:none; }
+.study-section-loader[data-effect="section-flow"][data-phase="error"] > .study-section-loader__content { display:grid; }
+body.flow-interface :is(.study-projects,.study-colophon,.study-home-guide,.study-bottom-field,.study-mobile-caption,.study-mobile-project-nav) { display:none!important; }
+body.flow-interface[data-study-page]:not([data-study-page="project"]) > .study-page > .study-page-close,
+body.flow-interface .about-model-toolbar { display:none!important; }
+body.flow-interface[data-study-page="contact"] > .study-page {
+  padding-top:calc(var(--section-nav-bottom,80px) + clamp(32px,6vh,72px));
+  scroll-padding-top:var(--section-safe-top,100px);
+}
+body.flow-interface[data-study-page="posters"] > .study-page {
+  inset:calc(var(--section-nav-bottom,80px) + 40px) var(--poster-margin) 0;
+  padding:0 0 40px;
+  scroll-padding-top:var(--section-safe-top,100px);
+}
+body.flow-interface[data-study-page="posters"] .poster-tools {
+  top:28px;right:20px;z-index:145;
+}
+body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - 120px); }
+body.flow-interface[data-study-page="project"] .case-top-tags { top:var(--section-safe-top,100px); }
+body.flow-interface[data-study-page="project"] > .study-page > .study-page-close { top:var(--section-safe-top,100px); }
+body.flow-interface[data-study-page="project"] .study-case-navigation { top:var(--section-safe-top,100px); }
+body.flow-interface .about-journey--linear .about-model-scene--testament { padding-top:var(--section-safe-top,130px); }
+@media(max-width:1000px) {
+ body.flow-interface[data-study-page="posters"] > .study-page { top:calc(var(--section-nav-bottom,108px) + 76px);padding-top:0; }
+ body.flow-interface[data-study-page="posters"] .poster-tools { top:calc(var(--section-nav-bottom,108px) + 12px);right:20px; }
+ body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - var(--section-nav-bottom,108px) - 96px); }
+}
+@media(max-width:600px) {
+ body.flow-interface[data-study-page="posters"] > .study-page { left:20px;right:20px; }
+ body.flow-interface[data-study-page="project"] .case-top-tags { top:auto;bottom:20px; }
+ body.flow-interface[data-study-page="project"] .study-case-navigation { top:auto; }
+}
+@media(max-width:600px) {
+ body.flow-interface[data-study-page="project"] .case-top-tags { bottom:76px; }
+}

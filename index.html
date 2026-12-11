@@ -372,14 +372,16 @@
     <span>Santiago Barbieri</span>
   </h1>
   <button class="study-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="study-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <nav class="study-navigation" aria-label="Navegación principal">
+    <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about" aria-label="About">About</button></div>
+    <div class="study-nav-group study-nav-group--projects is-page-active"><button class="study-nav-trigger" type="button" data-view="projects" aria-current="page">Proyectos</button></div>
+    <div class="study-nav-group study-nav-group--contact"><button class="study-nav-trigger" type="button" data-view="contact">Contacto</button></div>
+    <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters">Archivo</button></div>
+  </nav>
   <div class="study-menu-panel" id="study-menu-panel">
   <p class="study-menu-brand"><svg class="study-mark" viewBox="0 0 50 50" aria-hidden="true"><path d="M14.5933 0L0 15.5254L10.9479 27.5192H23.3061C23.3061 27.5192 15.9221 34.4746 10.9479 34.4746H0V50H11.3485C18.7221 50 24.7084 34.4977 24.6996 34.4746C24.6996 34.5903 35.4067 50 35.4067 50L50 34.4746L39.0521 22.4808H26.6939C26.6939 22.4808 34.0779 15.5254 39.0521 15.5254H50V0H38.6515C31.2779 0 25.2916 15.5023 25.3004 15.5254C25.3004 15.4097 14.5933 0 14.5933 0Z" fill="currentColor"/></svg><span>Santiago Barbieri</span></p>
   <button class="study-menu-close" type="button" aria-label="Cerrar menú"><span aria-hidden="true">×</span></button>
-  <nav class="study-navigation" aria-label="Navegación principal">
-    <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about" aria-label="Sobre mí">Sobre mí<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
-    <div class="study-nav-group study-nav-group--contact"><button class="study-nav-trigger" type="button" data-view="contact" aria-label="Contacto">Contacto<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
-    <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters" aria-label="Archivo">Archivo<svg viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></div>
-  </nav>
+
   <nav class="study-projects" aria-label="Índice de proyectos">
     <p class="study-projects-title">Proyectos</p>
     <ul id="study-project-list">
@@ -484,6 +486,7 @@
       const menuInitial = new Map([...document.querySelectorAll('.study-nav-trigger')].map(n => [n, n.innerHTML]));
       const menuLabels = new Map([...document.querySelectorAll('.study-nav-trigger')].map(n => [n, n.getAttribute('aria-label')]));
       const lightbox = document.querySelector('.study-lightbox');
+      lightbox.querySelector('[data-lightbox-close]').setAttribute('aria-label','Cerrar imagen');
       const loadedCovers = new Map(), loadedOpeningArt = new Map();
       let addressReady = false, handlingHistory = false, activeAboutTab = 'opening', mobileMenuOpen = false;
       let aboutJourneyAPI = null, aboutEntryId = null, aboutEntrySequence = 0;
@@ -492,7 +495,7 @@
       // Widen the support; the original 4:5 cover stays centered at its native ratio.
       const coverWidth = config.size * .80, coverHeight = config.size * .60;
       let enteredAt = Infinity, infoSequence = null, pageName = '', lastFocus = null, openingToken = 0, pageVideoObserver = null;
-      let clearCaseJourney = null, clearPageExtras = null, activeProjectTransition = null, activeArchiveEntry = null;
+      let clearCaseJourney = null, clearPageExtras = null, activeProjectTransition = null;
       let homeEntranceSeen = false;
       try { homeEntranceSeen = sessionStorage.getItem('portfolio.home-entrance') === 'seen'; } catch {}
       function rememberHomeEntrance() {
@@ -507,16 +510,16 @@
       let mobileSequence = 0;
       function syncMobileShell() {
         document.querySelector('.study-skip-link').href=pageName?'#portfolio-reader':'#portfolio-main';
-        const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad || activeArchiveEntry) || document.body.hasAttribute('data-loop-arriving');
+        const modal = mobileMenuOpen && smallScreen.matches, loading = Boolean(activeSectionLoad) || document.body.hasAttribute('data-loop-arriving');
         document.querySelector('.nav-controls').inert = loading || Boolean(pageName) || Boolean(activeProjectTransition);
         stage.setAttribute('aria-busy', String(loading || Boolean(activeProjectTransition)));
-        menuPanel.inert = loading || smallScreen.matches && !modal;
+        menuPanel.inert = false;
         menuToggle.inert = loading || modal || Boolean(activeProjectTransition) || document.body.classList.contains('study-loading');
-        document.querySelector('.study-heading').inert = loading || modal;
+        document.querySelector('.study-heading').inert = false;
         mobileCaption.inert = loading || modal || Boolean(pageName) || Boolean(activeProjectTransition);
         stage.inert = loading || modal || Boolean(pageName) || Boolean(activeProjectTransition) || document.body.classList.contains('study-loading');
         page.inert = loading || modal || Boolean(activeProjectTransition);
-        navigation.inert = loading || !modal && (pageName === 'project' || Boolean(activeProjectTransition));
+        navigation.inert = false;
         index.inert = loading || !modal && (Boolean(pageName) || Boolean(activeProjectTransition));
         caseNavigation.inert = loading || modal || Boolean(activeProjectTransition);
         menuToggle.setAttribute('aria-expanded', String(modal));
@@ -524,7 +527,7 @@
       }
       let menuAnimation = null;
       function setMobileMenu(open, restoreFocus = true) {
-        if (open && (activeSectionLoad || activeArchiveEntry || document.body.hasAttribute('data-loop-arriving'))) return;
+        if (open && (activeSectionLoad || document.body.hasAttribute('data-loop-arriving'))) return;
         const wasOpen = mobileMenuOpen;
         if (!open && wasOpen && restoreFocus && !preference.matches) {
           if (menuAnimation?.playState==='running' && menuAnimation.id==='menu-close') return;
@@ -1116,6 +1119,11 @@
         state.index = (state.index + direction + state.items.length) % state.items.length;
         return showArchiveCarousel(direction);
       }
+      const persistentHeader = [document.querySelector('.study-heading'), navigation];
+      const headerPlaces = persistentHeader.map(node => { const marker=document.createComment('persistent-header');node.before(marker);return marker; });
+      function portalHeaderToViewer() { persistentHeader.forEach(node => lightbox.append(node)); }
+      function restorePersistentHeader() { persistentHeader.forEach((node,i) => headerPlaces[i].after(node)); }
+      function closeLightboxImmediately() { if(lightbox.open)lightbox.close();restorePersistentHeader(); }
       function fitLightbox() {
         const image = lightbox.querySelector('img'); if (!image.naturalWidth) return;
         const caption = lightbox.querySelector('.study-lightbox-caption');
@@ -1124,6 +1132,7 @@
         let horizontalSpace = smallScreen.matches ? 32 : 80;
         const previous = lightbox.querySelector('.archive-viewer__nav--previous'), next = lightbox.querySelector('.archive-viewer__nav--next');
         const mobileArchive = archiveCarousel && innerWidth <= 700;
+        verticalSpace = Math.max(verticalSpace, (parseFloat(getComputedStyle(document.body).getPropertyValue('--section-safe-top')) || 88) + (mobileArchive ? 110 : 64));
         if (mobileArchive) horizontalSpace = 32;
         else if (archiveCarousel && previous && next) horizontalSpace = Math.max(horizontalSpace, 2 * Math.max(previous.getBoundingClientRect().right + 12, innerWidth - next.getBoundingClientRect().left + 12));
         const ratio = Math.max(0, Math.min(1 / (devicePixelRatio || 1), (innerWidth - horizontalSpace) / image.naturalWidth, (innerHeight - verticalSpace) / image.naturalHeight));
@@ -1149,8 +1158,7 @@
         lightbox.removeAttribute('data-closing'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
         if (removingFocusedError) (lightbox.querySelector('.archive-viewer__nav--next') || lightbox.querySelector('[data-lightbox-close]')).focus({ preventScroll: true });
         if (!retaining) { image.style.visibility = 'hidden'; image.removeAttribute('src'); image.alt = alt || ''; image.classList.toggle('is-monochrome', monochrome); }
-        if (fresh) lightbox.showModal(); syncCaseVideos();
-        if (fresh && !preference.matches) lightboxAnimation = lightbox.animate([{ opacity: 0 },{ opacity: 1 }],{ duration: 120, easing: 'ease-out' });
+        if (fresh) { portalHeaderToViewer();lightbox.showModal(); } syncCaseVideos();
         lightbox.setAttribute('aria-busy','true');
         lightboxTimer = setTimeout(() => {
           if (request !== lightboxRequest || !lightbox.open || retaining) return;
@@ -1185,13 +1193,14 @@
         if (!lightbox.open || lightbox.hasAttribute('data-closing')) return;
         const request = ++lightboxRequest; clearTimeout(lightboxTimer); lightbox.setAttribute('data-closing',''); lightboxAnimation?.cancel(); lightboxImageAnimation?.cancel();
         if (!preference.matches) {
-          lightboxAnimation = lightbox.animate([{ opacity: 1 },{ opacity: 0 }],{ duration: 90, easing: 'ease-out', fill: 'both' });
+          lightboxAnimation = lightbox.querySelector('img').animate([{ opacity: 1 },{ opacity: 0 }],{ duration: 90, easing: 'ease-out', fill: 'both' });
           await lightboxAnimation.finished.catch(() => {});
         }
-        if (request === lightboxRequest && lightbox.open) lightbox.close();
+        if (request === lightboxRequest && lightbox.open) closeLightboxImmediately();
       }
       lightbox.addEventListener('cancel', event => { event.preventDefault(); closeLightbox(); });
       lightbox.addEventListener('close', () => {
+        restorePersistentHeader();
         lightboxRequest += 1; clearTimeout(lightboxTimer); lightboxAnimation?.cancel(); lightboxAnimation = null; lightboxImageAnimation?.cancel(); lightboxImageAnimation = null;
         lightbox.removeAttribute('data-closing'); lightbox.removeAttribute('aria-busy'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
         const carousel = archiveCarousel;
@@ -1218,7 +1227,7 @@
       let sectionLoadSequence = 0;
 
       function sectionSurface(kind) {
-        return kind === 'about' ? '#ededed' : kind === 'contact' ? '#111111' : '#ffffff';
+        return kind === 'about' ? '#ededed' : '#ffffff';
       }
 
       function sectionLoadInk(surface) {
@@ -1235,7 +1244,7 @@
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
-        const sources = [...document.querySelectorAll('.study-stage,.study-heading,.study-navigation,.gooey-header,.study-projects,.study-colophon,.study-bottom-field,.study-home-guide,.study-menu-toggle,.study-menu-panel,.study-mobile-caption,.nav-controls,.focus-meta,.study-page,.study-page-close')]
+        const sources = [...document.querySelectorAll('.study-stage,.study-projects,.study-colophon,.study-home-guide,.study-mobile-caption,.nav-controls,.focus-meta,.study-case-navigation,.study-page')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources), maskIds = new Map();
         const maskPrefix = `space-copy-${++snapshotSequence}-`;
@@ -1269,7 +1278,8 @@
 
       function beginSectionLoad(options = {}) {
         cancelSectionLoad(activeSectionLoad, 'superseded');
-        const aboutSpace = options.key === 'about' || options.effect === 'about-space';
+        const flowing = options.effect === 'section-flow';
+        const aboutSpace = flowing;
         const snapshot = aboutSpace ? snapshotSectionSource() : null;
         const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = aboutSpace ? 0 : requestedRunner ? 1000 : 0 } = options;
         const runner = aboutSpace ? false : requestedRunner;
@@ -1282,7 +1292,7 @@
         if (live && !preference.matches) document.body.dataset.sectionUnderlay = '';
         node.dataset.direction = returning ? 'return' : 'forward';
         node.dataset.runner = String(runner);
-        if (aboutSpace) node.dataset.effect = 'about-space';
+        if (flowing) node.dataset.effect = 'section-flow';
         if (snapshot) { node.dataset.snapshot = ''; node.append(snapshot); }
         node.dataset.sectionLoad = key; node.dataset.phase = 'loading';
         node.setAttribute('role', 'status'); node.setAttribute('aria-live', 'polite');
@@ -1404,173 +1414,160 @@
         actions.querySelector('button')?.focus({ preventScroll: true });
       }
 
-      async function playAboutSpace(state) {
+      // Four rooms on one horizontal axis. Only their visible contents travel;
+      // the native header remains interactive above this stationary canvas.
+      async function playSectionFlow(state) {
         if (!state.snapshot || preference.matches) return state.current();
-        // Finish decoded media's local loading fade behind the outgoing frame.
-        if (pageName === 'about') page.querySelectorAll('img').forEach(image => image.getAnimations().forEach(animation => animation.finish()));
         const destination = snapshotSectionSource();
         if (!destination) return state.current();
-        const group = snapshot => {
-          const scene = el('div', 'about-space-scene'), chrome = el('div', 'about-space-chrome');
-          for (const node of [...snapshot.children]) {
-            (node.matches('.study-stage,.study-page,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
-          }
-          const controls = scene.querySelector('.about-model-controls');
-          if (controls) {
-            if (controls.closest('.about-journey--linear')) chrome.classList.add('about-journey--linear');
-            chrome.append(controls);
-          }
-          snapshot.append(scene, chrome); return chrome;
-        };
-        const outgoingChrome = group(state.snapshot), incomingChrome = group(destination);
-        state.snapshot.classList.add('about-space-screen', 'about-space-screen--outgoing');
-        destination.classList.add('about-space-screen', 'about-space-screen--incoming');
-        const backdrop = el('div', 'about-space-backdrop'); state.node.prepend(backdrop);
-        state.node.append(destination); state.snapshot.restoreScroll(); destination.restoreScroll();
-        state.spaceDestination = destination;
-        const returning = Boolean(state.options.returning), total = 1120, commands = 160;
-        const home = returning ? destination : state.snapshot, about = returning ? state.snapshot : destination;
-        const homeChrome = returning ? incomingChrome : outgoingChrome, aboutChrome = returning ? outgoingChrome : incomingChrome;
-        const linearAbout=Boolean(about.querySelector('.about-journey--linear'));
-        const painted = node => {
+        state.node.append(destination); destination.restoreScroll(); state.snapshot.restoreScroll();
+        state.snapshot.classList.add('section-flow-screen'); destination.classList.add('section-flow-screen');
+        destination.style.zIndex = '3';
+        const backdrop = el('div', 'section-flow-backdrop'); state.node.prepend(backdrop);
+        const selectors = [
+          '.study-plane','.focus-meta','.nav-controls',
+          '.poster-piece','.poster-tools','.poster-wall__empty',
+          '.study-contact > p','.study-contact [data-form-step] > *','.study-form-actions',
+          '.about-model-portrait','.about-model-copy > *','.about-model-scroll-hint',
+          '.about-model-scene-heading','.about-model-story-image','.about-model-story-line',
+          '.about-model-statement-inner > *','.about-model-discipline-item','.about-model-project',
+          '.about-model-gallery-copy','.about-model-piece','.about-model-tastes-heading',
+          '.about-model-credential-intro > *','.about-model-row','.about-model-ending-copy > *',
+          '.about-model-progress','.about-model-navigation',
+          '.case-cover','.case-top-tags','.case-piece','.case-palette__chip','.case-type-sheet','.case-description',
+          '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-page-close','.study-case-navigation button'
+        ].join(',');
+        const visibleRect = (node, screen) => {
           const rect = node.getBoundingClientRect();
-          if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth) return false;
-          for (let parent = node; parent && parent !== state.node; parent = parent.parentElement) {
-            const style = getComputedStyle(parent);
-            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < .01) return false;
-          }
-          return true;
-        };
-        const collect = (root, selector) => [...root.querySelectorAll(selector)].filter(painted)
-          .filter((node, i, nodes) => !nodes.some(parent => parent !== node && parent.contains(node)));
-        const homePieces = collect(home, home.querySelector('.study-stage') ? '.study-plane,.focus-meta' : '.study-contact > p,.study-contact [data-form-step] > *,.study-form-actions');
-        // Freeze only the portion each rail piece currently paints. Its own crop
-        // travels with it, so a shared reading window cannot slice the departure.
-        const railSelector = '.about-model-discipline-item,.about-model-project,.about-model-gallery-copy,.about-model-piece';
-        const clippedRect = node => {
-          const rect = node.getBoundingClientRect();
-          const clip = { left: Math.max(0, rect.left), top: Math.max(0, rect.top), right: Math.min(innerWidth, rect.right), bottom: Math.min(innerHeight, rect.bottom) };
-          const intersect = (box, x = true, y = true) => {
-            if (x) { clip.left = Math.max(clip.left, box.left); clip.right = Math.min(clip.right, box.right); }
-            if (y) { clip.top = Math.max(clip.top, box.top); clip.bottom = Math.min(clip.bottom, box.bottom); }
+          const clip = {left:Math.max(0,rect.left),top:Math.max(0,rect.top),right:Math.min(innerWidth,rect.right),bottom:Math.min(innerHeight,rect.bottom)};
+          const intersect = (box,x=true,y=true) => {
+            if(x){clip.left=Math.max(clip.left,box.left);clip.right=Math.min(clip.right,box.right);}
+            if(y){clip.top=Math.max(clip.top,box.top);clip.bottom=Math.min(clip.bottom,box.bottom);}
           };
-          for (let parent = node; parent && parent !== about; parent = parent.parentElement) {
-            const style = getComputedStyle(parent), bounds = parent.getBoundingClientRect();
-            if (parent !== node) intersect(bounds, /hidden|clip|auto|scroll/.test(style.overflowX), /hidden|clip|auto|scroll/.test(style.overflowY));
-            const inset = /^inset\(([^)]+)\)$/.exec(style.clipPath);
-            if (inset) {
-              const values = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
-              const edges = [values[0], values[1] || values[0], values[2] || values[0], values[3] || values[1] || values[0]];
-              const length = (value, size) => Number.parseFloat(value) * (value.endsWith('%') ? size / 100 : 1) || 0;
-              intersect({ top: bounds.top + length(edges[0], bounds.height), right: bounds.right - length(edges[1], bounds.width), bottom: bounds.bottom - length(edges[2], bounds.height), left: bounds.left + length(edges[3], bounds.width) });
+          let viewportFixed=false;
+          for(let parent=node;parent&&parent!==screen;parent=parent.parentElement){
+            const style=getComputedStyle(parent),bounds=parent.getBoundingClientRect();
+            if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)<.01)return null;
+            if(style.position==='fixed')viewportFixed=true;
+            if(parent!==node&&!viewportFixed)intersect(bounds,/hidden|clip|auto|scroll/.test(style.overflowX),/hidden|clip|auto|scroll/.test(style.overflowY));
+            const inset=/^inset\(([^)]+)\)$/.exec(style.clipPath);
+            if(inset){
+              const values=inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
+              const edges=[values[0],values[1]||values[0],values[2]||values[0],values[3]||values[1]||values[0]];
+              const length=(value,size)=>(parseFloat(value)||0)*(value.endsWith('%')?size/100:1);
+              intersect({top:bounds.top+length(edges[0],bounds.height),right:bounds.right-length(edges[1],bounds.width),bottom:bounds.bottom-length(edges[2],bounds.height),left:bounds.left+length(edges[3],bounds.width)});
             }
-            if (clip.right <= clip.left || clip.bottom <= clip.top) return null;
           }
-          return { ...clip, width: clip.right - clip.left, height: clip.bottom - clip.top };
-        };
-        const aboutSelector=`.about-model-portrait,.about-model-copy > *,.about-model-scroll-hint,.about-model-scene-heading,.about-model-story-image,.about-model-story-line,.about-model-statement-inner > *,${railSelector},.about-model-tastes-heading,.about-model-credential-intro > *,.about-model-row,.about-model-ending-copy > *`;
-        const railPieces = [...new Set([...about.querySelectorAll(railSelector),...(linearAbout?collect(about,aboutSelector):[])])], crops = new Map();
-        for (const node of railPieces) if (painted(node)) {
-          const crop = clippedRect(node);
-          if (crop && crop.width > .5 && crop.height > .5) { crop.sourceRect = node.getBoundingClientRect().toJSON(); crops.set(node, crop); }
-        }
-        // Removing a flex/grid child can move its buffered siblings. Hide those
-        // before lifting painted pieces out of the frozen layout.
-        railPieces.filter(node => !crops.has(node)).forEach(node => node.style.setProperty('opacity', '0', 'important'));
-        const lift = node => {
-          if (!crops.has(node)) return node;
-          const crop = crops.get(node), rect = crop.sourceRect;
-          // Keep the original rail and rasterization context. Each piece owns
-          // the intersection it painted before its shared windows are released.
-          const inset = [crop.top - rect.top, rect.right - crop.right, rect.bottom - crop.bottom, crop.left - rect.left].map(value => Math.max(0, value) + 'px');
-          node.style.setProperty('clip-path', `inset(${inset.join(' ')})`, 'important');
-          node.classList.add('about-space-piece');
-          node.dataset.spaceChapter = node.closest('.about-model-scene').dataset.aboutChapter;
-          return node;
-        };
-        const aboutPieces = collect(about,aboutSelector).map(lift);
-        const descriptors = [];
-        const descriptor = (node, frames, duration, delay = 0, easing = 'cubic-bezier(.22,.61,.36,1)') => {
-          // Release only animated properties; every existing matrix/clip/rail pose stays frozen.
-          for (const key of new Set(frames.flatMap(frame => Object.keys(frame)))) {
-            if (key === 'translate' || key === 'opacity') node.style.removeProperty(key);
-            if (key === 'backgroundColor') { node.style.removeProperty('background'); node.style.removeProperty('background-color'); }
+          // Sticky About scenes and gallery groups cover their predecessors.
+          // Preserve that painted portion when their shared backgrounds disappear.
+          if(!node.closest('.about-journey--linear'))for(const layer of [node.closest('.about-model-scene'),node.closest('.about-model-gallery-group')]){
+            if(!layer)continue;
+            for(let next=layer.nextElementSibling;next;next=next.nextElementSibling){
+              if(!next.matches('.about-model-scene,.about-model-gallery-group'))continue;
+              const style=getComputedStyle(next),box=next.getBoundingClientRect();
+              if(style.visibility!=='hidden'&&Number(style.opacity)>.99&&box.left<=clip.left&&box.right>=clip.right)clip.bottom=Math.min(clip.bottom,box.top);
+            }
           }
-          descriptors.push({ node, frames, duration, delay, easing });
+          return clip.right>clip.left+.5&&clip.bottom>clip.top+.5?{rect,clip}:null;
         };
-        const baseline = node => {
-          const value = getComputedStyle(node).translate;
-          const values = value === 'none' ? [0, 0] : value.split(' ').map(value => Number.parseFloat(value) || 0);
-          return { x: values[0], y: values[1] || 0, opacity: Number(getComputedStyle(node).opacity) };
-        };
-        const homeDistance = innerHeight + 32 - Math.min(0, ...homePieces.map(node => node.getBoundingClientRect().top));
-        homePieces.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).forEach((node, index) => {
-          const base = baseline(node); node.dataset.spacePart = 'project';
-          descriptor(node, [{ translate: `${base.x}px ${base.y}px` }, { translate: `${base.x}px ${base.y + homeDistance}px` }], 720, Math.min(index, 6) * 18);
-        });
-        // Copy settles close to its final reading position while the portrait travels from above.
-        aboutPieces.forEach((node, index) => {
-          const base = baseline(node), rect = node.getBoundingClientRect();
-          const portrait = node.matches('.about-model-portrait'), hint = node.matches('.about-model-scroll-hint');
-          const text = Boolean(node.closest('.about-model-copy'));
-          const distance = hint ? 16 : text ? 36 : Math.max(32, rect.bottom + 32);
-          const duration = hint ? 160 : portrait ? 800 : text ? 620 : 720;
-          const delay = hint ? 850 : portrait ? 100 : text ? 180 + index * 26 : 180 + Math.min(index, 6) * 4;
-          node.dataset.spacePart = portrait ? 'portrait' : hint ? 'hint' : text ? 'copy' : 'content';
-          const offset = { translate: `${base.x - (text ? 18 : 0)}px ${base.y - distance}px` };
-          descriptor(node, [
-            { ...offset, opacity: 0, offset: 0 },
-            { opacity: 0, offset: portrait ? .15 : .55 },
-            { translate: `${base.x}px ${base.y}px`, opacity: base.opacity, offset: 1 }
-          ], duration, delay);
-        });
-        // One stationary neutral field replaces the travelling opaque page.
-        home.querySelectorAll('.study-page').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
-        about.querySelectorAll('.study-page').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
-        const scenes = collect(about, '.about-model-scene');
-        // Retire lower painted layers before an upper opaque surface becomes transparent.
-        // Otherwise old intro/gallery text can shine through the departing next chapter.
-        const overlappingGroups = collect(about, '.about-model-gallery-group');
-        for (const node of linearAbout?[]:[...scenes.slice(0, -1), ...overlappingGroups.slice(0, -1)]) {
-          const opacity = baseline(node).opacity;
-          descriptor(node, [{ opacity: 0 }, { opacity }], 200, total - 200);
-        }
-        // The shared neutral field owns the background. Empty rail groups must
-        // not leave rectangular paper surfaces behind their lifted photographs.
-        about.querySelectorAll('.about-model-scene,.about-model-gallery-group,.about-model-project,.about-model-caption').forEach(node => node.style.setProperty('background', 'transparent', 'important'));
-        // Piece crops now travel independently of their former reading windows.
-        about.querySelectorAll('.about-model-scene,.about-model-discipline-window,.about-model-work-window,.about-model-gallery,.about-model-gallery-group').forEach(node => {
-          node.style.setProperty('overflow', 'visible', 'important');
-          if (node.matches('.about-model-discipline-window')) node.style.setProperty('clip-path', 'none', 'important');
-        });
-        descriptor(backdrop, [{ backgroundColor: '#fff' }, { backgroundColor: '#ededed' }], total, 0, 'linear');
-        descriptor(homeChrome, [{ opacity: 1 }, { opacity: 0 }], commands, 0);
-        descriptor(aboutChrome, [{ opacity: 0 }, { opacity: 1 }], commands, total - commands);
-        const startTime = document.timeline.currentTime;
-        const finish = () => state.animations.forEach(animation => { try { animation.finish(); } catch {} });
-        window.addEventListener('resize', finish, { signal: state.signal });
-        preference.addEventListener('change', finish, { signal: state.signal });
-        const results = await Promise.all(descriptors.map(({ node, frames, duration, delay, easing }) => {
-          const reverseFrames = frames.map(frame => ({ ...frame, ...(frame.offset == null ? {} : { offset: 1 - frame.offset }) })).reverse();
-          const reverseEase = easing === 'linear' ? easing : 'cubic-bezier(.64,0,.78,.39)';
-          const actualDelay = returning ? total - delay - duration : delay;
-          const animation = node.animate(returning ? reverseFrames : frames, {
-            duration, delay: actualDelay, endDelay: total - actualDelay - duration,
-            easing: returning ? reverseEase : easing, fill: 'both'
+        const prepareScreen = screen => {
+          const candidates=[...screen.querySelectorAll(selectors)];
+          const pieces=candidates.filter(node=>!candidates.some(parent=>parent!==node&&parent.contains(node)));
+          // Measure all crops before releasing any shared reading window.
+          const measured=pieces.map(node=>({node,visible:visibleRect(node,screen)}));
+          for(const {node,visible} of measured){
+            if(!visible){node.style.setProperty('opacity','0','important');continue;}
+            const {rect,clip}=visible;
+            if(!node.matches('.study-plane')){
+              const inset=[clip.top-rect.top,rect.right-clip.right,rect.bottom-clip.bottom,clip.left-rect.left].map(n=>Math.max(0,n)+'px');
+              node.style.setProperty('clip-path',`inset(${inset.join(' ')})`,'important');
+            }
+          }
+          const fields=new Set();
+          for(const {node} of measured)for(let parent=node.parentElement;parent&&parent!==screen;parent=parent.parentElement)if(!candidates.includes(parent))fields.add(parent);
+          fields.forEach(node=>node.style.setProperty('background','transparent','important'));
+          screen.querySelectorAll('.study-page,.about-journey,.about-model-stage,.about-model-scene,.about-model-gallery-group,.about-model-project,.about-model-caption,.case-presentation,.case-sequence,.case-exhibit,.case-asset-grid,.case-summary,.case-feature,.case-backdrop,.case-palette').forEach(node=>node.style.setProperty('background','transparent','important'));
+          screen.querySelectorAll('[data-page-content],.about-model-stage,.about-model-scene,.about-model-discipline-window,.about-model-work-window,.about-model-gallery,.about-model-gallery-group').forEach(node=>{
+            node.style.setProperty('overflow','visible','important');
+            if(node.matches('.about-model-discipline-window'))node.style.setProperty('clip-path','none','important');
           });
-          animation.startTime = startTime; state.animations.add(animation);
-          return animation.finished.then(() => state.current(), () => false);
+          return measured.filter(item=>item.visible).sort((a,b)=>a.visible.rect.top-b.visible.rect.top||a.visible.rect.left-b.visible.rect.left);
+        };
+        const outgoing=prepareScreen(state.snapshot),incoming=prepareScreen(destination);
+        const descriptors=[],direction=state.options.flowDirection||1,total=1120;
+        const add = (node,frames,duration,delay=0) => {
+          node.style.removeProperty('translate');node.style.removeProperty('opacity');node.dataset.spacePart='flow';
+          descriptors.push({node,frames,duration,delay});
+        };
+        const travel = (pieces,entering) => pieces.forEach(({node,visible},i)=>{
+          const style=getComputedStyle(node),parts=style.translate==='none'?[0,0]:style.translate.split(' ').map(parseFloat);
+          const x=parts[0]||0,y=parts[1]||0,opacity=Number(style.opacity);
+          const sign=entering?direction:-direction;
+          const distance=(sign>0?innerWidth-visible.rect.left:visible.rect.right)+Math.max(80,innerWidth*.10);
+          const displaced=`${x+sign*distance}px ${y}px`,rest=`${x}px ${y}px`;
+          const duration=760+(i%4)*70,delay=(i%5)*22+(entering?70:0);
+          add(node,entering?[{translate:displaced,opacity:0},{opacity,offset:.22},{translate:rest,opacity}]:[{translate:rest,opacity},{opacity,offset:.72},{translate:displaced,opacity:0}],duration,delay);
+        });
+        travel(outgoing,false);travel(incoming,true);
+        backdrop.style.background=state.options.fromSurface||'#fff';
+        const background=backdrop.animate([{backgroundColor:state.options.fromSurface||'#fff'},{backgroundColor:state.options.surface||'#fff'}],{duration:total,fill:'both'});
+        state.animations.add(background);
+        const start=document.timeline.currentTime;
+        const settle=()=>state.animations.forEach(animation=>{try{animation.finish();}catch{}});
+        window.addEventListener('resize',settle,{signal:state.signal});preference.addEventListener('change',settle,{signal:state.signal});
+        const results=await Promise.all(descriptors.map(({node,frames,duration,delay})=>{
+          const animation=node.animate(frames,{duration,delay,endDelay:total-duration-delay,easing:'cubic-bezier(.26,.65,.22,1)',fill:'both'});
+          animation.startTime=start;state.animations.add(animation);
+          return animation.finished.then(()=>state.current(),()=>false);
         }));
-        if (!results.every(Boolean) || !state.current()) return false;
-        if (state.spaceReversed) {
-          closePageImmediately(true, null, state);
-          if (Number.isFinite(state.spaceHomePosition)) {
-            position = state.spaceHomePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
+        return state.current()&&results.every(Boolean);
+      }
+
+      let flowIntent = null, flowTask = null;
+      const sectionOrder = { about:0, projects:1, contact:2, posters:3 };
+      const sectionLocations = new Map();
+      function navigateSection(requested, options = {}) {
+        if(lightbox.open)closeLightboxImmediately();
+        const kind = ['about','contact','posters'].includes(requested) ? requested : 'projects';
+        flowIntent = {kind,options};
+        if(flowTask)return flowTask;
+        flowTask = (async()=>{
+          while(flowIntent){
+            const intent=flowIntent;flowIntent=null;
+            const from=['about','contact','posters'].includes(pageName)?pageName:'projects';
+            if(intent.kind===from&&pageName!=='project'&&!intent.options.force){
+              if(intent.options.restoration)restoreAboutPosition(intent.options.restoration);
+              if(Number.isFinite(intent.options.scrollTop)&&pageName!=='about')page.scrollTop=intent.options.scrollTop;
+              if(Number.isFinite(intent.options.position)&&!pageName){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
+              activeMenu(intent.kind);continue;
+            }
+            if(activeProjectTransition)finishProjectTransition(activeProjectTransition,false);
+            cancelCoverWait();cancelPanelAnimation();
+            sectionLocations.set(from,{scrollTop:page.scrollTop,...(captureAboutPosition()||{})});
+            const load=beginSectionLoad({key:intent.kind,label:{about:'About',projects:'Proyectos',contact:'Contacto',posters:'Archivo'}[intent.kind],effect:'section-flow',
+              surface:intent.kind==='about'?'#ededed':'#fff',fromSurface:from==='about'?'#ededed':'#fff',flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
+              live:true,runner:false,minimum:0,onCancel:()=>{}});
+            syncSectionLoading();
+            load.done=finishSectionLoad(load,{prepare:async()=>{
+              const saved=intent.options.restoration||sectionLocations.get(intent.kind);
+              if(intent.kind==='projects'){
+                closePageImmediately(true,null,load);
+                if(Number.isFinite(intent.options.position)){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
+              }else if(intent.options.render)await intent.options.render();
+              else if(intent.kind==='about')await openAbout(intent.options.tab||'opening',true,saved);
+              else if(intent.kind==='contact')openContact(true);
+              else openArchive('posters',true);
+              if(pageName&&pageName!=='about'){const scroll=Number.isFinite(intent.options.scrollTop)?intent.options.scrollTop:saved?.scrollTop;if(Number.isFinite(scroll))page.scrollTop=scroll;}
+              syncSectionLoading();
+              await new Promise(resolve=>requestAnimationFrame(resolve));
+              const images=[...page.querySelectorAll('img')].filter(image=>{const r=image.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
+              await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,1600)),load.aborted]);
+            },retry:()=>navigateSection(intent.kind,{...intent.options,force:true})});
+            await load.done;syncSectionLoading();activeMenu(pageName);
+            if(!flowIntent&&document.activeElement===document.body)(pageName?page:stage).focus({preventScroll:true});
           }
-          cancelSectionLoad(state, 'about-reversed'); syncSectionLoading(); stage.focus({ preventScroll: true });
-          return false;
-        }
-        return true;
+        })().finally(()=>{flowTask=null;syncSectionLoading();});
+        return flowTask;
       }
 
       async function finishSectionLoad(state, options = {}) {
@@ -1584,7 +1581,7 @@
           if (!await state.entered || !state.current()) return false;
           // Keep the outgoing view intact until the moving color fully covers it.
           state.node.style.setProperty('--section-load-base', state.key === 'about' ? '#ededed' : state.options.surface || '#fff');
-          if (state.node.dataset.effect !== 'about-space') delete document.body.dataset.sectionUnderlay;
+          if (state.node.dataset.effect !== 'section-flow') delete document.body.dataset.sectionUnderlay;
           if (typeof prepare === 'function') await prepare(state.signal);
           if (state.current()) { state.progress = 1; state.workReady = true; }
           return state.current();
@@ -1607,8 +1604,9 @@
           state.phase = 'leaving'; state.node.dataset.phase = 'leaving'; state.node.setAttribute('aria-busy', 'false');
           onReveal?.();
           let results;
-          if (state.node.dataset.effect === 'about-space') {
-            results = [await playAboutSpace(state)];
+          if (state.node.dataset.effect === 'section-flow') {
+            results = [await playSectionFlow(state)];
+
           } else {
             const horizontal = state.options.live && !preference.matches;
             const vertical = !horizontal && !state.options.returning && (exit === 'curtain' || exit === 'return');
@@ -1717,18 +1715,7 @@
           syncSectionLoading();
         }
       }
-      async function loadPanel(kind, render) {
-        cancelArchiveEntry();
-        const surface = sectionSurface(kind);
-        const load = beginSectionLoad({ key: kind, label: kind === 'about' ? 'Sobre mí' : kind === 'posters' ? 'Archivo' : 'Contacto', surface, live: true,
-          entrance: pageName ? 'fade' : 'curtain', onCancel: closePageImmediately });
-        setMobileMenu(false, false); syncSectionLoading(); load.node.tabIndex = -1; load.node.focus({ preventScroll: true });
-        try {
-          load.done = finishSectionLoad(load, { prepare: async () => { await render(); syncSectionLoading(); }, exit: 'curtain', retry: () => loadPanel(kind, render) });
-          const opened = await load.done;
-          if (opened) page.focus({ preventScroll: true });
-        } finally { syncSectionLoading(); }
-      }
+      function loadPanel(kind, render) { return navigateSection(kind, { render }); }
       async function prepare() {
         if (startupPreparing) return;
         startupPreparing = true;
@@ -1748,13 +1735,13 @@
           document.querySelector('.study-loader')?.remove();
           try {
             enteredAt = performance.now(); document.body.classList.remove('study-loading');
-            await openArchiveEntry({ skipPush: true });
+            openArchive('posters', true);
             addressReady = true; rememberPageAddress();
           } finally { startupPreparing = false; stage.removeAttribute('aria-busy'); syncSectionLoading(); }
           return;
         }
         const surface = item?.surface || sectionSurface(route.view);
-        const load = beginSectionLoad({ key: item?.slug || route.view || 'home', label: item?.title || (route.view === 'about' ? 'Sobre mí' : route.view === 'contact' ? 'Contacto' : route.view==='posters'?'Archivo':'Proyectos'), surface, runner: Boolean(route.view),
+        const load = beginSectionLoad({ key: item?.slug || route.view || 'home', label: item?.title || (route.view === 'about' ? 'Sobre mí' : route.view === 'contact' ? 'Contacto' : route.view==='posters'?'Archivo':'Proyectos'), surface, effect:'section-flow', runner:false, minimum:0,
           onCancel: () => { startupPreparing = false; document.body.classList.remove('study-loading'); enteredAt = performance.now(); closePageImmediately(); addressReady = true; measure(); syncSectionLoading(); }
         });
         document.querySelector('.study-loader')?.remove();
@@ -1825,64 +1812,15 @@
       function revealPanel(kind) {
         const version = panelVersion;
         requestAnimationFrame(() => {
-          if (pageName !== kind || version !== panelVersion || preference.matches || activeSectionLoad || activeArchiveEntry || kind === 'posters') return;
+          if (pageName !== kind || version !== panelVersion || preference.matches || activeSectionLoad || kind === 'posters') return;
           const animation = page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); panelAnimation = animation;
           animation.finished.then(() => { if (panelAnimation === animation) panelAnimation = null; }).catch(() => {});
         });
       }
-      async function closeAboutView({ homePosition } = {}) {
-        const active = activeSectionLoad;
-        if (active?.node.dataset.effect === 'about-space') {
-          if (active.options.returning || active.spaceReversed) return active.done;
-          if (active.phase === 'leaving' && active.animations.size) {
-            active.spaceReversed = true; active.spaceHomePosition = homePosition;
-            active.animations.forEach(animation => animation.reverse());
-            return active.done;
-          }
-          cancelSectionLoad(active, 'about-close'); closePageImmediately(true);
-          if (Number.isFinite(homePosition)) { position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw(); }
-          return;
-        }
-        if (pageName !== 'about') return;
-        cancelPanelAnimation();
-        const load = beginSectionLoad({ key: 'home', label: 'Proyectos', effect: 'about-space',
-          surface: '#fff', returning: true, live: true, runner: false, minimum: 0, onCancel: closePageImmediately });
-        syncSectionLoading(); load.node.tabIndex = -1; load.node.focus({ preventScroll: true });
-        load.done = finishSectionLoad(load, { prepare: () => {
-          closePageImmediately(true, null, load);
-          if (Number.isFinite(homePosition)) {
-            position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
-          }
-          document.body.dataset.sectionRevealing = 'home';
-        }});
-        try { await load.done; }
-        finally { syncSectionLoading(); if (!pageName) stage.focus({ preventScroll: true }); }
-      }
       async function closePage() {
-        if (activeArchiveEntry || pageName === 'posters') {
-          await closeArchiveEntry(); return;
-        }
-        if (activeSectionLoad?.node.dataset.effect === 'about-space' || pageName === 'about') {
-          await closeAboutView(); return;
-        }
+        if (pageName !== 'project' || activeSectionLoad?.node.dataset.effect === 'section-flow') return navigateSection('projects');
         cancelCoverWait();
-        if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'close'); closePageImmediately(); return; }
-        if (activeProjectTransition || !pageName || preference.matches || panelAnimation) { closePageImmediately(); return; }
-        if (pageName !== 'project') {
-          const surface = sectionSurface(pageName);
-          const load = beginSectionLoad({ key: 'home', label: 'Proyectos', surface, returning: true, live: true, onCancel: closePageImmediately });
-          syncSectionLoading();
-          try {
-            await finishSectionLoad(load, {
-              prepare: () => {
-                closePageImmediately(true, null, load);
-                document.body.dataset.sectionRevealing = 'home';
-              }, exit: 'return'
-            });
-            stage.focus({ preventScroll: true });
-          } finally { syncSectionLoading(); }
-          return;
-        }
+        if (activeProjectTransition || preference.matches || panelAnimation) { closePageImmediately(); return; }
         const id = Number(page.dataset.projectId), item = catalogue[id];
         if (!item) { closePageImmediately(); return; }
         const sequence = Math.round((position-id)/catalogue.length)*catalogue.length+id;
@@ -2019,74 +1957,27 @@
       let historyVersion = 0;
       async function restorePageAddress(state) {
         if (!addressReady) return;
-        // popstate already exposes the destination entry: preserve the departing About in memory.
         captureAboutPosition(); cancelAboutHistoryWrite();
         const route = readPageAddress(), version = ++historyVersion;
-        const savedAbout = route.view === 'about' ? aboutHistoryRecord(state) : null;
         handlingHistory = true;
-        const wasArchiveEntering = Boolean(activeArchiveEntry);
-        const archiveReturn = !route.view && route.project < 0 && (pageName === 'posters' || wasArchiveEntering);
-        if (!archiveReturn) cancelArchiveEntry();
-        const returning = !route.view && route.project < 0 && ['about','contact','posters'].includes(pageName);
-        const returnSurface = sectionSurface(pageName);
         try {
-          const movingAbout = activeSectionLoad?.node.dataset.effect === 'about-space' ? activeSectionLoad : null;
-          // A new history destination waits for the current crossing instead of cutting its frame.
-          if (movingAbout?.done && (movingAbout.options.returning || route.view || route.project >= 0)) {
-            await movingAbout.done;
+          if (catalogue[route.project]) {
+            if (flowTask) await flowTask;
             if (version !== historyVersion) return;
-            if (!route.view && route.project < 0) {
-              if (Number.isFinite(state?.portfolio?.position)) {
-                position = state.portfolio.position; focusLoop?.move(position); offset = target = position - drift(); draw();
-              }
-              stage.focus({ preventScroll: true }); return;
-            }
-          }
-          const historyItem = catalogue[route.project];
-          if (!historyItem && route.view === 'posters') {
-            await openArchiveEntry();
-            if (version === historyVersion && pageName === 'posters' && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
-            return;
-          }
-          if (!historyItem && !route.view && (pageName === 'posters' || wasArchiveEntering)) {
-            await closeArchiveEntry({ homePosition: state?.portfolio?.position }); return;
-          }
-          if (!historyItem && !route.view && pageName === 'project') {
-            await closePage(); return;
-          }
-          if (historyItem) {
             const opened = await loadProject(route.project);
-            if (opened && version === historyVersion && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
-            return;
+            if (opened && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
+          } else {
+            await navigateSection(route.view || 'projects', {
+              tab: route.tab, restoration: route.view === 'about' ? aboutHistoryRecord(state) : null,
+              scrollTop: state?.portfolio?.scrollTop, position: state?.portfolio?.position, history: true
+            });
           }
-          if (returning && pageName === 'about') {
-            await closeAboutView({ homePosition: state?.portfolio?.position });
-            return;
-          }
-          const load = beginSectionLoad({ key: route.view || 'home', label: route.view || 'Proyectos', surface: returning ? returnSurface : sectionSurface(route.view), runner: returning || Boolean(route.view), returning, live: true, onCancel: closePageImmediately });
-          syncSectionLoading();
-          load.done = finishSectionLoad(load, { prepare: async () => {
-            closePageImmediately(true, null, load);
-            if (route.view === 'about') await openAbout(route.tab, false, savedAbout);
-            else if (route.view === 'contact') openContact();
-            else if (route.view) openArchive(route.view);
-            else document.body.dataset.sectionRevealing = 'home';
-            const saved = state?.portfolio;
-            if (pageName && pageName !== 'about' && Number.isFinite(saved?.scrollTop)) page.scrollTop = saved.scrollTop;
-            else if (!pageName && Number.isFinite(saved?.position)) {
-              position = saved.position; focusLoop?.move(position); offset = target = position - drift(); pointer.inside = false; hovered = null; draw();
-            }
-          }, exit: 'curtain' });
-          const opened = await load.done;
-          if (opened && version === historyVersion) (pageName ? page : stage).focus({preventScroll:true});
-        } finally { if (version === historyVersion) handlingHistory = false; }
-        if (route.view === 'about') syncPageAddress('about','',true);
-        syncSectionLoading();
+        } finally { if (version === historyVersion) handlingHistory = false; syncSectionLoading(); }
       }
       window.addEventListener('popstate', event => restorePageAddress(event.state));
 
       function headingState(label, color = '') {
-        heading.textContent = interfaceUI ? normalHeading : pageName === 'about' ? 'Sobre mí' : pageName === 'contact' ? 'Trabajemos juntos' : label; heading.style.backgroundColor = color; heading.title = label;
+        heading.textContent = normalHeading; heading.style.backgroundColor = color; heading.title = label;
         if (['about','contact'].includes(document.body.dataset.studyPage)) heading.style.removeProperty('background-color');
         const logo = document.querySelector('[data-logo-runner]');
         logo.dispatchEvent(new Event('logo-runner:reset'));
@@ -2094,29 +1985,26 @@
       }
       function activeMenu(kind) {
         navMenuRequest += 1; desiredNavMenu = null;
-        navigation.querySelectorAll('.study-nav-group').forEach(group => {
-          const trigger = group.querySelector('.study-nav-trigger');
-          const matches = kind === 'about' ? group.classList.contains('study-nav-group--about') : kind === 'contact' ? group.classList.contains('study-nav-group--contact') : ['archive','posters','photos'].includes(kind) && group.classList.contains('study-nav-group--archive');
-          group.classList.toggle('is-page-active', matches);
-          if (matches) { trigger.setAttribute('aria-current','page'); trigger.setAttribute('aria-label','Volver a proyectos'); }
-          else { trigger.removeAttribute('aria-current'); const originalLabel = menuLabels.get(trigger); if (originalLabel) trigger.setAttribute('aria-label',originalLabel); else trigger.removeAttribute('aria-label'); }
-          if (!interfaceUI) trigger.innerHTML = matches ? 'CERRAR <span aria-hidden="true">×</span>' : menuInitial.get(trigger);
-          if (group.tagName === 'DETAILS') setNavMenu(group, false, false);
+        const section = ['about','contact','posters'].includes(kind) ? kind : 'projects';
+        navigation.querySelectorAll('[data-view]').forEach(trigger => {
+          const selected = trigger.dataset.view === section;
+          trigger.closest('.study-nav-group').classList.toggle('is-page-active', selected);
+          if (selected) trigger.setAttribute('aria-current','page'); else trigger.removeAttribute('aria-current');
+          trigger.setAttribute('aria-label', trigger.textContent.trim());
         });
-        interfaceUI?.setSection(kind);
+        interfaceUI?.setSection(section);
       }
       function beginPage(kind, title, color = '') {
-        if (kind !== 'posters') cancelArchiveEntry();
         setTouchSelection(null);
         setMobileMenu(false,false);
         rememberPageAddress();
         stopPreview(); clearPageExtras?.(); clearPageExtras = null;
         cancelPanelAnimation();
-        cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) lightbox.close();
+        cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) closeLightboxImmediately();
         releasePageMedia(pageContent);
         if (kind !== 'project' && activeProjectTransition) finishProjectTransition(activeProjectTransition);
         caseNavigation.hidden = kind !== 'project';
-        clearCaseJourney?.(); clearCaseJourney = null; navigation.inert = kind === 'project';
+        clearCaseJourney?.(); clearCaseJourney = null; navigation.inert = false;
         pageVideoObserver?.disconnect(); pageVideoObserver = null;
         page.querySelectorAll('video').forEach(v => v.pause());
         openingToken += 1; if (pageName !== 'project' || kind !== 'project') lastFocus = document.activeElement; pageName = kind;
@@ -2125,7 +2013,7 @@
         stage.inert = true; pointer.inside = false; hovered = null;
         info.classList.remove('is-visible'); info.setAttribute('aria-hidden','true'); info.tabIndex = -1;
         page.hidden = false; page.scrollTop = 0; page.setAttribute('aria-label', title); pageContent.replaceChildren();
-        activeMenu(kind); headingState(title, color); syncMobileShell(); page.focus({ preventScroll: true });
+        activeMenu(kind); headingState(title, color); syncMobileShell(); if (!activeSectionLoad) page.focus({ preventScroll: true });
         if (kind !== 'project') {
           delete page.dataset.projectId; document.body.classList.remove('study-case-on-cover','study-close-on-cover');
           document.title = `${{about:'Sobre mí',contact:'Contacto',archive:'Archivo',posters:'Archivo',photos:'Archivo de fotografías'}[kind]} — Santiago Barbieri`;
@@ -2133,7 +2021,7 @@
         }
       }
       function closePageImmediately(keepPosition = false, transition = null, retainedLoad = null) {
-        cancelArchiveEntry();
+
         focusLoop?.cancelEntrance(); delete document.body.dataset.loopArriving;
         if (activeSectionLoad !== retainedLoad) cancelSectionLoad(activeSectionLoad, 'navigation');
         if (!retainedLoad) document.body.removeAttribute('data-section-loading');
@@ -2144,7 +2032,7 @@
         rememberPageAddress();
         stopPreview(); clearPageExtras?.(); clearPageExtras = null;
         cancelPanelAnimation();
-        cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) lightbox.close(); releasePageMedia(pageContent);
+        cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) closeLightboxImmediately(); releasePageMedia(pageContent);
         if (activeProjectTransition && !holdingTransition) finishProjectTransition(activeProjectTransition);
         caseNavigation.hidden = true; caseStatus.textContent = '';
         if (!pageName) { activeMenu(''); stage.inert = false; navigation.inert = false; index.inert = false; syncPageAddress(); syncMobileShell(); stage.focus({ preventScroll: true }); return; }
@@ -2170,20 +2058,17 @@
       }
       document.querySelector('.study-home').addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        if (pageName || activeProjectTransition || activeArchiveEntry || pendingCover) closePage();
-        else stage.focus({ preventScroll: true });
+        event.preventDefault(); navigateSection('projects');
       });
       document.querySelector('.study-page-close').addEventListener('click', closePage);
-      document.addEventListener('keydown', event => { if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return; if (interfaceUI?.cancelPending()) { event.preventDefault(); return; } if (activeSectionLoad?.node.dataset.effect === 'about-space') { closeAboutView(); return; } if (activeArchiveEntry) { closePage(); return; } if (activeSectionLoad) { cancelSectionLoad(activeSectionLoad, 'escape'); closePageImmediately(); document.body.classList.remove('study-loading'); startupPreparing = false; addressReady = true; return; } if (touchSelection !== null) { setTouchSelection(null); return; } if (pendingCover) { cancelCoverWait(); return; } if (pageName || activeProjectTransition) closePage(); });
-      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', async () => {
-        if (interfaceUI && !await interfaceUI.prepare(button)) return;
-        const kind = button.dataset.view;
-        if (pageName === kind || kind === 'about' && pageName.startsWith('about')) { closePage(); return; }
-        if (kind === 'about') openAbout();
-        else if (kind === 'contact') openContact();
-        else openArchive(kind);
-      }));
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return;
+        if (activeSectionLoad?.node.dataset.effect === 'section-flow') { navigateSection('projects'); return; }
+        if (touchSelection !== null) { setTouchSelection(null); return; }
+        if (pendingCover) { cancelCoverWait(); return; }
+        if (pageName || activeProjectTransition) closePage();
+      });
+      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigateSection(button.dataset.view)));
       function openAbout(tab = 'opening', prepared = false, restoration = null) {
         if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true, restoration)); return; }
         activeAboutTab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
@@ -2330,211 +2215,10 @@
         paint(); pageContent.append(form);
       }
 
-      // Projects lead, the old navigation fades, then the settled archive reveals its controls.
-      function cancelArchiveEntry() {
-        const state = activeArchiveEntry;
-        if (!state) return;
-        activeArchiveEntry = null; state.cancelled = true; state.release(); state.controller.abort();
-        clearTimeout(state.timer); state.effects.forEach(effect => effect.cancel());
-        state.arrivals.forEach(node => node.classList.remove('is-archive-arriving')); state.snapshot?.remove(); state.destination?.remove();
-        delete document.body.dataset.archiveEntering;
-        state.source?.removeAttribute('aria-busy');
-        syncMobileShell();
-      }
-      async function openArchiveEntry({ skipPush = false } = {}) {
-        if (activeArchiveEntry) return activeArchiveEntry.done;
-        cancelSectionLoad(activeSectionLoad, 'archive'); syncSectionLoading(); cancelCoverWait();
-        setMobileMenu(false, false); stopPreview();
-        const snapshot = !skipPush && !preference.matches ? snapshotSectionSource() : null;
-        let scene = null, chrome = null;
-        if (snapshot) {
-          scene = el('div', 'archive-entry-scene'); chrome = el('div', 'archive-entry-chrome');
-          for (const node of [...snapshot.children]) {
-            (node.matches('.study-stage,.study-page,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
-          }
-          snapshot.append(scene, chrome); snapshot.classList.add('archive-entry-snapshot');
-          document.body.append(snapshot); snapshot.restoreScroll();
-        }
-        const state = { direction: 'open', effects: new Set(), arrivals: [], cancelled: false, timer: 0, snapshot, skipMotion: skipPush,
-          controller: new AbortController(), source: pageName ? page : stage, release: null, done: null };
-        state.aborted = new Promise(resolve => { state.release = resolve; });
-        activeArchiveEntry = state;
-        const current = () => activeArchiveEntry === state && !state.cancelled;
-        const play = (node, frames, duration, startTime, { delay = 0, easing = 'cubic-bezier(.4,0,.2,1)' } = {}) => {
-          if (!node || preference.matches || !current()) return Promise.resolve(current());
-          const effect = node.animate(frames, { duration, delay, easing, fill: 'both' });
-          if (startTime != null) effect.startTime = startTime;
-          state.effects.add(effect);
-          return effect.finished.then(() => current(), () => false);
-        };
-        const finishMotion = () => {
-          state.skipMotion = true;
-          state.effects.forEach(effect => { try { effect.finish(); } catch {} });
-        };
-        window.addEventListener('resize', finishMotion, { signal: state.controller.signal });
-        preference.addEventListener('change', finishMotion, { signal: state.controller.signal });
-        document.body.dataset.archiveEntering = 'preparing';
-        state.source.setAttribute('aria-busy','true'); pointer.inside = false; hovered = null;
-        syncMobileShell();
-        state.done = (async () => {
-          try {
-            // Keep the outgoing frame visible while the archive obtains its final geometry.
-            openArchive('posters', true);
-            await new Promise(resolve => requestAnimationFrame(resolve));
-            if (!current()) return false;
-            const bounds = page.getBoundingClientRect();
-            const images = [...page.querySelectorAll('.poster-piece img')].filter(image => {
-              const rect = image.getBoundingClientRect();
-              return rect.bottom > bounds.top && rect.top < bounds.bottom;
-            });
-            images.forEach(image => { image.loading = 'eager'; });
-            const media = Promise.allSettled([...images.map(image => image.decode()), document.fonts.ready]);
-            await Promise.race([media, state.aborted, new Promise(resolve => { state.timer = setTimeout(resolve, 2500); })]);
-            clearTimeout(state.timer);
-            if (!current()) return false;
-            const wall = page.querySelector('.poster-wall');
-            if (state.snapshot && !state.skipMotion && !preference.matches) {
-              // Only animate pieces in the destination viewport, never a clipped strip or its buffer.
-              const viewport = page.getBoundingClientRect();
-              const arrivals = [...wall.querySelectorAll('.poster-column')].flatMap((column, columnIndex) => {
-                const figures = [...column.querySelectorAll('.poster-piece')].map(node => ({ node, rect: node.getBoundingClientRect() }))
-                  .filter(({ rect }) => rect.bottom > viewport.top && rect.top < viewport.bottom);
-                const offset = viewport.bottom + 24 - Math.min(viewport.top, ...figures.map(({ rect }) => rect.top));
-                // A common distance per column plus increasing row delays preserves every gap.
-                return figures.map(({ node }, rowIndex) => ({ node, offset, delay: 180 + columnIndex * 32 + rowIndex * 26 }));
-              });
-              const empty = wall.querySelector('.poster-wall__empty');
-              if (empty) arrivals.push({ node: empty, offset: viewport.bottom + 24 - empty.getBoundingClientRect().top, delay: 180 });
-              state.arrivals = arrivals.map(({ node }) => node);
-              state.arrivals.forEach(node => node.classList.add('is-archive-arriving'));
-              document.body.dataset.archiveEntering = 'sliding';
-              const distance = innerHeight, startTime = document.timeline.currentTime;
-              const moved = await Promise.all([
-                play(scene, [{ translate: '0 0' }, { translate: `0 -${distance + 24}px` }], 1080, startTime),
-                play(chrome, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -12px' }], 400, startTime, { delay: 140 }),
-                ...arrivals.map(({ node, offset, delay }) => play(node,
-                  [{ translate: `0 ${offset}px` }, { translate: '0 0' }], 980, startTime,
-                  { delay, easing: 'cubic-bezier(.22,.61,.36,1)' }))
-              ]);
-              if (!current() || moved.some(result => !result)) return false;
-              if (state.direction === 'close') { returnFromArchive(state.homePosition); stage.focus({ preventScroll: true }); return false; }
-            }
-            state.snapshot?.remove(); state.snapshot = null;
-            document.body.dataset.archiveEntering = 'revealing';
-            const commandsStart = document.timeline.currentTime;
-            await Promise.all([...page.querySelectorAll('.study-page-close,.poster-tools')].map((node, index) =>
-              play(node, [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 240, commandsStart,
-                { delay: index * 70, easing: 'cubic-bezier(.22,.61,.36,1)' })));
-            return current();
-          } catch {
-            if (current()) closePageImmediately(true);
-            return false;
-          } finally {
-            if (current()) {
-              cancelArchiveEntry(); syncSectionLoading();
-              if (pageName === 'posters') page.focus({ preventScroll: true });
-            }
-          }
-        })();
-        return state.done;
-      }
-
-      function returnFromArchive(homePosition) {
-        closePageImmediately(true);
-        if (Number.isFinite(homePosition)) {
-          position = homePosition; focusLoop?.move(position); offset = target = position - drift(); draw();
-        }
-      }
-      async function closeArchiveEntry({ homePosition } = {}) {
-        if (activeArchiveEntry) {
-          const opening = activeArchiveEntry;
-          if (opening.direction === 'close') {
-            await opening.done;
-            if (!pageName && Number.isFinite(homePosition)) returnFromArchive(homePosition);
-            return;
-          }
-          if (document.body.dataset.archiveEntering === 'sliding') {
-            // Rewind the live entrance from this exact frame, including its outgoing stack.
-            opening.direction = 'close'; opening.homePosition = homePosition;
-            opening.effects.forEach(effect => effect.reverse());
-            return opening.done;
-          }
-          if (document.body.dataset.archiveEntering === 'revealing') {
-            await opening.done;
-            if (pageName !== 'posters') return;
-          }
-        }
-        if (pageName !== 'posters' || preference.matches || activeArchiveEntry) {
-          returnFromArchive(homePosition); stage.focus({ preventScroll: true }); return;
-        }
-        // Freeze the current reading position before destroying the wall and its column lag.
-        const snapshot = snapshotSectionSource();
-        returnFromArchive(homePosition);
-        if (!snapshot) return;
-        const destination = snapshotSectionSource();
-        const scene = el('div', 'archive-entry-scene'), chrome = el('div', 'archive-entry-chrome');
-        for (const node of [...destination.children]) {
-          (node.matches('.study-stage,.focus-meta,.study-mobile-caption') ? scene : chrome).append(node);
-        }
-        destination.append(scene, chrome); destination.classList.add('archive-entry-snapshot');
-        snapshot.classList.add('archive-exit-snapshot');
-        snapshot.querySelector('.study-page').style.setProperty('background', 'transparent', 'important');
-        document.body.append(destination, snapshot); destination.restoreScroll(); snapshot.restoreScroll();
-        const viewport = { top: 0, bottom: innerHeight };
-        const departures = [...snapshot.querySelectorAll('.poster-column')].flatMap((column, columnIndex) => {
-          const figures = [...column.querySelectorAll('.poster-piece')].map(node => ({ node, rect: node.getBoundingClientRect() }))
-            .filter(({ rect }) => rect.bottom > viewport.top && rect.top < viewport.bottom);
-          const offset = viewport.bottom + 24 - Math.min(viewport.top, ...figures.map(({ rect }) => rect.top));
-          return figures.map(({ node }, rowIndex) => ({ node, offset, delay: 180 + columnIndex * 32 + rowIndex * 26 }));
-        });
-        const empty = snapshot.querySelector('.poster-wall__empty');
-        if (empty) departures.push({ node: empty, offset: innerHeight + 24 - empty.getBoundingClientRect().top, delay: 180 });
-        const duration = Math.max(1080, ...departures.map(piece => piece.delay + 980));
-        // The snapshot's frozen translate is inline-important; release only that property for motion.
-        departures.forEach(({ node }) => node.style.removeProperty('translate'));
-        const state = { direction: 'close', effects: new Set(), arrivals: [], cancelled: false, snapshot, destination,
-          controller: new AbortController(), source: stage, release() {}, done: null };
-        activeArchiveEntry = state;
-        const current = () => activeArchiveEntry === state && !state.cancelled;
-        const play = (node, frames, milliseconds, startTime, delay = 0, easing = 'cubic-bezier(.8,0,.6,1)') => {
-          if (!current()) return Promise.resolve(false);
-          const effect = node.animate(frames, { duration: milliseconds, delay, easing, fill: 'both' });
-          effect.startTime = startTime; state.effects.add(effect);
-          return effect.finished.then(current, () => false);
-        };
-        const finishMotion = () => state.effects.forEach(effect => { try { effect.finish(); } catch {} });
-        window.addEventListener('resize', finishMotion, { signal: state.controller.signal });
-        preference.addEventListener('change', finishMotion, { signal: state.controller.signal });
-        document.body.dataset.archiveEntering = 'closing-controls'; syncMobileShell();
-        const start = document.timeline.currentTime, commands = [...snapshot.querySelectorAll('.study-page-close,.poster-tools')];
-        // Prime the return scene synchronously so the live home never flashes behind the posters.
-        const motion = [
-          play(scene, [{ translate: `0 -${innerHeight + 24}px` }, { translate: '0 0' }], 1080, start, 310 + duration - 1080),
-          play(chrome, [{ opacity: 0, translate: '0 -12px' }, { opacity: 1, translate: '0 0' }], 400, start, 310 + duration - 540),
-          ...departures.map(({ node, offset, delay }) => play(node,
-            [{ translate: '0 0' }, { translate: `0 ${offset}px` }], 980, start,
-            310 + duration - delay - 980, 'cubic-bezier(.64,0,.78,.39)')),
-          ...commands.map((node, i) => {
-            node.style.removeProperty('translate'); node.style.removeProperty('opacity');
-            return play(node, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 8px' }], 240, start,
-              (commands.length - 1 - i) * 70, 'cubic-bezier(.64,0,.78,.39)');
-          })
-        ];
-        state.done = (async () => {
-          try { await Promise.all(motion); }
-          finally {
-            if (current()) {
-              cancelArchiveEntry(); syncSectionLoading(); stage.focus({ preventScroll: true });
-            }
-          }
-        })();
-        return state.done;
-      }
-
       const archiveSelection = new Set([1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58, 66]);
       const posterFilters = { category: 'all', query: '' };
       function openArchive(kind = 'posters', prepared = false) {
-        if (!prepared) return openArchiveEntry();
+        if (!prepared) return navigateSection('posters');
         beginPage('posters', 'ARCHIVO');
         const controller = new AbortController(), { signal } = controller;
         const publishedItems = archiveItems.filter(item => archiveSelection.has(item.posterNumber));
@@ -2585,7 +2269,7 @@
             tools.open = false;
             openArchiveCarousel(item, gallery.getItems());
           },
-          isActive: () => !lightbox.open && !tools.open && !mobileMenuOpen && !activeSectionLoad && !activeArchiveEntry,
+          isActive: () => !lightbox.open && !tools.open && !mobileMenuOpen && !activeSectionLoad,
           onResults: ({ total, available, category, query }) => {
             triggerCount.textContent = String(total);
             trigger.setAttribute('aria-label', `Filtrar archivo: ${categoryLabels[category]}, ${total} ${total === 1 ? 'resultado' : 'resultados'}`);
@@ -2850,7 +2534,7 @@
       function renderProject(id) {
         const item = catalogue[id];
         beginPage('project', `${item.title} | ${item.type}`);
-        heading.textContent = item.title; heading.title = `${item.title} | ${item.type}`;
+        heading.textContent = normalHeading; heading.title = normalHeading;
         page.dataset.projectId = String(id); syncPageAddress('project', item.slug); document.title = `${item.title} | ${item.type} — Santiago Barbieri`;
         page.style.setProperty('--case-surface', item.surface);
         document.querySelector('[data-logo-runner]').style.removeProperty('--logo-section-color');
@@ -2961,7 +2645,7 @@
         document.querySelector('[data-logo-runner]')?.dispatchEvent(new Event('logo-runner:reset'));
         stopPreview();
         document.body.dataset.projectTransition = phase;
-        stage.inert = true; navigation.inert = true; index.inert = true; page.inert = true;
+        stage.inert = true; navigation.inert = false; index.inert = true; page.inert = true;
         pointer.inside = false; hovered = null; info.classList.remove('is-visible');
         caseNavigation.setAttribute('aria-busy', 'true'); casePrevious.disabled = caseNext.disabled = true;
         syncMobileShell();
@@ -2975,7 +2659,7 @@
         state.face?.style.removeProperty('visibility'); state.cover?.style.removeProperty('visibility');
         page.style.removeProperty('opacity'); page.style.removeProperty('translate'); stage.style.removeProperty('visibility'); page.inert = false;
         delete document.body.dataset.projectTransition; delete document.body.dataset.projectCardEntry; activeProjectTransition = null;
-        stage.inert = Boolean(pageName); navigation.inert = pageName === 'project'; index.inert = Boolean(pageName);
+        stage.inert = Boolean(pageName); navigation.inert = false; index.inert = Boolean(pageName);
         caseNavigation.removeAttribute('aria-busy'); casePrevious.disabled = caseNext.disabled = false;
         syncMobileShell();
         if (restoreFocus && pageName === 'project') { page.focus({ preventScroll: true }); if (state.phase !== 'close') {syncCaseVideos();page.dispatchEvent(new Event('case:ready'));} }
@@ -3160,7 +2844,8 @@
         document.addEventListener('keydown', () => { inside = false; hide(); }, { capture: true });
         fine.addEventListener('change', () => { if (!fine.matches) hide(); else schedule(); });
         preference.addEventListener('change', schedule);
-        lightbox.addEventListener('close', () => { document.body.append(cursor); lastKey = ''; schedule(); });
+        lightbox.addEventListener('close', () => {
+        restorePersistentHeader(); document.body.append(cursor); lastKey = ''; schedule(); });
         return (force = false) => {
           if (force || previousSequence !== hovered) { previousSequence = hovered; schedule(); }
         };
@@ -3286,7 +2971,7 @@
       motionToggle.addEventListener('click',()=>{const paused=!focusLoop.paused;focusLoop.setPaused(paused);motionToggle.setAttribute('aria-pressed',String(paused));motionToggle.textContent=paused?'Reanudar movimiento':'Pausar movimiento'});
       interfaceUI = window.createPortfolioInterface();
       focusLoop=window.createPortfolioFocusLoop({stage,cam:camera,idx:index,items:catalogue,planes,createPlane,
-        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||activeArchiveEntry||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
+        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
         seek:()=>{setMobileMenu(false,false);if(pageName||activeProjectTransition)closePageImmediately();},
         open:sequence=>openProject(sequence),
         hover:sequence=>{if(sequence!==null)hoverSound(sequence);},

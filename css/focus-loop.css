@@ -116,3 +116,64 @@ body[data-section-loading]:not([data-section-underlay]) .study-stage { display:n
 /* The deck owns single-pointer dragging; pinch zoom remains available. */
 .study-stage { touch-action:pinch-zoom; }
 .nav-controls > button:disabled { opacity:.35;cursor:default; }
+
+/* Project references: independent controls, centered photograph and its caption. */
+body.gooey-interface .nav-controls.project-pager {
+  gap:8px!important;
+  padding:0!important;
+  height:44px;
+  border-radius:0!important;
+  background:transparent!important;
+  bottom:max(28px,env(safe-area-inset-bottom));
+}
+body.gooey-interface .nav-controls.project-pager > .gooey-surface { display:none!important; }
+body.gooey-interface .nav-controls.project-pager > button {
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  border-radius:50%!important;background:#202020!important;color:#fff!important;opacity:1!important;
+}
+body.gooey-interface .nav-controls.project-pager > button:not(:disabled):hover { background:#414141!important; }
+body.gooey-interface .nav-controls.project-pager > .nav-progress {
+  width:max-content!important;min-width:104px!important;max-width:calc(100vw - 136px);height:44px!important;border-radius:999px;background:#202020;
+}
+body.gooey-interface .nav-controls.project-pager .nav-progress > svg { position:absolute;width:1px;height:1px;overflow:hidden;opacity:0; }
+body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus {
+  position:relative!important;inset:auto!important;width:auto!important;min-width:104px!important;max-width:100%;height:44px!important;
+  border-radius:999px!important;transform:none!important;background:transparent!important;color:#fff!important;opacity:1!important;
+  padding:0 16px!important;
+}
+body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus::after { content:none!important; }
+body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus > svg { display:none!important; }
+.project-nav-label { display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.1;text-transform:uppercase;white-space:nowrap; }
+body.gooey-interface .nav-controls.project-pager button:focus-visible { outline:2px solid #fff!important;outline-offset:-5px!important;box-shadow:0 0 0 2px #202020; }
+body.gooey-interface .nav-controls.project-pager button:disabled { cursor:progress; }
+body.gooey-interface .focus-meta,
+body.gooey-interface .focus-meta[data-compact="true"] {
+  display:block;padding:6px 0 0;border:0!important;background:transparent;color:#202020;
+}
+body.gooey-interface .focus-meta :is(.focus-logo,.focus-kind) { display:none; }
+body.gooey-interface .focus-meta h2,
+body.gooey-interface .focus-meta[data-compact="true"] h2 {
+  margin:0 0 5px;font-size:clamp(24px,2.2vw,34px);line-height:1.05;font-weight:700;text-transform:uppercase;letter-spacing:-.04em;
+}
+body.gooey-interface .focus-meta p,
+body.gooey-interface .focus-meta[data-compact="true"] p { margin:0;font-size:14px;line-height:1.25;max-width:100%;letter-spacing:-.025em; }
+/* The title itself is the keyboard and pointer action for the focused project. */
+body.gooey-interface .focus-meta .focus-open.gooey-button {
+  position:absolute;top:0;left:0;right:auto;width:100%;height:42px;min-height:0;padding:0;
+  border-radius:0;background:transparent;color:transparent;font-size:0;transform:none;
+}
+body.gooey-interface .focus-meta .focus-open.gooey-button::before { content:none; }
+body.gooey-interface .focus-meta .focus-open svg { display:none; }
+body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid #202020;outline-offset:3px; }
+.focus-tags { position:absolute;right:0;bottom:calc(100% + 12px);display:flex;justify-content:flex-end;max-width:100%;pointer-events:none; }
+.focus-tags__item { display:block;flex:none;padding:5px 8px;border:1px solid #202020;background:#fff;color:#202020;font-size:12px;line-height:1;white-space:nowrap;text-transform:uppercase; }
+.focus-tags__item + .focus-tags__item { border-left:0; }
+.focus-tags__item:first-child { border-radius:999px 0 0 999px; }
+.focus-tags__item:nth-child(2):not(:last-child) { background:#ddd; }
+@media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+  body.gooey-interface .nav-controls.project-pager { bottom:max(20px,env(safe-area-inset-bottom));gap:10px!important; }
+  body.gooey-interface .nav-controls.project-pager > .nav-progress { width:max-content!important;min-width:120px!important; }
+  .focus-tags__item { font-size:10px;padding:5px 6px; }
+  body.gooey-interface .focus-meta h2,body.gooey-interface .focus-meta[data-compact="true"] h2 { font-size:26px; }
+  body.gooey-interface .focus-meta p,body.gooey-interface .focus-meta[data-compact="true"] p { font-size:13px;line-height:1.3; }
+}

@@ -1,6 +1,16 @@
 window.createPortfolioFocusLoop=function(bridge){
 const $=id=>document.getElementById(id), {stage,cam,idx}=bridge, meta=$('focusMeta'); const P=bridge.items.map(p=>({...p,t:p.title,k:p.type,y:p.year,d:p.description,bg:p.surface}));
-const N=P.length, CW=544, CH=364.4665, COUNT=41, HALF=20;
+const N=P.length, CW=544, CH=408, COUNT=41, HALF=20;
+const pager=$('closeFocus').closest('.nav-controls');pager.classList.add('project-pager');
+const pagerLabel=document.createElement('span');pagerLabel.className='project-nav-label';pagerLabel.setAttribute('aria-hidden','true');$('closeFocus').append(pagerLabel);
+const tags=document.createElement('div');tags.className='focus-tags';meta.append(tags);
+let tagProject=-1;
+function updateTags(index){
+ if(tagProject===index)return;tagProject=index;const p=P[index], presentation=p.presentation||{};
+ tags.replaceChildren(...(presentation.tags||[p.k,p.y]).map((value,i)=>{const tag=document.createElement('span');tag.textContent=value;tag.className='focus-tags__item';if(i===0){tag.style.backgroundColor=presentation.accent||p.bg;tag.style.color=readableInk(presentation.accent||p.bg)}return tag}));
+}
+function readableInk(color){const hex=String(color||'').replace('#','');if(!/^[a-f\d]{6}$/i.test(hex))return '#111';const rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.22?'#111':'#fff'}
+
 const mod=(n,m)=>((n%m)+m)%m, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 // Quintic easing: first and second derivatives are zero at both endpoints.
 const smooth=t=>{t=clamp(t);return t*t*t*(10+t*(-15+6*t))};
@@ -53,13 +63,14 @@ function measure(){
  const nav=document.querySelector('.study-navigation');
  // Dropdowns overlay the scene; their animated height must never reframe it.
  // Measure the fixed trigger row without hover transforms or mobile menu content.
- const navBottom=!m&&nav.getClientRects().length
+ const navBottom=nav.getClientRects().length
   ?nav.getBoundingClientRect().top+Math.max(0,...[...nav.querySelectorAll('.study-nav-trigger')].map(button=>button.offsetHeight)):0;
  const top=Math.max(heading.bottom,navBottom)+20;
  const bottom=document.querySelector('.nav-controls').getBoundingClientRect().top-16;
- const available=Math.max(80,bottom-top),metaW=landscape?Math.min(380,w*.43):w*(m?.86:.51);
- const metaH=captionHeight(metaW);
+ const available=Math.max(80,bottom-top);let metaW=landscape?Math.min(380,w*.43):m?w*.88:Math.min(520,w*.36);
+ let metaH=captionHeight(metaW);
  const focusW=Math.max(64,Math.min(landscape?w*.42:metaW,Math.max(64,available-(landscape?0:metaH+12))*CW/CH));
+ if(!landscape){metaW=focusW;metaH=captionHeight(metaW)}
  const imageH=focusW*CH/CW;
  const groupW=focusW+24+metaW;
  const focusX=landscape?-(groupW-focusW)/2:0;
@@ -67,7 +78,7 @@ function measure(){
  const deckW=Math.min(w*(m?.82:.32),h*(m?.48:.44)*CW/CH,focusW*(m?.98:.79));
  const guideTop=document.querySelector('.study-home-guide')?.getBoundingClientRect().top||bottom;
  const deckY=m&&!landscape?(top+guideTop-12)/2-h/2:0;
- geo={w,h,m,landscape,metaW,metaH,focusW,deckW,deckY,focusX,focusY,gap:Math.max(15,w*.024),stack:Math.max(40,deckW*.42),persp:Math.max(1800,w*3.9)};
+ geo={w,h,m,landscape,metaW,metaH,focusW,deckW,deckY,focusX,focusY,gap:Math.max(28,w*(m?.07:.10)),stack:Math.max(40,deckW*(m?.62:.56)),persp:Math.max(1800,w*3.9)};
  meta.dataset.compact=String(metaW<580);
  for(const r of planes)Object.assign(r.el.style,{width:CW+'px',height:CH+'px',marginLeft:-CW/2+'px',marginTop:-CH/2+'px'});
 }
@@ -172,12 +183,13 @@ function draw(dt=0,snap=false){
  const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
  const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.83)/.17);
- if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center}
+ if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir '+p.t);$('focusOpen').title='Abrir '+p.t;updateTags(mod(center,N))}
  const mw=geo.metaW;
  const metaLeft=geo.landscape?geo.w/2+g.x+geo.focusW/2+24:(geo.w-mw)/2+g.x;
  const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+12;
  Object.assign(meta.style,{left:metaLeft+'px',width:mw+'px',top:metaTop+'px',opacity:reveal,transform:`translateY(${10*(1-reveal)}px)`,visibility:reveal>0?'visible':'hidden'});
  meta.setAttribute('aria-hidden',String(reveal<.99));
+ if(geo.landscape)Object.assign(tags.style,{right:'auto',left:(-geo.focusW-24)+'px',bottom:'auto',top:(geo.metaH/2+g.b-26)+'px',width:geo.focusW+'px',maxWidth:geo.focusW+'px'});else Object.assign(tags.style,{right:'0',left:'auto',bottom:'calc(100% + 12px)',top:'auto',width:'auto',maxWidth:'100%'});
  const indexHidden=engagement>.45;
  idx.style.opacity=1-smooth((engagement-.1)/.6);idx.style.pointerEvents=indexHidden?'none':'';
  // A faded desktop index must also leave the keyboard route; opening the
@@ -269,6 +281,7 @@ function updateControls(){
  const moving=(mode==='stepping'||mode==='active')&&(Math.abs(target-pos)>.003||mode==='active'&&!focusCardReady());
  $('projectProgress').setAttribute('aria-busy',String(moving||mode==='seeking'));
  $('projectProgress').closest('.nav-controls').setAttribute('aria-busy',String(Boolean(entrance)||moving||mode==='seeking'));
+ pagerLabel.textContent=canClose?P[mod(Math.round(pos),N)].t.replace(/\s*[—–]\s*UTDT$/,''):String(mod(Math.round(pos),N)+1).padStart(2,'0');
  $('closeFocus').disabled=Boolean(entrance);$('prev').disabled=$('next').disabled=Boolean(entrance)||moving;$('closeFocus').setAttribute('aria-label',canClose?'Cerrar foco':'Enfocar proyecto');$('closeFocus').title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';$('closeFocus').dataset.focus=String(canClose);$('focusCounter').textContent=String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
 }
 $('closeFocus').addEventListener('click',()=>mode==='active'||mode==='seeking'?closeFocus():goTo(Math.round(pos)));$('focusOpen').addEventListener('click',()=>{const seq=Number($('focusOpen').dataset.sequence);if(isFocused(seq))bridge.open(seq)});

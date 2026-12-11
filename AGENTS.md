@@ -1,5 +1,16 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Navegación espacial y referencias de Proyectos · 11 de diciembre de 2026
+
+Dirección vigente: About < Proyectos < Contacto < Archivo. Proyectos es la selección inicial; las cuatro pestañas quedan siempre visibles, separadas, sin conexiones, flechas ni cruz. El destino activo no se cierra al repetir el clic. Esta dirección sustituye los encabezados ocultos, menú móvil de secciones y efectos verticales anteriores.
+
+Conservar el scroller congelado de cada copia con su overflow y scrollTop: liberar su overflow reinicia el desplazamiento y borra las piezas del Archivo/About profundo. Liberar únicamente las ventanas internas después de medir los recortes.
+
+Las vistas intercambian sus piezas visibles lateralmente, con ritmos distintos y un reloj de1120ms. Las raíces y la barra permanecen quietas; recortes, historial y lectura profunda se conservan. Los clics rápidos guardan el último destino solicitado. Movimiento reducido omite el viaje. El visor nativo recibe temporalmente los mismos nodos de navegación y los devuelve al cerrar.
+
+Proyectos usa las dos referencias aportadas: deck más separado, portada enfocada con etiquetas sobre imagen y título/descripción debajo; pager de tres píldoras independientes con número/nombre en el centro. Mantener sus acciones de paso, enfocar/salir y apertura del caso, el progreso accesible y el teclado. Se retiran visualmente el índice lateral y el pie anterior. La barra móvil muestra los cuatro destinos en una segunda fila con objetivos de44px. Conservar los seis casos y las18 piezas curadas. Publicar los cambios terminados y comprobar el despliegue, según autorización permanente de Santiago.
+
+
 ## Escritorio · controles estables y pie compacto · 11 de diciembre de 2026
 
 El pager de escritorio usa una cápsula negra continua de148×52px y tres objetivos de44px, con el anillo y +/× reales. Conservar navegación por tarjeta, busy, disabled y teclado. No atenuar flechas al asentarse: la opacidad.35 aplicada al SVG antes del filtro alpha24−11 borraba sus fondos. Las superficies compartidas reciben entrada opaca; ocultar solo controles realmente invisibles. En escritorio el fondo del pager se pinta por CSS, sin lóbulos separados.

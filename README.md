@@ -1,5 +1,14 @@
 # Santiago Barbieri — Portfolio
 
+## Navegación espacial y referencias de Proyectos · 11 de diciembre de 2026
+
+Dirección vigente: About < Proyectos < Contacto < Archivo. Proyectos es la selección inicial; las cuatro pestañas quedan siempre visibles, separadas, sin conexiones, flechas ni cruz. El destino activo no se cierra al repetir el clic. Esta dirección sustituye los encabezados ocultos, menú móvil de secciones y efectos verticales anteriores.
+
+Las vistas intercambian sus piezas visibles lateralmente, con ritmos distintos y un reloj de1120ms. Las raíces y la barra permanecen quietas; recortes, historial y lectura profunda se conservan. Los clics rápidos guardan el último destino solicitado. Movimiento reducido omite el viaje. El visor nativo recibe temporalmente los mismos nodos de navegación y los devuelve al cerrar.
+
+Proyectos usa las dos referencias aportadas: deck más separado, portada enfocada con etiquetas sobre imagen y título/descripción debajo; pager de tres píldoras independientes con número/nombre en el centro. Mantener sus acciones de paso, enfocar/salir y apertura del caso, el progreso accesible y el teclado. Se retiran visualmente el índice lateral y el pie anterior. La barra móvil muestra los cuatro destinos en una segunda fila con objetivos de44px. Conservar los seis casos y las18 piezas curadas. Publicar los cambios terminados y comprobar el despliegue, según autorización permanente de Santiago.
+
+
 ## Escritorio · carrusel y pie revisados · 11 de diciembre de 2026
 
 Corregidas las flechas que desaparecían al avanzar: mantienen fondo e icono visibles durante el asentamiento. El pager es una cápsula compacta, con el progreso y +/× originales. Pausa y colofón quedan alineados sobre un pie legible; la acción de abrir en modo foco tiene menos peso visual.

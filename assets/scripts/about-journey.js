@@ -178,7 +178,7 @@
       paint();return true;
     }
     function layout(){
-      const mobile=W<=700,toolbarBottom=toolbar.getBoundingClientRect().bottom;
+      const mobile=W<=700,toolbarBottom=Math.max(...[...document.querySelectorAll(".study-heading,.study-navigation")].map(node=>node.getBoundingClientRect().bottom));
       safeTop=Math.ceil(toolbarBottom+22);safeBottom=Math.ceil(H-progress.getBoundingClientRect().top+20);
       root.style.setProperty('--about-content-top',safeTop+'px');root.style.setProperty('--about-bottom',safeBottom+'px');
       if(linear)return;

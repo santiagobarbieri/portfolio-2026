@@ -4,6 +4,26 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Navegación espacial y flujo por piezas · 11 de diciembre de 2026
+
+Base: `abdb558`. Se aplica la nueva dirección y las referencias Proyectos/Proyectos-foco. Sustituye los efectos verticales y el encabezado intercambiable de las entradas anteriores.
+
+| ID | Hallazgo | Corrección |
+| --- | --- | --- |
+| FL-01 | Cada sección ocultaba o reemplazaba el navegador; la activa se convertía en cierre. | Barra persistente About/Proyectos/Contacto/Archivo con selección única y clic activo estable. |
+| FL-02 | Aperturas y regresos seguían relojes y ejes distintos. | Flujo horizontal compartido de1120ms, dirección por posición espacial y piezas con diferentes duraciones/desfases. |
+| FL-03 | Mover una vista completa o liberar sus ventanas mostraba buffers y textos tapados. | Capturar la pose y el recorte real de cada pieza antes de liberar ventanas; raíces quietas sobre un único fondo. |
+| FL-04 | Menú móvil ocultaba las secciones dentro de un panel. | Cuatro pestañas siempre visibles en una segunda fila, objetivos de44px y zona segura medida. |
+| FL-05 | Conexiones, flechas y cruces del header contrariaban las referencias nuevas. | Píldoras independientes, separaciones reales y acento lima en el único destino activo. |
+| FL-06 | Composición de foco y pie no coincidían con los nuevos ejemplos. | Portada4:3, tags superpuestos, título/desc al pie y pager de tres piezas con número/nombre. |
+| FL-07 | About duplicaba firma/cierre; Archivo pintaba piezas recicladas detrás del navegador. | Retirar toolbar duplicado y reservar el área superior del scroller de Archivo. |
+| FL-08 | El diálogo nativo ocultaba e inutilizaba el header aunque tuviera mayor z-index. | Portal temporal de los mismos nodos dentro de su top layer; restauración síncrona y animación solo en la imagen. |
+| FL-09 | Firma de casos mostraba solo el logo y etiquetas móviles coincidían con Anterior/Siguiente. | Restaurar nombre personal, separar tags del pie y redondear el cierre independiente. |
+| FL-10 | Clics rápidos e historial podían crear transiciones en paralelo. | Un único cruce activo, último destino en espera y rutas/historial por el mismo coordinador. |
+| FL-11 | Liberar el overflow del lector congelado reiniciaba scrollTop; los pósters entrantes desaparecían hasta el final. | Conservar el contenedor de scroll y su desplazamiento; liberar únicamente ventanas internas y tratar los controles fijos respecto del viewport. |
+
+**Verificación:** doce pares dirigidos entre secciones, estados durante el cruce y en reposo, navegación desde un caso, clic activo, solicitudes rápidas, About profundo, regreso al Archivo, Atrás/Adelante durante la apertura, rutas directas, resize durante el viaje y movimiento reducido. Chrome en320/390px y escritorio; composición del foco en cinco ventanas y18 combinaciones de seis proyectos/tres anchos móviles. Sin errores JavaScript, recursos faltantes ni overflow horizontal en estas pruebas. Evidencia temporal en `/private/tmp/portfolio-section-flow/`, `/private/tmp/portfolio-flow-qa/`, `/private/tmp/portfolio-flow-stress/`, `/private/tmp/portfolio-project-reference/` y `/private/tmp/portfolio-project-reference-titles/`. Safari y dispositivos físicos pendientes.
+
 ## Escritorio · continuidad de controles y pie · 11 de diciembre de 2026
 
 Base: `3835e0f`. Alcance: interacciones de computadora, carrusel y composición inferior; conservar los recorridos y la distribución móvil.
