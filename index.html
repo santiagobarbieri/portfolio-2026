@@ -1243,6 +1243,11 @@
       }
 
       let snapshotSequence = 0;
+      // Freeze only properties that affect geometry or paint. Browser defaults,
+      // animation controls and hundreds of unrelated computed properties do not
+      // belong to the transition copy.
+      const snapshotProperties = `display position top right bottom left z-index box-sizing width height min-width min-height max-width max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left border-top border-right border-bottom border-left border-radius outline outline-offset background color box-shadow text-shadow opacity visibility overflow overflow-x overflow-y overflow-clip-margin scrollbar-gutter scrollbar-width clip clip-path isolation contain content-visibility transform transform-origin transform-style perspective perspective-origin backface-visibility translate rotate scale filter backdrop-filter mix-blend-mode object-fit object-position font font-family font-size font-weight font-style font-stretch font-variation-settings font-feature-settings font-kerning line-height letter-spacing word-spacing text-align text-align-last text-transform text-indent text-decoration white-space text-overflow overflow-wrap word-break writing-mode direction vertical-align list-style flex flex-direction flex-wrap flex-basis flex-grow flex-shrink order align-items align-content align-self justify-content justify-items justify-self grid-template-columns grid-template-rows grid-auto-columns grid-auto-rows grid-auto-flow grid-column grid-row column-gap row-gap columns column-count column-width column-fill column-rule fill fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset paint-order vector-effect`.split(' ');
+      const snapshotPrunable = '.poster-piece,.about-model-scene,.about-model-project,.about-model-piece,.about-model-gallery-group,.about-model-discipline-item,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section';
       function snapshotSectionSource() {
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
@@ -1252,30 +1257,46 @@
         const selected = new Set(sources), maskIds = new Map();
         const maskPrefix = `space-copy-${++snapshotSequence}-`;
         sources.forEach(source => source.querySelectorAll('.about-model-defs [id]').forEach(node => maskIds.set(node.id, maskPrefix + node.id)));
-        // Freeze the small UI shell, including its context-dependent descendants.
-        // The card scene keeps its existing classes and inline geometry.
         const freeze = (source, deep = false) => {
           const copy = source.cloneNode(false);
           deep ||= selected.has(source) && !source.matches('.study-stage');
+          let prune=false;
           if (deep || selected.has(source)) {
-            const style = getComputedStyle(source);
-            copy.style.cssText = [...style].map(property => {
-              let value = style.getPropertyValue(property);
-              if (property === 'clip-path') maskIds.forEach((id, original) => { if (value.includes('#' + original)) value = `url("#${id}")`; });
-              return `${property}:${value}!important;`;
-            }).join('');
+            const style=getComputedStyle(source);
+            const values=[];
+            for(const property of snapshotProperties){
+              let value=style.getPropertyValue(property);
+              if(!value)continue;
+              if(property==='clip-path')maskIds.forEach((id,original)=>{if(value.includes('#'+original))value=`url("#${id}")`});
+              values.push(`${property}:${value}!important`);
+            }
+            copy.style.cssText=values.join(';');
+            if(!source.closest('svg')){
+              prune=style.display==='none'||style.visibility==='hidden';
+              if(!prune&&source.matches(snapshotPrunable)){
+                const rect=source.getBoundingClientRect();
+                prune=rect.bottom< -120||rect.top>innerHeight+120||rect.right< -120||rect.left>innerWidth+120;
+              }
+            }
           }
           copy.removeAttribute('id');
-          if (maskIds.has(source.id)) copy.id = maskIds.get(source.id);
-          copy.removeAttribute('data-logo-runner'); copy.removeAttribute('data-logo-loader'); copy.removeAttribute('autofocus');
-          copy.style.setProperty('animation', 'none', 'important'); copy.style.setProperty('transition', 'none', 'important');
-          for (const child of source.childNodes) copy.append(child.nodeType === 1 ? freeze(child,deep) : child.cloneNode(true));
-          if (source.matches('input,textarea,select')) { copy.value = source.value; if ('checked' in source) copy.checked = source.checked; }
-          if (source.scrollTop || source.scrollLeft) scrolling.push([copy,source.scrollTop,source.scrollLeft]);
+          if(maskIds.has(source.id))copy.id=maskIds.get(source.id);
+          copy.removeAttribute('data-logo-runner');copy.removeAttribute('data-logo-loader');copy.removeAttribute('autofocus');
+          copy.style.setProperty('animation','none','important');copy.style.setProperty('transition','none','important');
+          if(!prune)for(const child of source.childNodes)copy.append(child.nodeType===1?freeze(child,deep):child.cloneNode(true));
+          // Empty offscreen boxes retain measured dimensions and rail positions.
+          // They paint nothing and never request their descendant images.
+          if(prune){copy.dataset.flowBuffer='';copy.style.setProperty('visibility','hidden','important');}
+          if(source.matches('img')){
+            copy.removeAttribute('srcset');copy.removeAttribute('sizes');copy.loading='eager';
+            copy.src=source.complete&&source.naturalWidth?source.currentSrc||source.src:source.src;
+          }
+          if(source.matches('input,textarea,select')){copy.value=source.value;if('checked' in source)copy.checked=source.checked;}
+          if(source.scrollTop||source.scrollLeft)scrolling.push([copy,source.scrollTop,source.scrollLeft]);
           return copy;
         };
-        for (const source of sources) if (!sources.some(parent => parent !== source && parent.contains(source))) snapshot.append(freeze(source));
-        snapshot.restoreScroll = () => scrolling.forEach(([copy,top,left]) => { copy.scrollTop = top; copy.scrollLeft = left; });
+        for(const source of sources)if(!sources.some(parent=>parent!==source&&parent.contains(source)))snapshot.append(freeze(source));
+        snapshot.restoreScroll=()=>scrolling.forEach(([copy,top,left])=>{copy.scrollTop=top;copy.scrollLeft=left;});
         return snapshot;
       }
 
@@ -1417,10 +1438,43 @@
         actions.querySelector('button')?.focus({ preventScroll: true });
       }
 
+      const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.about-model-portrait,.about-model-copy > *,.about-model-story-image,.about-model-story-line,.about-model-discipline-item,.about-model-project,.about-model-piece,.study-contact > p,.study-contact [data-form-step] > *,.case-cover,.case-piece,.case-description';
+      const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      function beginFlowResponse(state) {
+        if(!state.snapshot||preference.matches||!state.current())return;
+        const candidates=[...state.snapshot.querySelectorAll(flowResponseSelector)];
+        const visible=candidates.filter(node=>{
+          if(node.closest('[data-flow-buffer]'))return false;
+          const rect=node.getBoundingClientRect();
+          return rect.width&&rect.height&&rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth&&!candidates.some(parent=>parent!==node&&parent.contains(node));
+        });
+        // Start the same departure with a short lead-in while the next view is
+        // prepared. This is real piece motion, not a frozen loading curtain.
+        state.response=[];
+        const responseParts=visible.map((node,i)=>{
+          const value=getComputedStyle(node).translate,parts=value==='none'?[0,0]:value.split(' ').map(parseFloat);
+          const x=parts[0]||0,y=parts[1]||0,distance=-(state.options.flowDirection||1)*(30+(i%3)*10);
+          return{node,frames:[{translate:`${x}px ${y}px`},{translate:`${x+distance}px ${y}px`}],duration:520+(i%3)*70};
+        });
+        for(const {node,frames,duration} of responseParts){
+          node.style.removeProperty('translate');
+          const effect=node.animate(frames,{duration,easing:'cubic-bezier(.3,0,.55,1)',fill:'both'});
+          state.response.push(effect);state.animations.add(effect);
+        }
+      }
+      function commitFlowResponse(state) {
+        for(const effect of state.response||[]){
+          try{effect.commitStyles();}catch{}
+          effect.cancel();state.animations.delete(effect);
+        }
+        state.response=null;
+      }
+
       // Four rooms on one horizontal axis. Only their visible contents travel;
       // the native header remains interactive above this stationary canvas.
       async function playSectionFlow(state) {
         if (!state.snapshot || preference.matches) return state.current();
+        commitFlowResponse(state);
         const destination = snapshotSectionSource();
         if (!destination) return state.current();
         state.node.append(destination); destination.restoreScroll(); state.snapshot.restoreScroll();
@@ -1440,8 +1494,13 @@
           '.case-cover','.case-top-tags','.case-piece','.case-palette__chip','.case-type-sheet','.case-description',
           '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-case-navigation'
         ].join(',');
+        const geometry=new WeakMap();
+        const readGeometry=node=>{
+          if(!geometry.has(node)){const style=getComputedStyle(node);geometry.set(node,{bounds:node.getBoundingClientRect(),display:style.display,visibility:style.visibility,opacity:Number(style.opacity),position:style.position,overflowX:style.overflowX,overflowY:style.overflowY,clipPath:style.clipPath,translate:style.translate});}
+          return geometry.get(node);
+        };
         const visibleRect = (node, screen) => {
-          const rect = node.getBoundingClientRect();
+          const baseline=readGeometry(node),rect=baseline.bounds;
           const clip = {left:Math.max(0,rect.left),top:Math.max(0,rect.top),right:Math.min(innerWidth,rect.right),bottom:Math.min(innerHeight,rect.bottom)};
           const intersect = (box,x=true,y=true) => {
             if(x){clip.left=Math.max(clip.left,box.left);clip.right=Math.min(clip.right,box.right);}
@@ -1449,7 +1508,7 @@
           };
           let viewportFixed=false;
           for(let parent=node;parent&&parent!==screen;parent=parent.parentElement){
-            const style=getComputedStyle(parent),bounds=parent.getBoundingClientRect();
+            const style=readGeometry(parent),bounds=style.bounds;
             if(style.display==='none'||style.visibility==='hidden'||Number(style.opacity)<.01)return null;
             if(style.position==='fixed')viewportFixed=true;
             if(parent!==node&&!viewportFixed)intersect(bounds,/hidden|clip|auto|scroll/.test(style.overflowX),/hidden|clip|auto|scroll/.test(style.overflowY));
@@ -1467,17 +1526,20 @@
             if(!layer)continue;
             for(let next=layer.nextElementSibling;next;next=next.nextElementSibling){
               if(!next.matches('.about-model-scene,.about-model-gallery-group'))continue;
-              const style=getComputedStyle(next),box=next.getBoundingClientRect();
+              const style=readGeometry(next),box=style.bounds;
               if(style.visibility!=='hidden'&&Number(style.opacity)>.99&&box.left<=clip.left&&box.right>=clip.right)clip.bottom=Math.min(clip.bottom,box.top);
             }
           }
-          return clip.right>clip.left+.5&&clip.bottom>clip.top+.5?{rect,clip}:null;
+          return clip.right>clip.left+.5&&clip.bottom>clip.top+.5?{rect,clip,baseline}:null;
         };
-        const prepareScreen = screen => {
+        const measureScreen = screen => {
           const candidates=[...screen.querySelectorAll(selectors)];
           const pieces=candidates.filter(node=>!candidates.some(parent=>parent!==node&&parent.contains(node)));
           // Measure all crops before releasing any shared reading window.
           const measured=pieces.map(node=>({node,visible:visibleRect(node,screen)}));
+          return{screen,candidates,measured};
+        };
+        const prepareScreen=({screen,candidates,measured})=>{
           for(const {node,visible} of measured){
             if(!visible){node.style.setProperty('opacity','0','important');continue;}
             const {rect,clip}=visible;
@@ -1496,14 +1558,14 @@
           });
           return measured.filter(item=>item.visible).sort((a,b)=>a.visible.rect.top-b.visible.rect.top||a.visible.rect.left-b.visible.rect.left);
         };
-        const outgoing=prepareScreen(state.snapshot),incoming=prepareScreen(destination);
+        const sourceGeometry=measureScreen(state.snapshot),destinationGeometry=measureScreen(destination);
+        const outgoing=prepareScreen(sourceGeometry),incoming=prepareScreen(destinationGeometry);
         const descriptors=[],direction=state.options.flowDirection||1,total=1120;
         const add = (node,frames,duration,delay=0) => {
-          node.style.removeProperty('translate');node.style.removeProperty('opacity');node.dataset.spacePart='flow';
           descriptors.push({node,frames,duration,delay});
         };
         const travel = (pieces,entering) => pieces.forEach(({node,visible},i)=>{
-          const style=getComputedStyle(node),parts=style.translate==='none'?[0,0]:style.translate.split(' ').map(parseFloat);
+          const style=visible.baseline,parts=style.translate==='none'?[0,0]:style.translate.split(' ').map(parseFloat);
           const x=parts[0]||0,y=parts[1]||0,opacity=Number(style.opacity);
           const sign=entering?direction:-direction;
           const distance=(sign>0?innerWidth-visible.rect.left:visible.rect.right)+Math.max(80,innerWidth*.10);
@@ -1514,27 +1576,59 @@
         travel(outgoing,false);travel(incoming,true);
         backdrop.style.background=state.options.fromSurface||'#fff';
         const background=backdrop.animate([{backgroundColor:state.options.fromSurface||'#fff'},{backgroundColor:state.options.surface||'#fff'}],{duration:total,fill:'both'});
-        state.animations.add(background);
-        const start=document.timeline.currentTime;
+        background.pause();state.animations.add(background);
         const settle=()=>state.animations.forEach(animation=>{try{animation.finish();}catch{}});
         window.addEventListener('resize',settle,{signal:state.signal});preference.addEventListener('change',settle,{signal:state.signal});
-        const results=await Promise.all(descriptors.map(({node,frames,duration,delay})=>{
-          const animation=node.animate(frames,{duration,delay,endDelay:total-duration-delay,easing:'cubic-bezier(.26,.65,.22,1)',fill:'both'});
-          animation.startTime=start;state.animations.add(animation);
-          return animation.finished.then(()=>state.current(),()=>false);
-        }));
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)settle()},{signal:state.signal});
+        const motions=descriptors.map(({node,frames,duration,delay})=>{
+          node.style.removeProperty('translate');node.style.removeProperty('opacity');node.dataset.spacePart='flow';
+          const animation=node.animate(frames,{duration,delay,endDelay:Math.max(0,total-duration-delay),easing:'cubic-bezier(.26,.65,.22,1)',fill:'both'});
+          animation.pause();state.animations.add(animation);return animation;
+        });
+        // A fresh rendered frame owns the clock. Preparing a heavy view must
+        // never consume the first half of the visible animation.
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(!state.current())return false;
+        const start=document.timeline.currentTime;
+        for(const animation of [background,...motions]){animation.playbackRate=flowIntent?2.5:1;animation.play();animation.startTime=start;}
+        const results=await Promise.all(motions.map(animation=>animation.finished.then(()=>state.current(),()=>false)));
         return state.current()&&results.every(Boolean);
+      }
+
+      const warmSectionImages=new Map();
+      function warmSectionMedia(kind,priority='high') {
+        if(priority==='low'&&navigator.connection?.saveData)return;
+        const sources=kind==='about'?['./assets/images/about/santiago-barbieri.webp']
+          :kind==='posters'?archiveItems.filter(item=>archiveSelection.has(item.posterNumber)).slice(0,4).map(item=>(item.thumbnail||item.preview||item).src):[];
+        for(const src of sources){
+          if(!src||warmSectionImages.has(src))continue;
+          const image=new Image();image.decoding='async';image.fetchPriority=priority;
+          image.onload=()=>{image.decode().catch(()=>{});image.onload=image.onerror=null;};
+          image.onerror=()=>{warmSectionImages.delete(src);image.onload=image.onerror=null;};
+          warmSectionImages.set(src,image);image.src=src;
+        }
       }
 
       let flowIntent = null, flowTask = null;
       const sectionOrder = { about:0, projects:1, contact:2, posters:3 };
       const sectionLocations = new Map();
       function navigateSection(requested, options = {}) {
+        if(startupPreparing){
+          cancelSectionLoad(activeSectionLoad,'initial-navigation');startupPreparing=false;
+          document.body.classList.remove('study-loading');document.querySelector('.study-loader')?.remove();
+          enteredAt=performance.now();addressReady=true;stage.removeAttribute('aria-busy');
+        }
+        if(document.body.hasAttribute('data-loop-arriving')){focusLoop?.cancelEntrance();delete document.body.dataset.loopArriving;rememberHomeEntrance();}
         if(lightbox.open)closeLightboxImmediately();
         const kind = ['about','contact','posters'].includes(requested) ? requested : 'projects';
+        document.body.dataset.sectionNavigating='';warmSectionMedia(kind);activeMenu(kind);
         flowIntent = {kind,options};
-        if(flowTask)return flowTask;
+        if(flowTask){
+          if(activeSectionLoad?.phase==='leaving')for(const animation of activeSectionLoad.animations){const remaining=(animation.effect?.getComputedTiming().endTime||0)-(animation.currentTime||0);if(remaining>240)animation.updatePlaybackRate(Math.min(3,Math.max(animation.playbackRate,remaining/240)));}
+          return flowTask;
+        }
         flowTask = (async()=>{
+          await nextPaint();
           while(flowIntent){
             const intent=flowIntent;flowIntent=null;
             const from=['about','contact','posters'].includes(pageName)?pageName:'projects';
@@ -1565,12 +1659,12 @@
               syncSectionLoading();
               await new Promise(resolve=>requestAnimationFrame(resolve));
               const images=[...page.querySelectorAll('img')].filter(image=>{const r=image.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
-              await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,1600)),load.aborted]);
+              await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,100)),load.aborted]);
             },retry:()=>navigateSection(intent.kind,{...intent.options,force:true})});
-            await load.done;syncSectionLoading();activeMenu(pageName);
+            await load.done;syncSectionLoading();activeMenu(flowIntent?.kind||pageName);
             if(!flowIntent&&document.activeElement===document.body)(pageName?page:stage).focus({preventScroll:true});
           }
-        })().finally(()=>{flowTask=null;syncSectionLoading();});
+        })().finally(()=>{flowTask=null;delete document.body.dataset.sectionNavigating;syncSectionLoading();});
         return flowTask;
       }
 
@@ -1586,6 +1680,7 @@
           // Keep the outgoing view intact until the moving color fully covers it.
           state.node.style.setProperty('--section-load-base', state.key === 'about' ? '#ededed' : state.options.surface || '#fff');
           if (state.node.dataset.effect !== 'section-flow') delete document.body.dataset.sectionUnderlay;
+          if(state.node.dataset.effect==='section-flow'){beginFlowResponse(state);await nextPaint();if(!state.current())return false;}
           if (typeof prepare === 'function') await prepare(state.signal);
           if (state.current()) { state.progress = 1; state.workReady = true; }
           return state.current();
@@ -2020,7 +2115,7 @@
         stage.inert = true; pointer.inside = false; hovered = null;
         info.classList.remove('is-visible'); info.setAttribute('aria-hidden','true'); info.tabIndex = -1;
         page.hidden = false; page.scrollTop = 0; page.setAttribute('aria-label', title); pageContent.replaceChildren();
-        activeMenu(kind); headingState(title, color); syncMobileShell(); if (!activeSectionLoad) page.focus({ preventScroll: true });
+        activeMenu(flowIntent?.kind||kind); headingState(title, color); syncMobileShell(); if (!activeSectionLoad) page.focus({ preventScroll: true });
         if (kind !== 'project') {
           delete page.dataset.projectId; document.body.classList.remove('study-case-on-cover','study-close-on-cover');
           document.title = `${{about:'Sobre mí',contact:'Contacto',archive:'Archivo',posters:'Archivo',photos:'Archivo de fotografías'}[kind]} — Santiago Barbieri`;
@@ -2075,7 +2170,10 @@
         if (pendingCover) { cancelCoverWait(); return; }
         if (pageName || activeProjectTransition) closePage();
       });
-      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigateSection(button.dataset.view)));
+      document.querySelectorAll('[data-view]').forEach(button => {
+        for(const event of ['pointerenter','focus','pointerdown'])button.addEventListener(event,()=>warmSectionMedia(button.dataset.view),{passive:true});
+        button.addEventListener('click',()=>navigateSection(button.dataset.view));
+      });
       function openAbout(tab = 'opening', prepared = false, restoration = null) {
         if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true, restoration)); return; }
         activeAboutTab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
@@ -2113,10 +2211,10 @@
             {kind:'music',label:'Talking Heads · Afiche personal',image:poster('poster-talking-heads')},
             {kind:'cinema',label:'Carrie · Afiche personal',image:poster('poster-carrie')},
             {kind:'design',label:'Pet Sematary · Tapa rediseñada',image:image('./assets/images/stephen-king/PET%20SEMATARY-800.webp',800,1132,'Rediseño personal de la tapa de Pet Sematary')},
-            {kind:'music',label:'100 Horses · Afiche personal',image:image('./assets/images/poster-previews/100-horses.webp',0,0,'Afiche personal de 100 Horses')},
-            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/IMG_4673-800.webp',0,0,'Fotografía propia de Zapallar')},
-            {kind:'design',label:'Blood Meridian · Afiche personal',image:image('./assets/images/poster-previews/blood-meridian.webp',0,0,'Afiche personal de Blood Meridian')},
-            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/DSC01575-800.webp',0,0,'Fotografía propia de Zapallar')}
+            {kind:'music',label:'100 Horses · Afiche personal',image:image('./assets/images/poster-previews/100-horses.webp',800,1132,'Afiche personal de 100 Horses')},
+            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/IMG_4673-800.webp',800,1067,'Fotografía propia de Zapallar')},
+            {kind:'design',label:'Blood Meridian · Afiche personal',image:image('./assets/images/poster-previews/blood-meridian.webp',800,1132,'Afiche personal de Blood Meridian')},
+            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/DSC01575-800.webp',800,532,'Fotografía propia de Zapallar')}
           ],
           onChapter:key=>{activeAboutTab=key;scheduleAboutHistory()},
           openImage:image=>openLightbox(image.fullSrc||image.src,image.alt),
@@ -2137,7 +2235,7 @@
         };
         return journeyAPI.ready.then(() => {
           if (aboutJourneyAPI !== journeyAPI) return;
-          if (restoration) restoreAboutPosition(restoration);
+          if (restoration) {restoreAboutPosition(restoration);journeyAPI.prepareVisible({budget:0});}
           scheduleAboutHistory();
         });
       }
@@ -2975,7 +3073,7 @@
       motionToggle.addEventListener('click',()=>{const paused=!focusLoop.paused;focusLoop.setPaused(paused);motionToggle.setAttribute('aria-pressed',String(paused));motionToggle.textContent=paused?'Reanudar movimiento':'Pausar movimiento'});
       interfaceUI = window.createPortfolioInterface();
       focusLoop=window.createPortfolioFocusLoop({stage,cam:camera,idx:index,items:catalogue,planes,createPlane,
-        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
+        blocked:()=>Boolean(pageName||activeProjectTransition||activeSectionLoad||document.body.hasAttribute('data-section-navigating')||mobileMenuOpen||document.hidden||document.body.classList.contains('study-loading')),
         seek:()=>{setMobileMenu(false,false);if(pageName||activeProjectTransition)closePageImmediately();},
         open:sequence=>openProject(sequence),
         hover:sequence=>{if(sequence!==null)hoverSound(sequence);},
@@ -2984,7 +3082,9 @@
                     const current=modulo(Math.round(pos),catalogue.length);if(current!==guideProject){guideProject=current;homeProject.textContent=catalogue[current].title}
                     updatePreview();updateStudyCursor();}
       });
-      syncMobileShell(); measure(); wake(); prepare();
+      syncMobileShell(); measure(); wake(); const initialPreparation=prepare();
+      const warmAfterEntry=()=>{if(document.body.classList.contains('study-loading'))return;warmSectionMedia('about','low')};
+      initialPreparation.finally(()=>{if('requestIdleCallback' in window)requestIdleCallback(warmAfterEntry,{timeout:3000});else setTimeout(warmAfterEntry,200)});
     })();
 
   </script>

@@ -11,7 +11,27 @@
     const seg=(v,a,b)=>ease((v-a)/(b-a));
     const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
     const mark=cls=>{const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 50 50');el.setAttribute('class',cls);el.setAttribute('aria-hidden','true');const path=document.createElementNS(el.namespaceURI,'path');path.setAttribute('d',document.querySelector('.study-home .study-mark path').getAttribute('d'));el.append(path);return el};
-    const imageField=image=>{const field=node('div','about-model-image');field.append(makeImage(image,false));return field};
+    const media=new WeakMap();
+    // A reserved ratio keeps the natural mobile layout stable before a later
+    // chapter is requested. Only nearby chapters fetch their actual artwork.
+    const imageField=image=>{
+      const field=node('div','about-model-image'),w=image.w||1,h=image.h||1;
+      const placeholder='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"></svg>`);
+      const element=makeImage({...image,src:placeholder},true);
+      element.dataset.aboutSrc=image.src;media.set(element,{src:image.src,promise:null});field.append(element);return field;
+    };
+    const requestImage=(image,priority='auto')=>{
+      const entry=media.get(image);if(disposed||!entry)return Promise.resolve();
+      if(priority==='high')image.fetchPriority='high';
+      if(entry.promise)return entry.promise;
+      image.loading='eager';image.decoding='async';image.fetchPriority=priority;image.src=entry.src;
+      entry.promise=image.decode().catch(()=>{});return entry.promise;
+    };
+    const aborted=new Promise(resolve=>signal.addEventListener('abort',()=>resolve(false),{once:true}));
+    const withinBudget=(work,budget)=>{
+      let timer;
+      return Promise.race([Promise.resolve(work).then(()=>true,()=>false),aborted,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),Math.max(0,budget))})]).finally(()=>clearTimeout(timer));
+    };
     const interactiveImage=(image,label,action)=>{
       const field=imageField(image),button=node('button','about-model-image-action');button.type='button';
       button.setAttribute('aria-label',label);button.append(node('span','',label.startsWith('Ver ')?'Ver proyecto ↗':'Ampliar ↗'));
@@ -32,7 +52,7 @@
     const leave=(el,value)=>targets(el).forEach(line=>{line.style.transform=el.tagName==='P'?`translate3d(0,${-24*value}px,0)`:`translate3d(0,${-110*value}%,0)`;line.style.opacity=String(1-seg(value,.12,.8))});
     const wipe=(el,value,top=false)=>{const rest=(1-value)*100;el.style.clipPath=top?`inset(${rest}% 0 0 0)`:`inset(0 0 ${rest}% 0)`};
     const steps=(q,count)=>{if(count<2)return 0;const value=clamp(q)*(count-1),i=Math.min(count-2,Math.floor(value));return i+seg(value-i,.22,.84)};
-    let frame=0,resizeFrame=0,disposed=false,linear=false,active=-1,last=0,current=null;
+    let frame=0,resizeFrame=0,disposed=false,linear=false,active=-1,last=0,current=null,imageObserver=null;
     let H=1,W=1,total=1,timeline=[],disciplineHeight=1,workHeight=1,galleryHeight=1,topicIndex=-1,workIndex=-1,lastPercent=-1;
     let safeTop=90,safeBottom=84,linearAnchor=null,lastReadingLocation=null,portraitPose={top:0,height:0,endTop:0,endHeight:0};
     const mediaHeights=new WeakMap(),bridge=.62,prepared=[1,2,5,6,7];
@@ -89,6 +109,35 @@
     const introText=[...copy.querySelectorAll('.about-model-cut > *')];
     const sceneCuts=scenes.map(scene=>[...scene.querySelectorAll('.about-model-cut > *')]);
     const allImages=[...root.querySelectorAll('img')],allFields=[...root.querySelectorAll('.about-model-image')];
+    const sceneImages=scenes.map(scene=>[...scene.querySelectorAll('img')]);
+    function warmScene(index,priority='auto'){
+      if(index<0||index>=scenes.length||disposed)return [];
+      return sceneImages[index].map(image=>requestImage(image,priority));
+    }
+    function warmAround(index){warmScene(index,'high');warmScene(index+1,'low')}
+    function observeNearbyImages(){
+      imageObserver?.disconnect();
+      if(!linear)return;
+      imageObserver ||= new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){requestImage(target);imageObserver.unobserve(target)}}),{root:scroller,rootMargin:'150% 0px 150% 0px'});
+      allImages.forEach(image=>{if(!media.get(image)?.promise)imageObserver.observe(image)});
+    }
+    function prepareVisible({budget=180}={}){
+      if(disposed)return Promise.resolve(false);
+      const viewport=scroller.getBoundingClientRect();
+      const visible=allImages.filter(image=>{
+        const scene=image.closest('.about-model-scene');
+        if(!linear&&getComputedStyle(scene).visibility==='hidden')return false;
+        const rect=image.getBoundingClientRect();return rect.width&&rect.height&&rect.bottom>viewport.top&&rect.top<viewport.bottom&&rect.right>viewport.left&&rect.left<viewport.right;
+      });
+      return withinBudget(Promise.all(visible.map(image=>requestImage(image,'high'))),budget);
+    }
+    function prepareLocation(location,{budget=180}={}){
+      const index=keys.indexOf(location?.key==='opening'?'testament':location?.key);
+      if(index<0||disposed)return Promise.resolve(false);
+      warmAround(index);
+      const nodes=railNodes[index]||[scenes[index]],section=nodes[Math.round(clamp(Number(location.item)||0,0,nodes.length-1))];
+      return withinBudget(Promise.all([...section.querySelectorAll('img')].map(image=>requestImage(image,'high'))),budget);
+    }
     const disciplineMedia=disciplineItems.map(item=>item.querySelector('.about-model-image')),projectMedia=projects.map(item=>item.querySelector('.about-model-image'));
     const groupPieces=groups.map(group=>[...group.querySelectorAll('.about-model-piece')].map(piece=>({piece,media:piece.querySelector('.about-model-image'),caption:piece.querySelector('figcaption')})));
     const railNodes={3:disciplineItems,4:projects,5:groups};
@@ -102,7 +151,7 @@
     };
     const reset=()=>{[...root.querySelectorAll('.about-model-cut > *,.about-model-line-inner,.about-model-row-body,.about-model-story-line-body,.about-model-piece,.about-model-piece figcaption'),...allFields,scrollHint,...allImages,copy,portraitField,statementInner,disciplineWindow,disciplineRail,workRail,galleryRail,endMark,...storyRows,...credentialRows,...groups,...projects,...disciplineItems].forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('clip-path');el.style.removeProperty('opacity');el.style.removeProperty('height');el.style.removeProperty('top')});};
     function setChapter(index){
-      if(active===index)return;active=index;root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;chapterLabel.setAttribute('aria-label',`Capítulos. ${names[index]}, ${index+1} de 8`);
+      if(active===index)return;active=index;warmAround(index);root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;chapterLabel.setAttribute('aria-label',`Capítulos. ${names[index]}, ${index+1} de 8`);
       chapterButtons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current')});
       scenes.forEach((scene,i)=>{scene.inert=!linear&&i!==index;if(linear)scene.removeAttribute('aria-hidden');else scene.setAttribute('aria-hidden',String(i!==index));if(scene.inert&&scene.contains(document.activeElement))scroller.focus({preventScroll:true})});lastPercent=-1;onChapter(keys[index]);
     }
@@ -143,7 +192,7 @@
       setChapter(bridging&&k>.7?index+1:index);paintProgress(clamp(current/total));if(current!==target)requestPaint();
     }
     function requestPaint(){if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(paint)}
-    function goTo(key,instant=false){const name=key==='opening'?'testament':key,index=Math.max(0,keys.indexOf(name));if(instant)current=null;scroller.scrollTo({top:linear?Math.max(0,scenes[index].offsetTop+(Number.parseFloat(getComputedStyle(scenes[index]).paddingTop)||0)-safeTop):timeline[index].destination*H,behavior:instant||reduced.matches?'instant':'smooth'});requestPaint()}
+    function goTo(key,instant=false){const name=key==='opening'?'testament':key,index=Math.max(0,keys.indexOf(name));warmAround(index);if(instant)current=null;scroller.scrollTo({top:linear?Math.max(0,scenes[index].offsetTop+(Number.parseFloat(getComputedStyle(scenes[index]).paddingTop)||0)-safeTop):timeline[index].destination*H,behavior:instant||reduced.matches?'instant':'smooth'});requestPaint()}
     function getLocation(){
       if(linear){
         if(linearAnchor&&Math.abs(scroller.scrollTop-linearAnchor.scrollTop)<1)return {...linearAnchor.location};
@@ -161,7 +210,7 @@
     }
     function restoreLocation(location){
       if(!location||!keys.includes(location.key)||!Number.isFinite(location.fraction))return false;
-      let index=keys.indexOf(location.key),fraction=clamp(location.fraction);
+      let index=keys.indexOf(location.key),fraction=clamp(location.fraction);warmAround(index);
       linearAnchor=null;
       if(linear){
         let item=location.item||0;
@@ -209,11 +258,14 @@
       const lengths=[1.45,2.05,1.2,3.7,Math.max(2.9,work.length*1.1+.5),4.7,1.6,1.2],landing=[0,.72,.45,.12,.05,.05,.65,.7];let cursor=0;
       timeline=lengths.map((length,i)=>{const section={start:cursor,length,destination:cursor+length*landing[i]};cursor+=length+(i<keys.length-1?bridge:0);scenes[i].dataset.aboutStart=String(section.start);scenes[i].dataset.aboutLength=String(length);return section});total=cursor;root.dataset.aboutDistance=String(total);root.style.setProperty('--about-distance',(total+1)*H+'px');
       scenes.forEach(scene=>{scene.style.removeProperty('transform');scene.style.removeProperty('visibility')});groups.forEach(group=>{group.inert=false;group.removeAttribute('aria-hidden')});active=-1;last=0;current=null;
-      if(location)restoreLocation(location);else paint();
+      if(location)restoreLocation(location);else paint();observeNearbyImages();
     }
     const resize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>measure())};
     scroller.addEventListener('scroll',requestPaint,{passive:true,signal});window.addEventListener('resize',resize,{passive:true,signal});reduced.addEventListener('change',resize,{signal});touchReading.addEventListener('change',resize,{signal});document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)requestPaint()},{signal});
-    document.fonts.ready.then(()=>{if(!disposed)resize()});measure(false);goTo(initial,true);paint();
-    return {ready:Promise.all(allImages.map(image=>image.decode().catch(()=>{}))).then(()=>{if(!disposed)measure()}),goTo:key=>goTo(key),getLocation,restoreLocation,destroy(){disposed=true;controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);delete document.body.dataset.aboutJourney}};
+    if(document.fonts.status==='loading')document.fonts.ready.then(()=>{if(!disposed)resize()});
+    measure(false);goTo(initial,true);paint();
+    // Entrance readiness belongs to the current frame, never to distant posters.
+    const ready=prepareVisible();
+    return {ready,prepareVisible,prepareLocation,goTo:key=>goTo(key),getLocation,restoreLocation,destroy(){disposed=true;controller.abort();imageObserver?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(resizeFrame);delete document.body.dataset.aboutJourney}};
   };
 })();

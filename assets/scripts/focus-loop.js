@@ -15,11 +15,12 @@ const mod=(n,m)=>((n%m)+m)%m, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=
 const smooth=t=>{t=clamp(t);return t*t*t*(10+t*(-15+6*t))};
 const rm=matchMedia('(prefers-reduced-motion: reduce)');
 // One continuous coordinate; focus accepts one settled step per wheel gesture.
-const SETTINGS={hold:0,autoSpeed:.12,autoRamp:1000,maxSpeed:2.2,response:.10,engageTime:.15,closeTime:.13,quiet:160,settle:90,repeat:700,impulseMin:2,browsePixels:420,browseMaxLead:.85,browseSpeed:1.6,browseResponse:.22,browseRest:900};
+const SETTINGS={hold:0,autoSpeed:.12,autoRamp:1000,maxSpeed:2.2,response:.10,quiet:160,settle:90,repeat:700,impulseMin:2,browsePixels:420,browseMaxLead:.85,browseSpeed:1.6,browseResponse:.22,browseRest:900};
 let pos=0,target=0,last=0,drag=null,active=-1,metaSeq=null,geo;
 let mode='idle',engagement=0,lastInput=-Infinity,idleStart=performance.now();
 let wheelGesture=null, pending=[], pointerGesture=null, focusReadyAt=0;
-let manuallyPaused=false;
+let manuallyPaused=false,engagementMotion=null,focusClock=0;
+const captionCache=new Map();
 let hovered=null, entrance=null, geometryDirty=false, wasBlocked=false, keyboardReading=false;
 let poseCache=new Map();
 const ENTRY={cards:1.35,chrome:.20,controls:.20};
@@ -42,6 +43,8 @@ idx.querySelectorAll('[data-project]').forEach((b,i)=>b.addEventListener('click'
 // Reserve the tallest real caption before placing the focused image. This
 // prevents long disciplines and short viewports from pushing text into controls.
 function captionHeight(width){
+ const key=width.toFixed(2)+':'+matchMedia('(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse)').matches;
+ if(captionCache.has(key))return captionCache.get(key);
  const sample=meta.cloneNode(true);sample.removeAttribute('id');
  sample.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
  sample.inert=true;sample.setAttribute('aria-hidden','true');
@@ -49,7 +52,7 @@ function captionHeight(width){
  Object.assign(sample.style,{width:width+'px',left:'-10000px',top:'0',opacity:'0',visibility:'hidden',transform:'none'});
  document.body.append(sample);let height=0;
  for(const p of P){sample.querySelector('h2').textContent=p.t;sample.querySelector('p').textContent=p.d;sample.querySelector('.focus-kind').textContent=p.k+' / '+p.y;height=Math.max(height,sample.offsetHeight)}
- sample.remove();return height;
+ sample.remove();captionCache.set(key,height);return height;
 }
 function measure(){
  // Section CSS hides the shell; its zero-sized controls cannot define the home geometry.
@@ -154,7 +157,14 @@ function draw(dt=0,snap=false){
  if(geometryDirty&&stage.getClientRects().length){measure();snap=true;}
  const {floor,center,map}=layout();
  for(const [seq,goal] of map){
-  const r=planes[mod(seq,COUNT)];if(r.seq!==seq)fill(r,seq);
+  const r=planes[mod(seq,COUNT)],margin=Math.max(geo.deckW*1.5,geo.w*.12);
+  if(r.seq!==seq)fill(r,seq);
+  const previous=r.rendered,visible=g=>g&&g.x+g.r>-geo.w/2-margin&&g.x+g.l<geo.w/2+margin;
+  if(!visible(goal)&&!visible(previous)){
+   r.motion={x:goal.x,y:goal.y,f:goal.f};r.rendered=null;
+   if(r.el.style.visibility!=='hidden'){r.el.style.visibility='hidden';r.el.style.opacity='0'}
+   continue;
+  }
   // Each physical card follows independently; nearby cards respond before the outer stack.
   const tau=.045+Math.min(6,Math.abs(seq-center))*.019;
   if(!r.motion||snap||rm.matches||entrance)r.motion={x:goal.x,y:goal.y,f:goal.f};
@@ -181,7 +191,7 @@ function draw(dt=0,snap=false){
  }
  const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
- const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.83)/.17);
+ const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.66)/.34);
  if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir '+p.t);$('focusOpen').title='Abrir '+p.t;updateTags(mod(center,N))}
  const mw=geo.metaW;
  const metaLeft=geo.landscape?geo.w/2+g.x+geo.focusW/2+24:(geo.w-mw)/2+g.x;
@@ -217,16 +227,26 @@ function browseBy(amount,now=performance.now()){
 }
 function step(dir,now=performance.now(),explicit=false){
  if(inputBlocked()||!dir)return false;
- if(mode==='seeking'){if(explicit){goTo(Math.round(pos)+dir);return true;}return false;}
  setHover(null);
- // Keep a complete stop between cards; never accumulate a queue of moves.
+ if(mode==='seeking'){if(explicit){goTo(Math.round(pos)+dir);return true;}return false;}
+ // Explicit commands can reverse the current destination, but never build a queue.
  if(mode!=='active'){
-  if(mode==='stepping')return false;
-  // Explicit arrows land on a whole card; the free-wheel lead limit is unrelated.
+  if(mode==='stepping'){
+   if(!explicit||dir===Math.sign(target-pos))return false;
+   target=dir>0?Math.ceil(pos):Math.floor(pos);lastInput=now;return true;
+  }
   pending.length=0;target=Math.round(pos)+dir;mode='stepping';lastInput=now;return true;
  }
  lastInput=now;
- if(Math.abs(target-pos)>.003||engagement<.99||!focusCardReady()||(!explicit&&now<focusReadyAt))return false;
+ if(explicit){
+  const remaining=target-pos;
+  if(Math.abs(remaining)>.012){
+   if(Math.sign(remaining)===dir)return false;
+   target=dir>0?Math.ceil(pos):Math.floor(pos);
+  }else target=Math.round(target)+dir;
+  pending.length=0;focusReadyAt=0;return true;
+ }
+ if(Math.abs(target-pos)>.003||engagement<.99||!focusCardReady()||now<focusReadyAt)return false;
  pending.length=0;target=Math.round(pos)+dir;return true;
 }
 // Consume momentum, but let sustained deliberate input advance again after
@@ -249,17 +269,23 @@ function wheelInput(delta,now=performance.now()){
  wheelGesture.at=now;wheelGesture.peak=Math.max(wheelGesture.peak,mag);
  if(!wheelGesture.fired){
   wheelGesture.pixels+=mag;
-  if(wheelGesture.pixels>=SETTINGS.impulseMin)wheelGesture.fired=step(dir,now);
+  if(wheelGesture.pixels>=SETTINGS.impulseMin){
+   const reverseIntent=reversed&&mag>=Math.max(8,Math.min(35,(g?.peak||mag)*.3));
+   step(dir,now,reverseIntent);
+   // A burst that began while settling is consumed too; its tail cannot fire later.
+   wheelGesture.fired=true;
+  }
  }
  lastInput=now;
 }
 function goTo(next){
  if(inputBlocked())return;
  setHover(null);
- // Close and travel together; only the selected destination opens into focus.
+ // Keep the same continuous focused layout when the destination changes.
+ // Opening, alignment and travel now happen together instead of closing first.
  pending.length=0;target=next;lastInput=performance.now();
  if(mode==='active'&&Math.abs(pos-next)<.003){pos=next;return}
- mode='seeking';draw();updateControls();
+ mode='active';draw();updateControls();
  // Keep the existing wheel detector so residual trackpad momentum is not
  // interpreted as a new gesture simply because a menu item was clicked.
 }
@@ -273,15 +299,38 @@ function closeFocus(){
 function focusCardReady(){const g=planes[mod(Math.round(pos),COUNT)].rendered;return g&&g.f>.999&&Math.abs(g.x-geo.focusX)<.5&&Math.abs(g.y-geo.focusY)<.5}
 function isFocused(seq){return mode==='active'&&Math.round(pos)===seq&&engagement>.99&&Math.abs(target-pos)<.003&&!pending.length&&focusCardReady()}
 function activate(seq){if(inputBlocked())return;if(isFocused(seq))bridge.open(seq);else goTo(seq)}
+const writeText=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+const writeAttribute=(node,name,value)=>{value=String(value);if(node.getAttribute(name)!==value)node.setAttribute(name,value)};
+const setDisabled=(node,value)=>{value=Boolean(value);if(node.disabled!==value)node.disabled=value};
 function updateControls(){
- const canClose=mode==='active'||mode==='seeking';
- $('focusOpen').disabled=!isFocused(Math.round(pos));
+ const canClose=mode==='active'||mode==='seeking',remaining=target-pos;
+ setDisabled($('focusOpen'),!isFocused(Math.round(pos)));
  stage.dataset.focusMode=mode;stage.dataset.focusTarget=target;stage.dataset.focusEngagement=engagement;
- const moving=(mode==='stepping'||mode==='active')&&(Math.abs(target-pos)>.003||mode==='active'&&!focusCardReady());
- $('projectProgress').setAttribute('aria-busy',String(moving||mode==='seeking'));
- $('projectProgress').closest('.nav-controls').setAttribute('aria-busy',String(Boolean(entrance)||moving||mode==='seeking'));
- pagerLabel.textContent=canClose?P[mod(Math.round(pos),N)].t.replace(/\s*[—–]\s*UTDT$/,''):String(mod(Math.round(pos),N)+1).padStart(2,'0');
- $('closeFocus').disabled=Boolean(entrance);$('prev').disabled=$('next').disabled=Boolean(entrance)||moving;$('closeFocus').setAttribute('aria-label',canClose?'Cerrar foco':'Enfocar proyecto');$('closeFocus').title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';$('closeFocus').dataset.focus=String(canClose);$('focusCounter').textContent=String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+ const moving=(mode==='stepping'||mode==='active')&&(Math.abs(remaining)>.003||mode==='active'&&!focusCardReady());
+ writeAttribute($('projectProgress'),'aria-busy',moving||mode==='seeking');
+ writeAttribute(pager,'aria-busy',Boolean(entrance)||moving||mode==='seeking'||mode==='closing');
+ const showingFocus=canClose||mode==='closing'&&engagement>.01;
+ writeText(pagerLabel,showingFocus?P[mod(Math.round(pos),N)].t.replace(/\s*[—–]\s*UTDT$/,''):String(mod(Math.round(pos),N)+1).padStart(2,'0'));
+ setDisabled($('closeFocus'),entrance);
+ const travelling=(mode==='stepping'||mode==='active')&&Math.abs(remaining)>.012;
+ setDisabled($('prev'),entrance||travelling&&remaining<0);setDisabled($('next'),entrance||travelling&&remaining>0);
+ writeAttribute($('closeFocus'),'aria-label',canClose?'Cerrar foco':'Enfocar proyecto');
+ const title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';if($('closeFocus').title!==title)$('closeFocus').title=title;
+ const focused=String(canClose);if($('closeFocus').dataset.focus!==focused)$('closeFocus').dataset.focus=focused;
+ writeText($('focusCounter'),String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0'));
+}
+// A finite clock gives entry and exit the same duration at low frame rates.
+// Reversing restarts from the currently painted engagement, never from an endpoint.
+function animateEngagement(goal,now){
+ if(rm.matches){engagement=goal;engagementMotion=null;return;}
+ if(Math.abs(engagement-goal)<.00001){engagement=goal;engagementMotion=null;return;}
+ if(!engagementMotion||engagementMotion.goal!==goal){
+  const distance=Math.abs(goal-engagement);
+  engagementMotion={from:engagement,goal,start:now,duration:Math.max(140,(goal?520:420)*Math.sqrt(distance))};
+ }
+ const u=clamp((now-engagementMotion.start)/engagementMotion.duration);
+ engagement=mix(engagementMotion.from,goal,smooth(u));
+ if(u===1){engagement=goal;engagementMotion=null;}
 }
 $('closeFocus').addEventListener('click',()=>mode==='active'||mode==='seeking'?closeFocus():goTo(Math.round(pos)));$('focusOpen').addEventListener('click',()=>{const seq=Number($('focusOpen').dataset.sequence);if(isFocused(seq))bridge.open(seq)});
 function frame(t){
@@ -289,7 +338,7 @@ function frame(t){
  if(blocked){last=t;wasBlocked=true;return;}
  if(wasBlocked){idleStart=t;wasBlocked=false;drag=null;pointerGesture=null;wheelGesture=null;setHover(null);}
  const elapsed=last?Math.max(0,(t-last)/1000):1/60;
- const dt=Math.min(.05,elapsed);last=t;
+ const dt=Math.min(.12,elapsed);last=t;focusClock+=elapsed*1000;
  if(entrance){
   entrance.elapsed+=elapsed;
   if(rm.matches)entrance.elapsed=ENTRY.cards+ENTRY.chrome+ENTRY.controls;
@@ -301,26 +350,26 @@ function frame(t){
  if(mode==='active'){
   const wasMoving=Math.abs(target-pos)>.003;
   pos=rm.matches?target:approach(pos,target,dt,SETTINGS.response,SETTINGS.maxSpeed);
-  engagement=rm.matches?1:approach(engagement,1,dt,SETTINGS.engageTime);
+  animateEngagement(1,focusClock);
   if(Math.abs(target-pos)<.003){
    pos=target;
    if(wasMoving)focusReadyAt=t+SETTINGS.settle;
    pending.length=0;
   }
  }else if(mode==='browsing'||mode==='stepping'){
-  engagement=rm.matches?0:approach(engagement,0,dt,SETTINGS.closeTime);
+  animateEngagement(0,focusClock);
   pos=rm.matches?target:approach(pos,target,dt,SETTINGS.browseResponse,SETTINGS.browseSpeed);
   if(Math.abs(target-pos)<.003&&engagement<.002){
    pos=target;engagement=0;mode='idle';idleStart=t;
   }
  }else if(mode==='seeking'){
-  engagement=rm.matches?0:approach(engagement,0,dt,.12);
+  animateEngagement(0,focusClock);
   pos=rm.matches?target:approach(pos,target,dt,.14,3.2);
   if(engagement<.002)engagement=0;
   if(Math.abs(target-pos)<.003&&engagement===0){pos=target;mode='active';lastInput=t}
  }else if(mode==='closing'){
-  engagement=rm.matches?0:approach(engagement,0,dt,SETTINGS.closeTime);
-  if(engagement<.002){engagement=0;mode='idle';idleStart=t;target=pos}
+  animateEngagement(0,focusClock);
+  if(engagement<.002){engagement=0;engagementMotion=null;mode='idle';idleStart=t;target=pos}
  }else if(!rm.matches&&!drag&&hovered===null&&!autoReading()){
   pos+=SETTINGS.autoSpeed*dt*smooth((t-idleStart-SETTINGS.browseRest)/SETTINGS.autoRamp);target=pos;
  }
@@ -381,13 +430,14 @@ for(const k of ['pointerup','pointercancel','lostpointercapture'])stage.addEvent
 $('prev').addEventListener('click',()=>step(-1,performance.now(),true));
 $('next').addEventListener('click',()=>step(1,performance.now(),true));
 window.addEventListener('keydown',e=>{if(entrance){if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','PageDown','PageUp',' ','Enter'].includes(e.key))e.preventDefault();return}if(bridge.blocked()||e.target.closest('input,textarea,select,summary'))return;if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();closeFocus();return}const dir=['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!dir)return;if(e.key===' '&&e.target.closest('button'))return;e.preventDefault();if(!e.repeat)step(dir,performance.now(),true)});
-rm.addEventListener('change',()=>{last=0;idleStart=performance.now();wheelGesture=null;drag=null;pointerGesture=null;if(rm.matches&&entrance){entrance.onChrome?.();entrance.onControls?.();releaseEntrance()}draw(0,true);updateControls()});
+rm.addEventListener('change',()=>{last=0;idleStart=performance.now();wheelGesture=null;drag=null;pointerGesture=null;if(rm.matches)engagementMotion=null;if(rm.matches&&entrance){entrance.onChrome?.();entrance.onControls?.();releaseEntrance()}draw(0,true);updateControls()});
 window.addEventListener('blur',()=>{drag=null;pointerGesture=null;wheelGesture=null;setHover(null);idleStart=performance.now()});
 document.addEventListener('visibilitychange',()=>{last=0;idleStart=performance.now();drag=null;pointerGesture=null;wheelGesture=null;setHover(null)});
+document.fonts.ready.then(()=>{captionCache.clear();measure()});
 measure();draw();return {tick:frame,measure,draw,step,goTo,closeFocus,activate,isFocused,
  setPaused(value){manuallyPaused=Boolean(value);idleStart=performance.now()},get paused(){return manuallyPaused},
  enter({onChrome,onControls,onReady}={}){setHover(null);drag=null;pointerGesture=null;pending.length=0;wheelGesture=null;target=pos;entrance={elapsed:0,onChrome,onControls,onReady};if(rm.matches){onChrome?.();onControls?.();releaseEntrance()}draw(0,true);updateControls()},cancelEntrance,
- focus(value){releaseEntrance();pos=target=value;pending.length=0;wheelGesture=null;focusReadyAt=performance.now()+SETTINGS.settle;mode='active';engagement=1;lastInput=performance.now();draw(0,true);updateControls()},
+ focus(value){releaseEntrance();pos=target=value;pending.length=0;wheelGesture=null;focusReadyAt=performance.now()+SETTINGS.settle;mode='active';engagement=1;engagementMotion=null;lastInput=performance.now();draw(0,true);updateControls()},
  bounds(sequence){
   const record=planes[mod(sequence,COUNT)],g=record.seq===sequence?record.rendered:null;if(!g)return null;
   const points=[];

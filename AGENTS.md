@@ -1,5 +1,14 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Motion y respuesta de navegación · 12 de diciembre de 2026
+
+Los cambios de sección responden al clic con un movimiento lateral breve de las piezas salientes mientras se prepara el destino; luego continúan el flujo desde esa misma pose. El reloj compartido se inicia en un RAF fresco, con todos los efectos preparados en pausa, para que el trabajo de DOM no consuma la animación antes de pintarla. Una nueva selección conserva el último destino y acorta el cruce en curso; la barra permanece disponible. Navegar durante la entrada inicial cancela correctamente esa preparación.
+
+Las copias congelan únicamente propiedades de geometría/pintura y omiten descendientes de buffers invisibles, conservando sus cajas, scrollTop, matrices y referencias SVG. Medir geometría/estilos de ambas vistas antes de escribir. No recuperar la serialización completa de estilos ni liberar el overflow del lector. About prepara solo medios visibles con presupuesto acotado, difiere escenas lejanas y anticipa las próximas; mantener dimensiones intrínsecas incluso en recursos diferidos. No esperar todos los afiches para abrir la presentación.
+
+Foco usa un reloj finito de engagement y un recorrido continuo entre tarjetas, con caption progresivo. El reloj solo acumula tiempo activo, preservando una apertura parcial al visitar otra sección. Flechas opuestas permiten redirigir; ráfagas de rueda no acumulan saltos. Evitar reescribir textos/ARIA idénticos por fotograma y recalcular tarjetas lejanas que no pintan. Conservar geometría, teclado, tacto, movimiento reducido, contenido y publicación automática autorizada.
+
+
 ## Interior de proyectos · interfaz unificada · 11 de diciembre de 2026
 
 El lector utiliza abajo las mismas tres piezas del foco: anterior circular, nombre del proyecto con cierre SVG y siguiente circular. Mantener este pager estable durante preparación, apertura, lectura y cierre; las flechas se deshabilitan mientras cambia la portada, sin desaparecer. El centro permite cancelar una apertura y no repite el cierre mientras ya está volviendo. No reintroducir el cierre superior ni la cruz temporal de180ms. La navegación principal conserva Proyectos seleccionado.

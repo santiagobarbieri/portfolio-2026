@@ -4,6 +4,29 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Motion y tiempos de respuesta · 12 de diciembre de 2026
+
+Base medida: `73e33b0`. Se corrigen esperas y tareas bloqueantes; se mantienen el orden espacial, la composición y el contenido.
+
+| ID | Hallazgo medido | Corrección |
+| --- | --- | --- |
+| MO-01 | About esperaba descargar/decodificar todos los medios, incluso afiches ocultos. Con1,5Mbps/100ms, el primer movimiento demoraba13,18s. | Preparación visible con presupuesto180ms, capítulos diferidos, anticipación de la escena próxima y ratios reservados. |
+| MO-02 | Las copias volcaban todos los estilos de escenas y bandas completas; tareas de hasta791ms en CPU4×. | Propiedades de pintura/geometría, buffers sin descendientes y mediciones compartidas antes de modificar el DOM. |
+| MO-03 | El reloj de documento quedaba atrasado durante la preparación y la animación empezaba ya consumida. | Crear efectos pausados y arrancarlos juntos desde un RAF fresco. |
+| MO-04 | La pantalla anterior quedaba inmóvil mientras se preparaba la siguiente. | Salida por piezas desde el clic y continuación de la misma pose en el cruce; descargas continúan durante el movimiento. |
+| MO-05 | Clics rápidos debían esperar cruces completos; navegación durante inicio podía dejar loading activo. | Último destino conservado, cruce acortado al redirigir y cancelación de entrada inicial. |
+| MO-06 | Foco cerraba toda la composición antes de volver a abrir otra tarjeta; ~1,97s para una adyacente. | Engagement finito y continuo; redirección explícita y caption que acompaña la apertura. |
+| MO-07 | El footer reemplazaba el mismo texto cada frame y disparaba observación de todo el documento. | Escrituras solo cuando cambian y cálculo reducido de tarjetas fuera de pantalla. |
+| MO-08 | Un reloj absoluto podía adelantar una apertura parcial al regresar desde otra sección. | Acumular solo tiempo activo; pausa real entre vistas. |
+
+**Perfil comparativo:**17 rutas con CPU normal/4×, caché fría/caliente y red limitada. Respuesta de movimiento normal229–348ms→26–48ms; CPU4×782–1021ms→34–107ms. Mayor salto RAF CPU4×900ms→67ms; mayor tarea larga791ms→74ms. Con1,5Mbps/100ms, About responde en25ms, introduce el destino cerca de390ms y completa el cruce en1,63s (antes14,24s). La duración visible conserva su reloj completo. Sin errores JS/404.
+
+**Foco:** apertura~1,09s→0,68s, tarjeta adyacente~1,97s→0,80s y salida~0,82s→0,42s. En reposo, mutaciones repetidas del footer180/500ms→0. Veinte escenarios nativos de flechas, reversión, ráfagas de rueda, tacto y movimiento reducido en1440/390/320; simulación15FPS y regreso con foco parcial desde About. Preparación About con afiches demorados1800ms:52/25ms frente a1903/1851ms y0px de desplazamiento posterior.
+
+**Continuidad visual:**48 capturas de ocho cruces en1440/390, incluyendo Archivo profundo, Exploraciones y descripción Wildfolk. Medidas/tipografías de copias preservadas, diferencia geométrica máxima0,016px, sin entregas vacías. Evidencia temporal: `/private/tmp/portfolio-motion-baseline/`, `/private/tmp/portfolio-motion-current/`, `/private/tmp/portfolio-motion-frames/`, `/private/tmp/portfolio-focus-interaction-qa/`, `/private/tmp/portfolio-focus-section-roundtrip/` y `/private/tmp/portfolio-about-loading-qa/`. Son mediciones en Chrome bajo las condiciones indicadas; Safari y hardware físico no comprobados.
+
+**Regresión final:**52 muestras de las cuatro secciones, historial, último destino, lectura profunda,320/390px y movimiento reducido; pruebas adicionales con imágenes demoradas1200ms y clic durante la carga inicial en1440/390/320. La preparación del Home cancelada no sobrescribe el destino y se limpian los estados de navegación. Sin JS/404. Evidencia: `/private/tmp/portfolio-motion-final-navigation/` y `/private/tmp/portfolio-about-startup-final/`.
+
 ## Interior de proyectos · continuidad de interfaz · 11 de diciembre de 2026
 
 Base: `d4fd20f`. Alcance: controles, metadatos, captions y cruces de los seis casos; se mantienen portadas, entregables, contenido y recorridos.
