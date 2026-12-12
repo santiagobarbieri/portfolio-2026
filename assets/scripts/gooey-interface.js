@@ -81,7 +81,7 @@
       });
       return moving;
     }
-    const genericSelector='.study-submenu button,.focus-open,.study-form-actions button,.study-contact-submit,.study-about-contact,.about-model-close,.about-model-return,.about-model-contact,.study-page > .study-page-close,.study-transition-close,.study-case-navigation button,.study-case-end button,.case-end a,.case-end button,.study-lightbox > [data-lightbox-close],.study-lightbox-error .study-text-button,.archive-viewer__nav,.poster-tools__trigger,.poster-tools__category,.poster-tools__reset,.study-section-loader__actions button';
+    const genericSelector='.study-submenu button,.focus-open,.study-form-actions button,.study-contact-submit,.study-about-contact,.about-model-close,.about-model-return,.about-model-contact,.study-page > .study-page-close,.study-transition-close,.study-case-end button,.case-end a,.case-end button,.study-lightbox > [data-lightbox-close],.study-lightbox-error .study-text-button,.archive-viewer__nav,.poster-tools__trigger,.poster-tools__category,.poster-tools__reset,.study-section-loader__actions button';
     const copies='.study-section-loader__snapshot,.archive-entry-snapshot,.archive-exit-snapshot';
     function discover(){
       document.querySelectorAll(genericSelector).forEach(node=>{if(!node.closest(copies)&&!node.classList.contains('gooey-button'))node.classList.add('gooey-button')});

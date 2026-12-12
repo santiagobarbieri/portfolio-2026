@@ -167,9 +167,6 @@ body.flow-interface[data-study-page="posters"] .poster-tools {
   top:28px;right:20px;z-index:145;
 }
 body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - 120px); }
-body.flow-interface[data-study-page="project"] .case-top-tags { top:var(--section-safe-top,100px); }
-body.flow-interface[data-study-page="project"] > .study-page > .study-page-close { top:var(--section-safe-top,100px); }
-body.flow-interface[data-study-page="project"] .study-case-navigation { top:var(--section-safe-top,100px); }
 body.flow-interface .about-journey--linear .about-model-scene--testament { padding-top:var(--section-safe-top,130px); }
 @media(max-width:1000px) {
  body.flow-interface[data-study-page="posters"] > .study-page { top:calc(var(--section-nav-bottom,108px) + 76px);padding-top:0; }
@@ -178,9 +175,6 @@ body.flow-interface .about-journey--linear .about-model-scene--testament { paddi
 }
 @media(max-width:600px) {
  body.flow-interface[data-study-page="posters"] > .study-page { left:20px;right:20px; }
- body.flow-interface[data-study-page="project"] .case-top-tags { top:auto;bottom:20px; }
- body.flow-interface[data-study-page="project"] .study-case-navigation { top:auto; }
 }
 @media(max-width:600px) {
- body.flow-interface[data-study-page="project"] .case-top-tags { bottom:76px; }
 }

@@ -165,15 +165,12 @@ body.gooey-interface .focus-meta .focus-open.gooey-button {
 body.gooey-interface .focus-meta .focus-open.gooey-button::before { content:none; }
 body.gooey-interface .focus-meta .focus-open svg { display:none; }
 body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid #202020;outline-offset:3px; }
-.focus-tags { position:absolute;right:0;bottom:calc(100% + 12px);display:flex;justify-content:flex-end;max-width:100%;pointer-events:none; }
-.focus-tags__item { display:block;flex:none;padding:5px 8px;border:1px solid #202020;background:#fff;color:#202020;font-size:12px;line-height:1;white-space:nowrap;text-transform:uppercase; }
-.focus-tags__item + .focus-tags__item { border-left:0; }
-.focus-tags__item:first-child { border-radius:999px 0 0 999px; }
-.focus-tags__item:nth-child(2):not(:last-child) { background:#ddd; }
+.focus-tags { position:absolute;right:0;bottom:calc(100% + 12px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:6px;max-width:100%;pointer-events:none; }
+.focus-tags__item { box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-height:28px;max-width:100%;padding:5px 11px;border:1px solid #202020;border-radius:999px;background:#fafafa;color:#202020;font-size:12px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase; }
 @media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
   body.gooey-interface .nav-controls.project-pager { bottom:max(20px,env(safe-area-inset-bottom));gap:10px!important; }
   body.gooey-interface .nav-controls.project-pager > .nav-progress { width:max-content!important;min-width:120px!important; }
-  .focus-tags__item { font-size:10px;padding:5px 6px; }
+  .focus-tags__item { min-height:26px;font-size:11px;padding:4px 9px; }
   body.gooey-interface .focus-meta h2,body.gooey-interface .focus-meta[data-compact="true"] h2 { font-size:26px; }
   body.gooey-interface .focus-meta p,body.gooey-interface .focus-meta[data-compact="true"] p { font-size:13px;line-height:1.3; }
 }

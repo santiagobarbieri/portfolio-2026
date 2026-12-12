@@ -207,28 +207,6 @@ body .poster-tools__trigger.gooey-button .poster-tools__count { color:inherit;op
   translate:0 -50%;
   pointer-events:none;
 }
-/* Preserve case navigation's destination name, growth direction and brand color. */
-body[data-case-layout="reference"] .study-case-navigation button.gooey-button {
-  border:0;
-  border-radius:999px;
-  background:transparent;
-  color:var(--gooey-ink);
-  transition:width 260ms cubic-bezier(.2,.7,.2,1),color 180ms,opacity 160ms;
-}
-body[data-case-layout="reference"] .study-case-navigation button.gooey-button:focus-visible {
-  --gooey-fill:var(--destination-color,#000);
-  --gooey-ink:var(--destination-ink,#fff);
-  background:transparent;
-  color:var(--gooey-ink);
-}
-@media(hover:hover) and (pointer:fine) {
-  body[data-case-layout="reference"] .study-case-navigation button.gooey-button:hover {
-    --gooey-fill:var(--destination-color,#000);
-    --gooey-ink:var(--destination-ink,#fff);
-    background:transparent;
-    color:var(--gooey-ink);
-  }
-}
 /* Index: typography, contrast and a five-pixel marker; no button frames. */
 .study-projects .study-projects-title {
   display:block;
@@ -445,3 +423,71 @@ body.flow-interface .study-lightbox { padding-top:var(--section-safe-top,88px);b
  body.flow-interface .study-lightbox > [data-lightbox-close] > span:first-child { display:none; }
  body.flow-interface .study-lightbox > [data-lightbox-close] > span:last-child { display:block;font-size:24px;line-height:1; }
 }
+
+/* Project readers keep the same three independent controls as the focus view. */
+body.flow-interface .study-case-navigation.project-controls {
+  position:fixed!important;inset:auto auto max(28px,env(safe-area-inset-bottom,0px)) 50%!important;
+  z-index:100;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:max-content!important;max-width:calc(100vw - 24px);height:44px;margin:0;padding:0;
+  transform:translateX(-50%)!important;translate:none;pointer-events:none;
+  background:transparent;border:0;opacity:1;visibility:visible;animation:none!important;
+}
+body.flow-interface .study-case-navigation.project-controls[hidden] { display:none!important; }
+body.flow-interface .project-controls > button {
+  position:relative!important;inset:auto!important;display:flex!important;align-items:center;justify-content:center!important;
+  flex:none;box-sizing:border-box;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  margin:0;padding:0!important;border:0!important;border-radius:999px!important;background:#202020!important;color:#fff!important;
+  font:inherit;font-size:13px;line-height:1.1;font-weight:400;text-transform:uppercase;white-space:nowrap;
+  transform:none!important;translate:none!important;opacity:1!important;pointer-events:auto;touch-action:manipulation;
+  transition:background-color 160ms;
+}
+body.flow-interface .project-controls > .project-return {
+  width:max-content!important;min-width:104px!important;max-width:calc(100vw - 128px);gap:10px;padding:0 14px!important;
+}
+.project-return > span { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+body.flow-interface .project-controls > button::before,
+body.flow-interface .project-controls > button::after { content:none!important; }
+body.flow-interface .project-controls > button > svg { flex:none;width:20px;height:20px;transform:none!important;translate:none!important;transition:none!important; }
+body.flow-interface .project-controls > .project-return > .ui-close { width:14px;height:14px; }
+body.flow-interface .project-controls > button:disabled { cursor:progress; }
+body.flow-interface .project-controls > button:focus-visible { outline:2px solid #fff;outline-offset:-5px;box-shadow:0 0 0 2px #202020; }
+@media(hover:hover) and (pointer:fine) {
+ body.flow-interface .project-controls > button:not(:disabled):hover { background:#414141!important; }
+}
+body.flow-interface[data-project-transition] > .nav-controls { visibility:hidden!important; }
+body.flow-interface .study-lightbox > [data-lightbox-close] { display:flex!important;align-items:center;justify-content:center;gap:10px; }
+body.flow-interface .study-lightbox > [data-lightbox-close] .ui-close { display:block;width:14px;height:14px;flex:none;transform:none; }
+body.flow-interface .case-cover .case-top-tags { bottom:calc(28px + 44px + 16px); }
+body.flow-interface .case-next-projects__label,
+body.flow-interface .case-next-projects__arrow { bottom:96px!important; }
+@media(max-width:720px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.flow-interface .study-case-navigation.project-controls { bottom:max(20px,env(safe-area-inset-bottom,0px))!important;gap:10px; }
+ body.flow-interface .project-controls > .project-return { max-width:calc(100vw - 132px); }
+ body.flow-interface .study-lightbox > [data-lightbox-close] { top:12px;height:44px;min-height:44px;display:grid!important;place-items:center; }
+ body.flow-interface .case-cover .case-top-tags { bottom:calc(20px + 44px + 16px); }
+ body.flow-interface :is(.case-palette,.case-backdrop,.case-feature) > .case-piece figcaption { bottom:92px; }
+ body.flow-interface .case-next-projects__label,
+ body.flow-interface .case-next-projects__arrow { bottom:92px!important; }
+}
+@media(prefers-reduced-motion:reduce) { body.flow-interface .project-controls > button { transition:none; } }
+
+/* A matching paper edge protects text while the description passes the pager. */
+body.flow-interface .project-controls { isolation:isolate; }
+body.flow-interface .project-controls::before {
+  content:'';position:absolute;z-index:-1;left:50%;bottom:-28px;width:100vw;height:124px;
+  transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(transparent,var(--project-reader-paper,#fff) 68%);
+  opacity:0;transition:opacity 180ms;
+}
+body.flow-interface[data-project-reading] .project-controls::before { opacity:1; }
+@media(max-width:720px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.flow-interface .project-controls::before { bottom:-20px;height:112px; }
+}
+@media(prefers-reduced-motion:reduce) { body.flow-interface .project-controls::before { transition:none; } }
+body.flow-interface::after {
+  content:'';position:fixed;z-index:149;inset:0 0 auto;height:calc(var(--section-nav-bottom,64px) + 20px);
+  background:linear-gradient(var(--project-reader-paper,#fff) 72%,transparent);pointer-events:none;
+  opacity:0;transition:opacity 180ms;
+}
+body.flow-interface[data-project-text-header]::after { opacity:1; }
+@media(prefers-reduced-motion:reduce) { body.flow-interface::after { transition:none; } }

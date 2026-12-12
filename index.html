@@ -419,13 +419,14 @@
 
   <div class="study-loader" role="status" aria-label="Cargando proyectos"></div>
   <a class="study-card-info" href="#" aria-hidden="true" tabindex="-1"><h2 data-info-title></h2><p data-info-description></p><span class="study-card-info__year" data-info-year></span><span class="study-card-info__open">ABRIR <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></span></a>
-  <section id="portfolio-reader" class="study-page" hidden tabindex="-1" aria-label="Contenido de la sección"><button class="study-page-close" type="button"><span>Cerrar</span><span aria-hidden="true">×</span></button><div data-page-content></div></section>
-  <nav class="study-case-navigation" hidden aria-label="Cambiar proyecto">
+  <section id="portfolio-reader" class="study-page" hidden tabindex="-1" aria-label="Contenido de la sección"><div data-page-content></div></section>
+  <nav class="study-case-navigation project-controls" hidden aria-label="Cambiar proyecto">
     <button type="button" data-case-previous aria-label="Proyecto anterior"><svg class="ui-arrow ui-arrow--left" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
+    <button class="project-return" type="button" aria-label="Volver a proyectos"><span data-case-current></span><svg class="ui-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
     <button type="button" data-case-next aria-label="Proyecto siguiente"><svg class="ui-arrow ui-arrow--right" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
   </nav>
   <p class="visually-hidden" data-case-status role="status" aria-live="polite"></p>
-  <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close><span>Cerrar</span><span aria-hidden="true">×</span></button><img alt=""></dialog>
+  <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close><span>Cerrar</span><svg class="ui-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button><img alt=""></dialog>
   <noscript>
   <style>body{height:auto;overflow:auto}body > :not(noscript){display:none!important}</style>
   <main class="study-static-portfolio">
@@ -477,6 +478,7 @@
       const info = document.querySelector('.study-card-info');
       const page = document.querySelector('.study-page');
       const caseNavigation = document.querySelector('.study-case-navigation');
+      const projectReturn = document.querySelector('.project-return');
       const casePrevious = document.querySelector('[data-case-previous]'), caseNext = document.querySelector('[data-case-next]');
       const caseStatus = document.querySelector('[data-case-status]');
       const pageContent = document.querySelector('[data-page-content]');
@@ -521,7 +523,8 @@
         page.inert = loading || modal || Boolean(activeProjectTransition);
         navigation.inert = false;
         index.inert = loading || !modal && (Boolean(pageName) || Boolean(activeProjectTransition));
-        caseNavigation.inert = loading || modal || Boolean(activeProjectTransition);
+        caseNavigation.inert = loading || modal;
+        projectReturn.disabled = activeProjectTransition?.phase === 'close';
         menuToggle.setAttribute('aria-expanded', String(modal));
         menuToggle.setAttribute('aria-label', modal ? 'Cerrar menú' : 'Abrir menú');
       }
@@ -1435,7 +1438,7 @@
           '.about-model-credential-intro > *','.about-model-row','.about-model-ending-copy > *',
           '.about-model-progress','.about-model-navigation',
           '.case-cover','.case-top-tags','.case-piece','.case-palette__chip','.case-type-sheet','.case-description',
-          '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-page-close','.study-case-navigation button'
+          '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-case-navigation'
         ].join(',');
         const visibleRect = (node, screen) => {
           const rect = node.getBoundingClientRect();
@@ -1544,8 +1547,9 @@
             if(activeProjectTransition)finishProjectTransition(activeProjectTransition,false);
             cancelCoverWait();cancelPanelAnimation();
             sectionLocations.set(from,{scrollTop:page.scrollTop,...(captureAboutPosition()||{})});
+            const fromSurface=from==='about'?'#ededed':pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
             const load=beginSectionLoad({key:intent.kind,label:{about:'About',projects:'Proyectos',contact:'Contacto',posters:'Archivo'}[intent.kind],effect:'section-flow',
-              surface:intent.kind==='about'?'#ededed':'#fff',fromSurface:from==='about'?'#ededed':'#fff',flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
+              surface:intent.kind==='about'?'#ededed':'#fff',fromSurface,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
               live:true,runner:false,minimum:0,onCancel:()=>{}});
             syncSectionLoading();
             load.done=finishSectionLoad(load,{prepare:async()=>{
@@ -1648,8 +1652,7 @@
         const state = projectTransition(item, 'preparing');
         state.wash.style.background = '#fff'; state.wash.style.zIndex = '85'; state.wash.style.opacity = origin || pageName ? '0' : '1';
         const initialWash = Number(state.wash.style.opacity);
-        state.close.hidden = true; state.origin = origin;
-        state.waitTimer = setTimeout(() => { if (activeProjectTransition === state) state.close.hidden = false; }, 180);
+        state.origin = origin;
         document.body.dataset.projectCardEntry = '';
         let failed = false;
         const current = () => activeProjectTransition === state && !state.cancelled;
@@ -1818,6 +1821,10 @@
         });
       }
       async function closePage() {
+        if (activeProjectTransition) {
+          if(activeProjectTransition.phase === 'close')return;
+          finishProjectTransition(activeProjectTransition,false);closePageImmediately();return;
+        }
         if (pageName !== 'project' || activeSectionLoad?.node.dataset.effect === 'section-flow') return navigateSection('projects');
         cancelCoverWait();
         if (activeProjectTransition || preference.matches || panelAnimation) { closePageImmediately(); return; }
@@ -1827,7 +1834,7 @@
         const image = page.querySelector('[data-project-cover]');
         const rect = image?.getBoundingClientRect();
         const state = projectTransition(item,'close');
-        state.close.hidden=true;state.wash.style.background='#fff';state.wash.style.zIndex='85';state.wash.style.opacity='0';
+        state.wash.style.background='#fff';state.wash.style.zIndex='85';state.wash.style.opacity='0';
         try {
           const card=createCoverFlight(item,state);await card.querySelector('img').decode();
           if(activeProjectTransition!==state||state.cancelled)return;
@@ -2034,7 +2041,7 @@
         cancelPanelAnimation();
         cancelCoverWait(); clearTimeout(noticeTimer); notice.replaceChildren(); notice.classList.remove('is-loading'); if (lightbox.open) closeLightboxImmediately(); releasePageMedia(pageContent);
         if (activeProjectTransition && !holdingTransition) finishProjectTransition(activeProjectTransition);
-        caseNavigation.hidden = true; caseStatus.textContent = '';
+        caseNavigation.hidden = !holdingTransition; if(!holdingTransition)caseStatus.textContent = '';
         if (!pageName) { activeMenu(''); stage.inert = false; navigation.inert = false; index.inert = false; syncPageAddress(); syncMobileShell(); stage.focus({ preventScroll: true }); return; }
         clearCaseJourney?.(); clearCaseJourney = null; navigation.inert = false;
         document.body.style.removeProperty('--case-cover-ink'); document.body.style.removeProperty('--case-cover-surface');
@@ -2060,7 +2067,7 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); navigateSection('projects');
       });
-      document.querySelector('.study-page-close').addEventListener('click', closePage);
+      projectReturn.addEventListener('click', closePage);
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || lightbox.open || mobileMenuOpen) return;
         if (activeSectionLoad?.node.dataset.effect === 'section-flow') { navigateSection('projects'); return; }
@@ -2420,6 +2427,7 @@
         document.body.dataset.caseProject = item.slug;
         document.body.dataset.caseReady = 'false';
         document.body.style.setProperty('--presentation-accent', model.accent);
+        document.body.style.setProperty('--project-reader-paper',model.paper);
         document.body.style.setProperty('--presentation-accent-ink',sectionLoadInk(model.accent));
         const flow = el('div', 'study-case-flow case-presentation');
         flow.style.setProperty('--presentation-paper', model.paper);
@@ -2440,7 +2448,7 @@
         };
         const {hero,cover}=projectCoverHeader(item);hero.classList.add('case-cover');flow.append(hero);
         const top=el('div','case-top-tags');top.setAttribute('aria-label','Datos del proyecto');
-        model.tags.forEach(text=>top.append(label(text)));pageContent.append(top);
+        model.tags.forEach(text=>top.append(label(text)));hero.append(top);
         const sequence=el('div','case-sequence');flow.append(sequence);
         const palette=el('section','case-palette');palette.setAttribute('aria-label','Paleta y aplicación');
         const colors=el('div','case-palette__colors');colors.setAttribute('aria-label','Paleta de colores');
@@ -2505,6 +2513,7 @@
           clearReader();clearMotion();top.remove();
           delete document.body.dataset.caseLayout;delete document.body.dataset.caseProject;delete document.body.dataset.caseReady;
           document.body.style.removeProperty('--presentation-accent');document.body.style.removeProperty('--presentation-accent-ink');
+          document.body.style.removeProperty('--project-reader-paper');delete document.body.dataset.projectReading;delete document.body.dataset.projectTextHeader;
         };
         updateCaseNavigation(id);
         return {item,hero,cover,visual:hero,intro:top,ready};
@@ -2523,7 +2532,7 @@
         }
         const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target)}),{root:page,threshold:.08});
         targets.forEach(target=>observer.observe(target));
-        const updateScroll=()=>{const scrolled=page.scrollTop>page.clientHeight*.55;document.body.toggleAttribute('data-case-scrolled',scrolled);top.inert=scrolled;const ending=flow.querySelector('.case-next-projects');document.body.toggleAttribute('data-case-ending',Boolean(ending&&ending.getBoundingClientRect().top<page.clientHeight*.35));};
+        const updateScroll=()=>{const summary=flow.querySelector('.case-summary').getBoundingClientRect();document.body.toggleAttribute('data-project-text-header',summary.top<navigation.getBoundingClientRect().bottom+24&&summary.bottom>0);document.body.toggleAttribute('data-project-reading',summary.top<page.clientHeight-80&&summary.bottom>page.clientHeight-120);const ending=flow.querySelector('.case-next-projects');document.body.toggleAttribute('data-case-ending',Boolean(ending&&ending.getBoundingClientRect().top<page.clientHeight*.35));};
         page.addEventListener('scroll',updateScroll,{passive:true,signal:controller.signal});updateScroll();
         const onReady=()=>{document.body.dataset.caseReady='true';updateScroll();targets.forEach(reveal);};
         page.addEventListener('case:ready',onReady,{signal:controller.signal});
@@ -2598,21 +2607,17 @@
       }
 
       function updateCaseNavigation(id) {
-        const previous=catalogue[modulo(id-1,catalogue.length)],next=catalogue[modulo(id+1,catalogue.length)];
+        const item=catalogue[id],previous=catalogue[modulo(id-1,catalogue.length)],next=catalogue[modulo(id+1,catalogue.length)];
         [[casePrevious,previous,-1],[caseNext,next,1]].forEach(([button,destination,direction])=>{
-          button.setAttribute('aria-label',`${direction<0?'Proyecto anterior':'Proyecto siguiente'}: ${destination.title}`);
-          button.replaceChildren();
-          if(isReferenceCase(catalogue[id])){
-            button.append(el('span','case-nav__default',direction<0?'Anterior':'Siguiente'),el('span','case-nav__destination',destination.title));
-            button.style.setProperty('--destination-color','#111');
-            button.style.setProperty('--destination-ink','#fff');
-            requestAnimationFrame(()=>{const text=button.querySelector('.case-nav__destination');if(text)button.style.setProperty('--destination-width',`${Math.max(128,Math.ceil(text.getBoundingClientRect().width+24))}px`)});
-          }else{
-            button.insertAdjacentHTML('beforeend',`<svg class="ui-arrow ui-arrow--${direction<0?'left':'right'}" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg>`);
-          }
+          const label=`${direction<0?'Proyecto anterior':'Proyecto siguiente'}: ${destination.title}`;
+          button.setAttribute('aria-label',label);button.title=label;
+          button.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction<0?'m14 6-6 6 6 6':'m10 6 6 6-6 6'}"/></svg>`;
         });
-        caseNavigation.setAttribute('aria-label',`Cambiar proyecto. Actual: ${catalogue[id].title}`);
-        caseStatus.textContent=`${catalogue[id].title}. Proyecto ${id+1} de ${catalogue.length}.`;
+        projectReturn.querySelector('[data-case-current]').textContent=item.title.replace(/\s*[—–]\s*UTDT$/,'');
+        projectReturn.setAttribute('aria-label',`${item.title}. Volver a proyectos`);
+        projectReturn.title='Volver a proyectos';
+        caseNavigation.setAttribute('aria-label',`Navegación de proyectos. Actual: ${item.title}`);
+        caseStatus.textContent=`${item.title}. Proyecto ${id+1} de ${catalogue.length}.`;
       }
 
       function projectTransition(item, phase) {
@@ -2620,11 +2625,10 @@
         setTouchSelection(null);
         setMobileMenu(false,false);
         const wash = el('div', 'study-transition-wash'); wash.style.background = item.surface; wash.setAttribute('aria-hidden', 'true');
-        const close = el('button', 'study-transition-close', 'Cerrar ×'); close.type = 'button'; close.setAttribute('aria-label', 'Volver a proyectos'); close.addEventListener('click', closePage);
-        close.style.color = ['preparing','lift'].includes(phase) ? '#111' : phase === 'close' && !document.body.classList.contains('study-close-on-cover') ? '#111' : sectionLoadInk(item.surface);
-        document.body.append(wash, close);
+        updateCaseNavigation(catalogue.indexOf(item));caseNavigation.hidden=false;
+        document.body.append(wash);
         const state = {
-          nodes: new Set([wash, close]), animations: new Set(), wash, close, phase, cover: null, face: null, cancelled: false,
+          nodes: new Set([wash]), animations: new Set(), wash, phase, cover: null, face: null, cancelled: false,
           async play(node, frames, options) {
             if (activeProjectTransition !== state || state.cancelled) return false;
             if (!preference.matches) {
@@ -2660,7 +2664,8 @@
         page.style.removeProperty('opacity'); page.style.removeProperty('translate'); stage.style.removeProperty('visibility'); page.inert = false;
         delete document.body.dataset.projectTransition; delete document.body.dataset.projectCardEntry; activeProjectTransition = null;
         stage.inert = Boolean(pageName); navigation.inert = false; index.inert = Boolean(pageName);
-        caseNavigation.removeAttribute('aria-busy'); casePrevious.disabled = caseNext.disabled = false;
+        caseNavigation.hidden=pageName!=='project';
+        caseNavigation.removeAttribute('aria-busy'); casePrevious.disabled = caseNext.disabled = projectReturn.disabled = false;
         syncMobileShell();
         if (restoreFocus && pageName === 'project') { page.focus({ preventScroll: true }); if (state.phase !== 'close') {syncCaseVideos();page.dispatchEvent(new Event('case:ready'));} }
         if (restoreFocus && !pageName && state.returnFocus?.isConnected) state.returnFocus.focus({ preventScroll: true });
@@ -2736,7 +2741,7 @@
             return { mode: 'action', text: `Ver ${item.title}`, color };
           }
           if (control?.matches('[data-case-previous],[data-case-next],[data-case-step],[data-wildfolk-step]')) return { mode: 'action', text: control.getAttribute('aria-label') || control.textContent.trim(), color };
-          if (control?.matches('.study-page-close,.study-transition-close,.study-case-end button')) return { mode: 'action', text: 'Volver a proyectos', color };
+          if (control?.matches('.project-return,.study-case-end button')) return { mode: 'action', text: 'Volver a proyectos', color };
           if (control?.matches('.study-case-guide__arrow')) return { mode: 'action', text: control.getAttribute('aria-label'), color };
           if (control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open')) return { mode: 'action', text: 'Ampliar imagen', color: color };
           if (control?.matches('summary')) return { mode: 'action', text: `${control.parentElement.open ? 'Cerrar' : 'Abrir'} ${control.textContent.trim().toLocaleLowerCase('es')}`, color };
@@ -2773,7 +2778,7 @@
           const margin = 12, gap = 18;
           const fit = (left, top) => ({ left: Math.max(margin, Math.min(left, innerWidth - labelWidth - margin)), top: Math.max(margin, Math.min(top, innerHeight - labelHeight - margin)) });
           const choices = [fit(x + gap, y + gap), fit(x - labelWidth - gap, y + gap), fit(x + gap, y - labelHeight - gap), fit(x - labelWidth - gap, y - labelHeight - gap)];
-          const obstacles = [...document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.nav-controls,.study-page-close,.study-case-navigation button,.study-about-selector,.about-index,.about-controls,.study-form-actions,.study-menu-toggle')]
+          const obstacles = [...document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.nav-controls,.project-return,.study-case-navigation button,.study-about-selector,.about-index,.about-controls,.study-form-actions,.study-menu-toggle')]
             .filter(node => !node.closest('[hidden],[inert]') && getComputedStyle(node).visibility !== 'hidden')
             .map(node => node.getBoundingClientRect()).filter(rect => rect.width && rect.height);
           const control = target?.closest(interactive), rect = control?.getBoundingClientRect();
@@ -2802,7 +2807,7 @@
         }
         function paint() {
           frameId = 0;
-          if (!inside || !mouse || !fine.matches || document.hidden || document.body.classList.contains('study-loading')) { hide(); return; }
+          if (!inside || !mouse || !fine.matches || lightbox.open || document.hidden || document.body.classList.contains('study-loading')) { hide(); return; }
           const target = document.elementFromPoint(x, y);
           const control=target?.closest(interactive);
           const imageCommand=control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open,.about-model-image-action,.case-next-projects__item');
@@ -2844,8 +2849,7 @@
         document.addEventListener('keydown', () => { inside = false; hide(); }, { capture: true });
         fine.addEventListener('change', () => { if (!fine.matches) hide(); else schedule(); });
         preference.addEventListener('change', schedule);
-        lightbox.addEventListener('close', () => {
-        restorePersistentHeader(); document.body.append(cursor); lastKey = ''; schedule(); });
+        lightbox.addEventListener('close', () => { document.body.append(cursor); lastKey = ''; schedule(); });
         return (force = false) => {
           if (force || previousSequence !== hovered) { previousSequence = hovered; schedule(); }
         };

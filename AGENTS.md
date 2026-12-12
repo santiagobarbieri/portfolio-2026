@@ -1,5 +1,12 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Interior de proyectos · interfaz unificada · 11 de diciembre de 2026
+
+El lector utiliza abajo las mismas tres piezas del foco: anterior circular, nombre del proyecto con cierre SVG y siguiente circular. Mantener este pager estable durante preparación, apertura, lectura y cierre; las flechas se deshabilitan mientras cambia la portada, sin desaparecer. El centro permite cancelar una apertura y no repite el cierre mientras ya está volviendo. No reintroducir el cierre superior ni la cruz temporal de180ms. La navegación principal conserva Proyectos seleccionado.
+
+Etiquetas de foco, portada, imágenes y ficha tipográfica: cápsulas neutras independientes de28px (26px móvil), texto completo y ajuste de ancho/salto. Los tags viven dentro del hero, abajo a la derecha y con espacio respecto del pager; salen por el scroll normal. No restaurar el retiro por umbral ni las barras de tags unidas/coloreadas. Final con labels más compactos sobre las mismas portadas. Firma/nav y pager reservan contraste del papel al pasar por la descripción; los campos decorativos no interceptan gestos y se retiran al salir de esa sección. El visor comparte el icono SVG de cierre y usa cursor nativo, sin el tooltip/cursor redundante Cerrar imagen. Conservar contenido, imágenes y tipografías propias de los seis casos.
+
+
 ## Navegación espacial y referencias de Proyectos · 11 de diciembre de 2026
 
 Dirección vigente: About < Proyectos < Contacto < Archivo. Proyectos es la selección inicial; las cuatro pestañas quedan siempre visibles, separadas, sin conexiones, flechas ni cruz. El destino activo no se cierra al repetir el clic. Esta dirección sustituye los encabezados ocultos, menú móvil de secciones y efectos verticales anteriores.

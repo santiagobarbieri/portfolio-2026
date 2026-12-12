@@ -4,6 +4,22 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Interior de proyectos · continuidad de interfaz · 11 de diciembre de 2026
+
+Base: `d4fd20f`. Alcance: controles, metadatos, captions y cruces de los seis casos; se mantienen portadas, entregables, contenido y recorridos.
+
+| ID | Problema | Resolución |
+| --- | --- | --- |
+| PI-01 | Cerrar conservaba el desplazamiento del antiguo logo y aparecía otra cruz temporal durante la carga. | Un único retorno con nombre y cierre SVG dentro del pager inferior; retirar los dos controles anteriores. |
+| PI-02 | Prev/Next y metadatos coincidían a768px; los controles tenían tiempos distintos de entrada. | Tres píldoras inferiores alineadas con el foco, presentes durante todo el intercambio. Flechas44px, busy/disabled legibles y retorno cancelable durante preparación. |
+| PI-03 | Etiquetas cuadradas/unidas y primer tag coloreado rompían la identidad nueva. | Cápsulas neutras separadas,28/26px, texto completo y tamaño flexible. |
+| PI-04 | Tags fijos flotaban sobre otras piezas y se retiraban por un umbral arbitrario. | Metadatos dentro de la portada y salida por scroll natural, con16px sobre el pager. |
+| PI-05 | Captions y final usaban anchos rígidos o títulos demasiado grandes. | Etiquetas sobre la imagen, ancho por contenido, saltos de línea y final más compacto. |
+| PI-06 | Texto del resumen pasaba detrás de las barras fijas. | Contraste del papel en las bandas superior/inferior solo durante esa lectura; retirar al pasar a las portadas finales. |
+| PI-07 | Visor añadía cursor/tooltip de cierre además del botón. | Cursor nativo en la ampliación y mismo SVG de cierre que el lector. |
+
+**Verificación:** 46 muestras de controles: seis casos en320/390/768/1440px, hit tests, apertura0/180/400/800ms, siguiente/anterior, cancelación durante apertura, regreso profundo y visor.90 composiciones de etiquetas: foco, portada, captions, resumen y final de cada caso en320/390/1440px. Regresión del regreso al stack, controles estables durante el cierre y lectura de papeles claros/oscuros. Sin errores JavaScript,404 ni overflow horizontal en Chrome. Evidencia temporal: `/private/tmp/portfolio-project-controls-qa/`, `/private/tmp/portfolio-case-labels-qa/`, `/private/tmp/portfolio-case-unify-root/` y `/private/tmp/portfolio-case-reading-final/`. Safari y dispositivos físicos siguen pendientes.
+
 ## Navegación espacial y flujo por piezas · 11 de diciembre de 2026
 
 Base: `abdb558`. Se aplica la nueva dirección y las referencias Proyectos/Proyectos-foco. Sustituye los efectos verticales y el encabezado intercambiable de las entradas anteriores.

@@ -7,9 +7,8 @@ const tags=document.createElement('div');tags.className='focus-tags';meta.append
 let tagProject=-1;
 function updateTags(index){
  if(tagProject===index)return;tagProject=index;const p=P[index], presentation=p.presentation||{};
- tags.replaceChildren(...(presentation.tags||[p.k,p.y]).map((value,i)=>{const tag=document.createElement('span');tag.textContent=value;tag.className='focus-tags__item';if(i===0){tag.style.backgroundColor=presentation.accent||p.bg;tag.style.color=readableInk(presentation.accent||p.bg)}return tag}));
+ tags.replaceChildren(...(presentation.tags||[p.k,p.y]).map((value,i)=>{const tag=document.createElement('span');tag.textContent=value;tag.className='focus-tags__item';return tag}));
 }
-function readableInk(color){const hex=String(color||'').replace('#','');if(!/^[a-f\d]{6}$/i.test(hex))return '#111';const rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.22?'#111':'#fff'}
 
 const mod=(n,m)=>((n%m)+m)%m, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
 // Quintic easing: first and second derivatives are zero at both endpoints.
