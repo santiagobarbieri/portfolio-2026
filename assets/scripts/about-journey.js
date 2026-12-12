@@ -48,7 +48,7 @@
     const move=(el,y=0,scale=1)=>{el.style.transform=`translate3d(0,${y}px,0) scale(${scale})`};
     const textTargets=new WeakMap();
     const targets=el=>{if(!textTargets.has(el)){const lines=[...el.querySelectorAll('.about-model-line-inner')];textTargets.set(el,lines.length?lines:[el])}return textTargets.get(el)};
-    const reveal=(el,value,from=110)=>targets(el).forEach(line=>{const body=el.tagName==='P';line.style.transform=body?`translate3d(0,${(1-value)*24}px,0)`:`translate3d(0,${(1-value)*from}%,0)`;line.style.opacity=String(seg(value,0,body?.65:.25))});
+    const reveal=(el,value,from=110)=>{targets(el).forEach(line=>{const body=el.tagName==='P';line.style.transform=body?`translate3d(0,${(1-value)*24}px,0)`:`translate3d(0,${(1-value)*from}%,0)`;line.style.opacity=String(seg(value,0,body?.65:.25))});if(el.tagName==='BUTTON')setPaintedAccess(el,!linear&&value<1)};
     const leave=(el,value)=>targets(el).forEach(line=>{line.style.transform=el.tagName==='P'?`translate3d(0,${-24*value}px,0)`:`translate3d(0,${-110*value}%,0)`;line.style.opacity=String(1-seg(value,.12,.8))});
     const wipe=(el,value,top=false)=>{const rest=(1-value)*100;el.style.clipPath=top?`inset(${rest}% 0 0 0)`:`inset(0 0 ${rest}% 0)`};
     const steps=(q,count)=>{if(count<2)return 0;const value=clamp(q)*(count-1),i=Math.min(count-2,Math.floor(value));return i+seg(value-i,.22,.84)};
@@ -150,16 +150,13 @@
       const pre=prepared.includes(index)?.16:0;return inverse(reading,clamp((q-pre)/(1-pre)));
     };
     const reset=()=>{[...root.querySelectorAll('.about-model-cut > *,.about-model-line-inner,.about-model-row-body,.about-model-story-line-body,.about-model-piece,.about-model-piece figcaption'),...allFields,scrollHint,...allImages,copy,portraitField,statementInner,disciplineWindow,disciplineRail,workRail,galleryRail,endMark,...storyRows,...credentialRows,...groups,...projects,...disciplineItems].forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('clip-path');el.style.removeProperty('opacity');el.style.removeProperty('height');el.style.removeProperty('top')});};
-    function setRailAccess(items,selected){
-      items.forEach((item,i)=>{
-        const inactive=!linear&&i!==selected;
-        // Native Tab must not scroll a clipped rail to an offscreen button.
-        // Retiring a focused piece returns reading to the shared scroller.
-        if(inactive&&item.contains(document.activeElement))scroller.focus({preventScroll:true});
-        if(item.inert!==inactive)item.inert=inactive;
-        const hidden=String(inactive);if(item.getAttribute('aria-hidden')!==hidden)item.setAttribute('aria-hidden',hidden);
-      });
+    function setPaintedAccess(item,inactive){
+      // Native focus must not scroll a clipped rail or an unrevealed action.
+      if(inactive&&item.contains(document.activeElement))scroller.focus({preventScroll:true});
+      if(item.inert!==inactive)item.inert=inactive;
+      const hidden=String(inactive);if(item.getAttribute('aria-hidden')!==hidden)item.setAttribute('aria-hidden',hidden);
     }
+    function setRailAccess(items,selected){items.forEach((item,i)=>setPaintedAccess(item,!linear&&i!==selected))}
     function setChapter(index){
       if(active===index)return;active=index;warmAround(index);root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;chapterLabel.setAttribute('aria-label',`Capítulos. ${names[index]}, ${index+1} de 8`);
       chapterButtons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current')});
@@ -266,9 +263,9 @@
       W=scroller.clientWidth;H=scroller.clientHeight;linear=reduced.matches||H<560||touchReading.matches;
       root.classList.toggle('about-journey--mobile',touchReading.matches);root.classList.toggle('about-journey--compact',H<740);root.classList.toggle('about-journey--linear',linear);root.style.setProperty('--about-screen',H+'px');reset();
       if(layout()===false){linear=true;root.classList.add('about-journey--linear');reset()}
-      const lengths=[1.45,2.05,1.2,3.7,Math.max(2.9,work.length*1.1+.5),4.7,1.6,1.2],landing=[0,.72,.45,.12,.05,.05,.65,.7];let cursor=0;
+      const lengths=[1.45,2.05,1.2,3.7,Math.max(2.9,work.length*1.1+.5),4.7,1.6,1.2],landing=[0,.72,.45,.12,.05,.05,.65,.76];let cursor=0;
       timeline=lengths.map((length,i)=>{const section={start:cursor,length,destination:cursor+length*landing[i]};cursor+=length+(i<keys.length-1?bridge:0);scenes[i].dataset.aboutStart=String(section.start);scenes[i].dataset.aboutLength=String(length);return section});total=cursor;root.dataset.aboutDistance=String(total);root.style.setProperty('--about-distance',(total+1)*H+'px');
-      scenes.forEach(scene=>{scene.style.removeProperty('transform');scene.style.removeProperty('visibility')});[...groups,...projects].forEach(item=>{item.inert=false;item.removeAttribute('aria-hidden')});active=-1;last=0;current=null;
+      scenes.forEach(scene=>{scene.style.removeProperty('transform');scene.style.removeProperty('visibility')});[...groups,...projects,...sceneCuts.flat().filter(el=>el.tagName==='BUTTON')].forEach(item=>{item.inert=false;item.removeAttribute('aria-hidden')});active=-1;last=0;current=null;
       if(location)restoreLocation(location);else paint();observeNearbyImages();
     }
     const resize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>measure())};

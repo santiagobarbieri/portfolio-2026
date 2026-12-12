@@ -119,6 +119,16 @@ function focusedLayout(position){
  }
  return {floor,center,map};
 }
+function reserveCaptionSpace(state){
+ if(geo.landscape){
+  // Apply to the painted layout after the opening blend, including reversals.
+  // Reserve space before text arrives and release it after the caption retires.
+  const primary=state.map.get(state.center),clearance=smooth((primary.f-.50)/.16);
+  const captionTop=primary.y-geo.metaH/2-16;
+  for(const [seq,p]of state.map)if(seq>state.center)p.y-=Math.max(0,p.y+p.b-captionTop)*clearance;
+ }
+ return state;
+}
 // The resting stack never enters focus, regardless of its scroll coordinate.
 function deckLayout(position){
  const floor=Math.floor(position),center=Math.round(position),map=new Map();
@@ -133,13 +143,13 @@ function layout(){
  poseCache.clear();
  if(engagement<=0)return deckLayout(pos);
  const focused=focusedLayout(pos);
- if(engagement>=1)return focused;
+ if(engagement>=1)return reserveCaptionSpace(focused);
  const {floor,center,map}=focused;
  for(const [seq,g] of map){
   const p=pose(0,g.f*engagement),x=(seq-pos)*geo.stack;
   p.x=mix(x,g.x,engagement);p.y=mix(-x*(geo.m?.20:.27)+geo.deckY,g.y,engagement);map.set(seq,p);
  }
- return {floor,center,map};
+ return reserveCaptionSpace({floor,center,map});
 }
 // The absolute sequence never resets at the end of a lap. Each new lap
 // paints the previous color with the other color, following the same direction.
@@ -198,7 +208,7 @@ function draw(dt=0,snap=false){
  const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+12;
  Object.assign(meta.style,{left:metaLeft+'px',width:mw+'px',top:metaTop+'px',opacity:reveal,transform:`translateY(${10*(1-reveal)}px)`,visibility:reveal>0?'visible':'hidden'});
  meta.setAttribute('aria-hidden',String(reveal<.99));
- if(geo.landscape)Object.assign(tags.style,{right:'auto',left:(-geo.focusW-24)+'px',bottom:'auto',top:(geo.metaH/2+g.b-26)+'px',width:geo.focusW+'px',maxWidth:geo.focusW+'px'});else Object.assign(tags.style,{right:'0',left:'auto',bottom:'calc(100% + 12px)',top:'auto',width:'auto',maxWidth:'100%'});
+ if(geo.landscape)Object.assign(tags.style,{right:'auto',left:(-geo.focusW-24)+'px',bottom:'auto',top:(geo.metaH/2+g.b)+'px',transform:'translateY(-100%)',width:geo.focusW+'px',maxWidth:geo.focusW+'px'});else Object.assign(tags.style,{right:'0',left:'auto',bottom:'calc(100% + 12px)',top:'auto',transform:'none',width:'auto',maxWidth:'100%'});
  const indexHidden=engagement>.45;
  idx.style.opacity=1-smooth((engagement-.1)/.6);idx.style.pointerEvents=indexHidden?'none':'';
  // A faded desktop index must also leave the keyboard route; opening the

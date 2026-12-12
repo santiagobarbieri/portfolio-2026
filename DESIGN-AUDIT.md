@@ -4,6 +4,29 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Segunda pasada: scroll, teclado y WebKit · 12 de diciembre de 2026
+
+Base: `0898c68`. Se revisan estados largos, puentes, vueltas completas, controles externos al lector, horizontal y zoom. Se conservan identidad, composición general y contenido.
+
+| ID | Hallazgo nuevo | Resolución |
+| --- | --- | --- |
+| AU-12 | Inicio/Fin y AvPág/RePág dejaban de mover el proyecto al enfocar la barra o pager fijos, externos al scroller. | Dirigir esas teclas al lector activo, conservar su comportamiento nativo interno y excluir edición/diálogo; detener la amortiguación anterior. |
+| AU-13 | Al reciclar Archivo, el botón enfocado viajaba fuera de pantalla aunque su copia equivalente siguiera visible. | Transferir foco sin scroll a la misma pieza y posición de la banda equivalente; retirar del Tab la copia saliente. |
+| AU-14 | Escribir una búsqueda y cambiar de sección antes de140ms perdía los últimos caracteres. | Guardar el valor del campo al desmontar además de cancelar el debounce. |
+| AU-15 | Los CTA del cierre de About recibían Tab antes de salir de sus máscaras y desplazaban el recorte47px. | Habilitar acceso tras completar la entrada, retirar foco sin scroll al salir y ajustar el salto al capítulo; lectura natural conserva ambos enlaces. |
+| AU-16 | En720×450, una tarjeta vecina cruzaba el título/descripcion del foco horizontal. | Reservar su espacio antes de pintar la ficha y liberarlo después de retirarla; transición reversible sin agregar una placa detrás del texto. |
+| AU-17 | Las etiquetas horizontales suponían26px de alto: Apolo en dos filas colocaba el año sobre el pager. | Anclar el grupo por su altura real al borde inferior de la imagen, permitiendo que las filas crezcan hacia arriba. |
+
+**Recorridos:** About conserva ubicación profunda y puentes al47% al salir/regresar;29 comprobaciones de rueda reversible, Escape, resize con foco y acciones enmascaradas. Archivo/Contacto:24 estados de filtros durante autoavance, originales pendientes, viewport320×330 y resumen con acentos/emoji/símbolos sin alterar;12 rebases en ambos sentidos y cuatro comprobaciones finales de foco/búsqueda, sin correos enviados.
+
+**Teclado y foco:** seis lectores en1440/390px, controles fijos y scroll nativo interno;60 muestras de navegación con teclas,14 de About/Archivo/aislamiento del visor y28 extremos Home/End asentados con diferencia≤1px. El scroll suave de Chrome tarda aproximadamente0,82–1,52s en esos documentos largos; no interpretar una muestra intermedia como destino final.16 estados adicionales de apertura/cancelación/resize y regreso profundo en1440×900,320×568,768×600 y720×450.
+
+**Horizontal y regresión:** los seis focos en720×450 mantienen todas las etiquetas dentro de la portada, incluidas las composiciones de dos filas, con19,6px hasta el pager. Comprobados apertura, viaje a la tarjeta adyacente y reversión en720×450,844×390 táctil y1920×480. La separación se calcula después de interpolar la apertura para que no se diluya durante el movimiento. La comprobación por fotograma no detecta cruces con los rectángulos de título/párrafo cuando la ficha pinta:720/844px sin intersecciones de su caja, y198 muestras finales en1920px sin intersecciones de texto; una coincidencia de1,72px al6,5% de opacidad queda exclusivamente en el padding vacío superior de6px. Evidencia adicional: `/private/tmp/portfolio-audit-landscape-text/`. La regresión integrada de52 muestras entre las cuatro secciones vuelve a pasar sin excepciones JS ni recursos faltantes. Evidencia: `/private/tmp/portfolio-audit-landscape-tags/`, `/private/tmp/portfolio-audit-landscape-afterblend/` y `/private/tmp/portfolio-motion-final-navigation/`.
+
+**Carga y motor:** tres fallos de imagen inducidos a propósito y seis estados de error/reintento de portada/original sin bloquear la navegación. WebKit real de macOS mediante WKWebView temporal: inicio/foco, cuatro secciones, About móvil, Wildfolk móvil/profundo, visor/carrusel y salida a Contacto. Zoom real al200% con layout720×450; no equivale a agrandar solamente el texto. Sin excepciones JS en esos recorridos. La sesión WebDriver de Safari no pudo crearse porque la automatización remota está desactivada; no se cambiaron preferencias. Safari completo, iOS, VoiceOver y dispositivos físicos siguen pendientes.
+
+**Evidencia temporal:** `/private/tmp/portfolio-about-second-audit/`, `/private/tmp/portfolio-about-bridge-access-fixed/`, `/private/tmp/portfolio-archive-recycle-search-final/`, `/private/tmp/portfolio-audit-reader-keyboard/`, `/private/tmp/portfolio-audit-section-keyboard-fixed/`, `/private/tmp/portfolio-audit-keyboard-endpoints/`, `/private/tmp/portfolio-audit-focus-second/`, `/private/tmp/portfolio-audit-landscape-fixed/`, `/private/tmp/portfolio-audit-media-failure/`, `/private/tmp/portfolio-webkit-audit-results/`, `/private/tmp/portfolio-webkit-deep/` y `/private/tmp/portfolio-webkit-zoom-final/`. Los arneses y visores de prueba permanecen fuera del repositorio.
+
 ## Auditoría de la nueva versión · 12 de diciembre de 2026
 
 Base publicada y cotejada: `17a8df2`. Se mantiene la dirección visual aprobada, los seis casos y las18 piezas curadas. Esta pasada se concentra en continuidad, interrupciones, teclado y espacio disponible; no agrega contenido.

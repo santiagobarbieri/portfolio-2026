@@ -137,6 +137,14 @@
       if(period&&(scroll<period*.35||scroll>period*1.65)){
         const shift=scroll<period*.35?period:-period;
         scroll=writeScroll(scroll+shift);lastScroll+=shift;autoPosition+=shift;
+        // Keep keyboard focus on the equivalent visible band after recycling.
+        const focused=root.contains(document.activeElement)?document.activeElement.closest('.poster-piece'):null;
+        const band=focused?.closest('.poster-band'),column=band?.parentElement;
+        if(column){
+          const bands=[...column.children],index=[...band.children].indexOf(focused);
+          const target=bands[bands.indexOf(band)+Math.sign(shift)]?.children[index]?.querySelector('button');
+          if(target){focused.querySelector('button').tabIndex=-1;target.tabIndex=0;target.focus({preventScroll:true});}
+        }
       }
       const delta=scroll-lastScroll;lastScroll=scroll;
       const active=isActive();let unsettled=false;

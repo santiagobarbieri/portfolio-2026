@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Segunda pasada de continuidad, teclado y zoom · 12 de diciembre de 2026
+
+Inicio/Fin y AvPág/RePág desplazan el lector activo también desde el header o pager externos a su cadena de scroll; conservar comportamiento nativo dentro del lector, edición, diálogos y modificadores. Emitir reader:navigate antes de desplazar para detener la amortiguación de rueda. Archivo transfiere foco a la misma pieza de la banda equivalente al normalizar el scroll infinito; la copia saliente queda fuera del Tab. Guardar el texto del filtro al desmontar aunque su debounce siga pendiente.
+
+Los CTA enmascarados de About reciben foco solo cuando completan su entrada; lectura natural restaura acceso. El salto al cierre debe dejarlos visibles. En foco horizontal, reservar el espacio de la ficha antes de pintar su texto y liberarlo después de retirarlo; no poner fondos nuevos detrás de la descripción. Anclar las etiquetas al borde inferior real de la imagen con su propia altura, sin asumir una sola fila de26px. Mantener transiciones reversibles, contenido y selección. WebKit se comprueba mediante WKWebView temporal: no habilitar automatización de Safari ni modificar preferencias para ejecutar las pruebas.
+
 ## Auditoría de continuidad y accesibilidad · 12 de diciembre de 2026
 
 La navegación manual invalida restauraciones de historial anteriores; solo guardar scroll cuando la URL describe la vista actual. Una selección de Proyectos durante la expansión de portada cancela esa apertura aunque Proyectos ya figure seleccionado. Si cambia el viewport antes de iniciar el reloj compartido, asentar el cruce sin volver a reproducir los efectos terminados. El botón Volver de un error de preparación debe recuperar Proyectos y liberar la interacción.

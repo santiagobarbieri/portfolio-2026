@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Segunda pasada de auditoría · 12 de diciembre de 2026
+
+La lectura con Inicio/Fin y AvPág/RePág continúa desde los controles fijos. Archivo mantiene el foco al completar vueltas y conserva búsquedas recién escritas al cambiar de sección. About habilita sus acciones finales al terminar de mostrarlas. El foco horizontal separa tarjetas y texto, y mantiene etiquetas de varias filas dentro de la portada. Revisión adicional en WebKit de macOS, incluido zoom real al200%; Safari/iOS completo y dispositivos físicos siguen pendientes. Hallazgos AU-12–AU-17 en [DESIGN-AUDIT.md](DESIGN-AUDIT.md).
+
 ## Auditoría de la nueva versión · 12 de diciembre de 2026
 
 Se corrigen interrupciones entre navegación e historial, reinicios de animación al redimensionar y cancelación temprana de la portada. About evita focos en trabajos ocultos y reserva la barra en menús y lectura móvil. Archivo conserva foco al rotar y el visor aprovecha el espacio disponible sin invadir navegación, caption ni flechas. Los proyectos retiran del teclado las capas ya cubiertas y mejoran el contraste del foco. Contacto reutiliza el resumen cuando falla la copia; un error de preparación permite volver a Proyectos.

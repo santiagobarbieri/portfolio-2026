@@ -2184,6 +2184,16 @@
         if (pendingCover) { cancelCoverWait(); return; }
         if (pageName || activeProjectTransition) closePage();
       });
+      document.addEventListener('keydown', event => {
+        if (!['Home','End','PageUp','PageDown'].includes(event.key) || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!pageName || page.hidden || page.inert || lightbox.open || activeSectionLoad || activeProjectTransition || page.contains(event.target)) return;
+        if (event.target.closest('input,textarea,select,summary,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="listbox"]')) return;
+        // The fixed header and pager sit outside the reader's scroll chain.
+        event.preventDefault(); page.dispatchEvent(new Event('reader:navigate'));
+        const step=page.clientHeight*.875;
+        const top=event.key==='Home'?0:event.key==='End'?page.scrollHeight:page.scrollTop+(event.key==='PageDown'?step:-step);
+        page.scrollTo({top,behavior:preference.matches?'instant':'smooth'});
+      });
       document.querySelectorAll('[data-view]').forEach(button => {
         for(const event of ['pointerenter','focus','pointerdown'])button.addEventListener(event,()=>warmSectionMedia(button.dataset.view),{passive:true});
         button.addEventListener('click',()=>navigateSection(button.dataset.view));
@@ -2420,7 +2430,7 @@
         document.addEventListener('pointerdown', event => {
           if (tools.open && !tools.contains(event.target)) tools.open = false;
         }, { signal });
-        clearPageExtras = () => { clearTimeout(searchTimer); controller.abort(); gallery.destroy(); };
+        clearPageExtras = () => { clearTimeout(searchTimer); posterFilters.query = search.value; controller.abort(); gallery.destroy(); };
       }
 
       document.querySelector('[data-lightbox-close]').addEventListener('click', closeLightbox);
