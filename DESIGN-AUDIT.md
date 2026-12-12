@@ -4,6 +4,23 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Revisión visual del foco y retiro de franja · 12 de diciembre de 2026
+
+Base: `e2acb0c`. Solicitud directa: eliminar la barra blanca bajo el nav y mejorar el aspecto del foco.
+
+| Cambio | Resultado |
+| --- | --- |
+| Retirar body::after del lector y controls::after móvil de About | Las imágenes recorren el fondo de las pills sin una bandeja horizontal superpuesta. |
+| Portada desktop hasta660px y foto/ficha como unidad | Mayor protagonismo y jerarquía; tamaño limitado por el espacio real hasta el pager. |
+| Encuadre móvil adaptable hasta4:5 | En390×844,358×447,5px frente a343×257px anteriores;320px adapta la altura sin perder textos ni controles. Object-fit recorta sin deformar ni modificar originales. |
+| Etiquetas pequeñas con inset12px; horizontal debajo del texto | Portada limpia, sin etiquetas partidas sobre su imagen en ventanas bajas. |
+| Vecinos inmediatos y retirada gradual de tarjetas lejanas | Menos elementos compitiendo por la atención; sin tiras mínimas en móvil ni desplazamiento lateral de hover en foco. |
+| Altura interpolada de plano y bounds compartidos | La apertura y el regreso siguen el rectángulo real, incluso con el encuadre vertical móvil. |
+
+Capturas comparativas: `/private/tmp/portfolio-focus-visual-review/` y `/private/tmp/portfolio-focus-visual-review-after/`. Retiro de bandas comprobado en1440/390px con nav persistente y sin desbordes; evidencia en `/private/tmp/portfolio-no-nav-band-after/`. Se conservan contenido, portadas, seis proyectos, navegación y selección del Archivo.
+
+**Validación final:**24 combinaciones de seis casos en320/390/1512/844px horizontal: textos completos, etiquetas contenidas y ficha separada del pager.16 estados y193 fotogramas de apertura, adyacente, reversión y cierre; bounds coincide con el DOM con diferencia máxima0,024px. Rotación390×844→375×812→844×390→1440×900 y vuelos de358×447,5px al hero/regreso. Dos ráfagas nativas de12 eventos avanzan un solo proyecto cada una. Sin excepciones JS,404, desbordes ni copias residuales. Evidencia: `/private/tmp/portfolio-focus-fit-final/` y `/private/tmp/portfolio-focus-redesign-behavior/`.
+
 ## Segunda pasada: scroll, teclado y WebKit · 12 de diciembre de 2026
 
 Base: `0898c68`. Se revisan estados largos, puentes, vueltas completas, controles externos al lector, horizontal y zoom. Se conservan identidad, composición general y contenido.

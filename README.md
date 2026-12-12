@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Foco visual y barra transparente · 12 de diciembre de 2026
+
+Retiradas las franjas decorativas bajo la navegación. Foco con portada más amplia en escritorio, encuadre móvil adaptable hasta4:5, ficha alineada y etiquetas discretas. En horizontal las etiquetas pasan a la ficha; solo los vecinos inmediatos acompañan el recorrido. Los vuelos de apertura/cierre utilizan las dimensiones reales de la nueva portada.
+
 ## Segunda pasada de auditoría · 12 de diciembre de 2026
 
 La lectura con Inicio/Fin y AvPág/RePág continúa desde los controles fijos. Archivo mantiene el foco al completar vueltas y conserva búsquedas recién escritas al cambiar de sección. About habilita sus acciones finales al terminar de mostrarlas. El foco horizontal separa tarjetas y texto, y mantiene etiquetas de varias filas dentro de la portada. Revisión adicional en WebKit de macOS, incluido zoom real al200%; Safari/iOS completo y dispositivos físicos siguen pendientes. Hallazgos AU-12–AU-17 en [DESIGN-AUDIT.md](DESIGN-AUDIT.md).

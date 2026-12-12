@@ -304,9 +304,3 @@ body[data-about-journey] .study-page::-webkit-scrollbar { display:none; }
  .about-journey--mobile.about-journey--linear .about-model-title { font-size:54px; }
  .about-journey--mobile.about-journey--linear .about-model-lead { font-size:18px; }
 }
-
-/* Natural reading and chapter menus share the measured persistent header. */
-body[data-about-journey] .about-journey--mobile .about-model-controls::after {
- height:calc(var(--about-content-top,130px) + 4px);
- background:linear-gradient(#ededed 72%,#ededed00);
-}

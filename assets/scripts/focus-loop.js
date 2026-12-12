@@ -42,16 +42,21 @@ for(let i=0;i<COUNT;i++){const r=bridge.createPlane();r.el=r.element;r.seq=null;
 idx.querySelectorAll('[data-project]').forEach((b,i)=>b.addEventListener('click',()=>{if(inputBlocked())return;bridge.seek();goTo(Math.round((pos-i)/N)*N+i)}));
 // Reserve the tallest real caption before placing the focused image. This
 // prevents long disciplines and short viewports from pushing text into controls.
-function captionHeight(width){
- const key=width.toFixed(2)+':'+matchMedia('(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse)').matches;
+function captionHeight(width,landscape=false){
+ const key=width.toFixed(2)+':'+innerWidth+':'+landscape+':'+matchMedia('(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse)').matches;
  if(captionCache.has(key))return captionCache.get(key);
  const sample=meta.cloneNode(true);sample.removeAttribute('id');
  sample.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
  sample.inert=true;sample.setAttribute('aria-hidden','true');
- sample.dataset.compact=String(width<580);
+ sample.dataset.compact=String(width<580);sample.dataset.layout=landscape?'landscape':'stacked';
+ sample.querySelector('.focus-tags').removeAttribute('style');
  Object.assign(sample.style,{width:width+'px',left:'-10000px',top:'0',opacity:'0',visibility:'hidden',transform:'none'});
  document.body.append(sample);let height=0;
- for(const p of P){sample.querySelector('h2').textContent=p.t;sample.querySelector('p').textContent=p.d;sample.querySelector('.focus-kind').textContent=p.k+' / '+p.y;height=Math.max(height,sample.offsetHeight)}
+ for(const p of P){
+  sample.querySelector('h2').textContent=p.t;sample.querySelector('p').textContent=p.d;sample.querySelector('.focus-kind').textContent=p.k+' / '+p.y;
+  sample.querySelector('.focus-tags').replaceChildren(...(p.presentation?.tags||[p.k,p.y]).map(value=>{const tag=document.createElement('span');tag.className='focus-tags__item';tag.textContent=value;return tag}));
+  height=Math.max(height,sample.offsetHeight);
+ }
  sample.remove();captionCache.set(key,height);return height;
 }
 function measure(){
@@ -69,33 +74,42 @@ function measure(){
   ?nav.getBoundingClientRect().top+Math.max(0,...[...nav.querySelectorAll('.study-nav-trigger')].map(button=>button.offsetHeight)):0;
  const top=Math.max(heading.bottom,navBottom)+20;
  const bottom=document.querySelector('.nav-controls').getBoundingClientRect().top-16;
- const available=Math.max(80,bottom-top);let metaW=landscape?Math.min(380,w*.43):m?w*.88:Math.min(520,w*.36);
- let metaH=captionHeight(metaW);
- const focusW=Math.max(64,Math.min(landscape?w*.42:metaW,Math.max(64,available-(landscape?0:metaH+12))*CW/CH));
- if(!landscape){metaW=focusW;metaH=captionHeight(metaW)}
- const imageH=focusW*CH/CW;
+ const available=Math.max(80,bottom-top),captionGap=18;
+ let metaW=landscape?Math.min(380,w*.43):m?w-32:Math.min(660,w*.42);
+ let metaH=captionHeight(metaW,landscape),focusW,imageH;
+ if(m&&!landscape){
+  // A tall phone gets a portrait crop; compact screens keep the full useful width.
+  focusW=metaW;imageH=Math.min(focusW*1.25,Math.max(80,available-metaH-captionGap));
+ }else{
+  focusW=Math.max(64,Math.min(landscape?w*.42:metaW,Math.max(64,available-(landscape?0:metaH+captionGap))*CW/CH));
+  imageH=focusW*CH/CW;
+  if(!landscape){metaW=focusW;metaH=captionHeight(metaW)}
+ }
+ const focusHeight=CW*imageH/focusW;
  const groupW=focusW+24+metaW;
  const focusX=landscape?-(groupW-focusW)/2:0;
- const focusY=landscape?(top+bottom)/2-h/2:top+Math.max(0,(available-imageH-metaH-12)/2)+imageH/2-h/2;
+ const focusY=landscape?(top+bottom)/2-h/2:top+Math.max(0,available-imageH-metaH-captionGap)*(m?.2:.45)+imageH/2-h/2;
  const deckW=Math.min(w*(m?.82:.32),h*(m?.48:.44)*CW/CH,focusW*(m?.98:.79));
  const guideTop=document.querySelector('.study-home-guide')?.getBoundingClientRect().top||bottom;
  const deckY=m&&!landscape?(top+guideTop-12)/2-h/2:0;
- geo={w,h,m,landscape,metaW,metaH,focusW,deckW,deckY,focusX,focusY,gap:Math.max(28,w*(m?.07:.10)),stack:Math.max(40,deckW*(m?.62:.56)),persp:Math.max(1800,w*3.9)};
- meta.dataset.compact=String(metaW<580);
- for(const r of planes)Object.assign(r.el.style,{width:CW+'px',height:CH+'px',marginLeft:-CW/2+'px',marginTop:-CH/2+'px'});
+ geo={w,h,m,landscape,captionGap,metaW,metaH,focusW,focusHeight,deckW,deckY,focusX,focusY,gap:m?(landscape?12:32):Math.max(56,w*.075),stack:Math.max(40,deckW*(m?.62:.56)),persp:Math.max(1800,w*3.9)};
+ meta.dataset.compact=String(metaW<580);meta.dataset.layout=landscape?'landscape':'stacked';
+ if(geo.landscape)tags.removeAttribute('style');else Object.assign(tags.style,{right:'12px',left:'auto',bottom:`calc(100% + ${geo.captionGap+12}px)`,top:'auto',transform:'none',width:'auto',maxWidth:'calc(100% - 24px)'});
+ for(const r of planes)Object.assign(r.el.style,{width:CW+'px',marginLeft:-CW/2+'px'});
 }
 function fill(r,seq){const p=P[mod(seq,N)];r.seq=r.sequence=seq;r.hover=0;r.motion=null;r.rendered=null;r.el.dataset.s=r.el.dataset.sequence=seq;r.label.textContent=p.t;r.face.style.background='transparent';r.image.src=p.cover;r.image.alt=p.alt;r.face.classList.remove('has-preview')}
 // Single physical card per sequence; shared transforms in every phase.
 function pose(d,f=0){
  const key=f+':'+engagement,cached=poseCache.get(key);if(cached)return {...cached};
- const w=mix(geo.deckW,geo.focusW,f), s=w/CW;
+ const peripheral=geo.deckW*mix(1,geo.landscape?.66:.80,engagement);
+ const w=mix(peripheral,geo.focusW,f),s=w/CW,height=mix(CH,geo.focusHeight,f);
  const m=new DOMMatrix();m.m34=-1/geo.persp;
  // Raise only the browsing camera; every focused pose keeps its approved angle.
  const pitch=mix(-19,-11,engagement);
  m.rotateAxisAngleSelf(1,0,0,pitch*(1-f));m.rotateAxisAngleSelf(0,1,0,-31*(1-f));m.scaleSelf(s,s,s);
  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
- for(const x of [-CW/2,CW/2])for(const y of [-CH/2,CH/2]){const v=m.transformPoint(new DOMPoint(x,y,0,1));l=Math.min(l,v.x/v.w);r=Math.max(r,v.x/v.w);t=Math.min(t,v.y/v.w);b=Math.max(b,v.y/v.w)}
- const result={m,f,l,r,t,b,x:0,y:0};poseCache.set(key,result);return {...result};
+ for(const x of [-CW/2,CW/2])for(const y of [-height/2,height/2]){const v=m.transformPoint(new DOMPoint(x,y,0,1));l=Math.min(l,v.x/v.w);r=Math.max(r,v.x/v.w);t=Math.min(t,v.y/v.w);b=Math.max(b,v.y/v.w)}
+ const result={m,f,height,l,r,t,b,x:0,y:0};poseCache.set(key,result);return {...result};
 }
 // Direct hand-off: the central opening is shared by two consecutive cards.
 // No intermediate closed deck. At each integer the next interval starts
@@ -180,13 +194,14 @@ function draw(dt=0,snap=false){
   if(!r.motion||snap||rm.matches||entrance)r.motion={x:goal.x,y:goal.y,f:goal.f};
   else if(dt)for(const key of ['x','y','f'])r.motion[key]=approach(r.motion[key],goal[key],dt,tau);
   const g=Object.assign(pose(0,r.motion.f),{x:r.motion.x,y:r.motion.y});r.rendered=g;
+  if(!previous||Math.abs(previous.height-g.height)>.01){r.el.style.height=g.height+'px';r.el.style.marginTop=(-g.height/2)+'px'}
   const delay=clamp((seq-floor+4)*.032,0,.24);
   const arrival=entrance?smooth((entrance.elapsed-delay)/1.10):1;
   // Every projected left edge starts beyond the right edge of the viewport.
   // Keep the approved camera and diagonal while the cards spread into the deck.
   const travel=(1-arrival)*Math.max(0,geo.w/2+80-g.x-g.l);
   const matrix=new DOMMatrix().translate(g.x+travel,g.y-travel*(geo.m?.20:.27),0).multiply(g.m);
-  const hoverGoal=hovered===seq&&hoverAllowed()&&!drag&&g.f<.05?1:0;
+  const hoverGoal=mode==='idle'&&hovered===seq&&hoverAllowed()&&!drag&&g.f<.05?1:0;
   r.hover=rm.matches?hoverGoal:approach(r.hover,hoverGoal,dt,hoverGoal?.085:.115);
   const localShift=52*r.hover;
   r.face.style.transform=`translateX(${localShift}px)`;
@@ -196,8 +211,9 @@ function draw(dt=0,snap=false){
   r.el.style.transform=matrix.toString();
   r.el.style.zIndex=String(60-(seq-floor));
   // The pool recycles only offscreen; fade far edges rather than snapping at a clip boundary.
-  const edge=1-smooth((Math.abs(seq-pos)-17)/2);r.el.style.opacity=edge;
-  r.el.style.visibility=edge<.0001?'hidden':'visible';r.element.hidden=false;
+  const distance=Math.abs(seq-pos),edge=1-smooth((distance-17)/2);
+  const isolation=1-smooth((engagement-.35)/.65)*smooth((distance-1)/1.2),opacity=edge*isolation;
+  r.el.style.opacity=opacity;r.el.style.visibility=opacity<.04?'hidden':'visible';r.element.hidden=false;
  }
  const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
@@ -205,10 +221,10 @@ function draw(dt=0,snap=false){
  if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir '+p.t);$('focusOpen').title='Abrir '+p.t;updateTags(mod(center,N))}
  const mw=geo.metaW;
  const metaLeft=geo.landscape?geo.w/2+g.x+geo.focusW/2+24:(geo.w-mw)/2+g.x;
- const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+12;
+ const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+geo.captionGap;
  Object.assign(meta.style,{left:metaLeft+'px',width:mw+'px',top:metaTop+'px',opacity:reveal,transform:`translateY(${10*(1-reveal)}px)`,visibility:reveal>0?'visible':'hidden'});
  meta.setAttribute('aria-hidden',String(reveal<.99));
- if(geo.landscape)Object.assign(tags.style,{right:'auto',left:(-geo.focusW-24)+'px',bottom:'auto',top:(geo.metaH/2+g.b)+'px',transform:'translateY(-100%)',width:geo.focusW+'px',maxWidth:geo.focusW+'px'});else Object.assign(tags.style,{right:'0',left:'auto',bottom:'calc(100% + 12px)',top:'auto',transform:'none',width:'auto',maxWidth:'100%'});
+
  const indexHidden=engagement>.45;
  idx.style.opacity=1-smooth((engagement-.1)/.6);idx.style.pointerEvents=indexHidden?'none':'';
  // A faded desktop index must also leave the keyboard route; opening the
@@ -451,7 +467,7 @@ measure();draw();return {tick:frame,measure,draw,step,goTo,closeFocus,activate,i
  bounds(sequence){
   const record=planes[mod(sequence,COUNT)],g=record.seq===sequence?record.rendered:null;if(!g)return null;
   const points=[];
-  for(const [x,y] of [[-CW/2,-CH/2],[CW/2,-CH/2],[CW/2,CH/2],[-CW/2,CH/2]]){
+  for(const [x,y] of [[-CW/2,-g.height/2],[CW/2,-g.height/2],[CW/2,g.height/2],[-CW/2,g.height/2]]){
    const v=g.m.transformPoint(new DOMPoint(x,y,0,1));points.push([geo.w/2+g.x+v.x/v.w,geo.h/2+g.y+v.y/v.w]);
   }
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);

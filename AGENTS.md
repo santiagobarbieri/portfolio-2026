@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Foco recompuesto y navegación sin franja · 12 de diciembre de 2026
+
+Santiago pidió retirar la franja blanca debajo del nav y mejorar visualmente el foco. Se eliminan los velos superiores del lector y About móvil; mantener solo los fondos reales y las superficies opacas de las pills. No reintroducir esas bandas para resolver contraste.
+
+El foco usa foto/ficha como unidad: escritorio hasta660px, móvil ancho útil menos32px y altura adaptable hasta4:5 según espacio libre, sin estirar la imagen. Browsing conserva4:3. Pose, altura real del plano y bounds deben usar la misma altura interpolada para mantener expansión/regreso continuos. Desktop conserva metadatos dentro de la foto con12px de inset; horizontal presenta las etiquetas debajo de la descripción, sin tapar la foto. Medir el caption real incluyendo sus tags cuando fluyen en esa columna.
+
+Solo los vecinos inmediatos conservan presencia al enfocar; las tarjetas lejanas se retiran progresivamente y las invisibles no interceptan punteros. El deck libre conserva su composición. En foco no aplicar el desplazamiento lateral de hover de52px de browsing. Móvil vertical no muestra tiras mínimas de vecinos en sus márgenes. Conservar rueda por gesto, reversión, teclado, pausa, rutas y publicación automática autorizada.
+
 ## Segunda pasada de continuidad, teclado y zoom · 12 de diciembre de 2026
 
 Inicio/Fin y AvPág/RePág desplazan el lector activo también desde el header o pager externos a su cadena de scroll; conservar comportamiento nativo dentro del lector, edición, diálogos y modificadores. Emitir reader:navigate antes de desplazar para detener la amortiguación de rueda. Archivo transfiere foco a la misma pieza de la banda equivalente al normalizar el scroll infinito; la copia saliente queda fuera del Tab. Guardar el texto del filtro al desmontar aunque su debounce siga pendiente.
