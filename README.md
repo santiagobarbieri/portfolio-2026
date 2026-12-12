@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Auditoría de la nueva versión · 12 de diciembre de 2026
+
+Se corrigen interrupciones entre navegación e historial, reinicios de animación al redimensionar y cancelación temprana de la portada. About evita focos en trabajos ocultos y reserva la barra en menús y lectura móvil. Archivo conserva foco al rotar y el visor aprovecha el espacio disponible sin invadir navegación, caption ni flechas. Los proyectos retiran del teclado las capas ya cubiertas y mejoran el contraste del foco. Contacto reutiliza el resumen cuando falla la copia; un error de preparación permite volver a Proyectos.
+
+Revisión en Chrome de320 a1920px, teclado, móvil horizontal, movimiento reducido, historial y navegación rápida.433 referencias locales sin archivos faltantes. Detalle de hallazgos y pruebas en [DESIGN-AUDIT.md](DESIGN-AUDIT.md). Safari/iOS y hardware físico siguen pendientes de verificación.
+
 ## Motion y respuesta de navegación · 12 de diciembre de 2026
 
 Los cambios de sección responden al clic con un movimiento lateral breve de las piezas salientes mientras se prepara el destino; luego continúan el flujo desde esa misma pose. El reloj compartido se inicia en un RAF fresco, con todos los efectos preparados en pausa, para que el trabajo de DOM no consuma la animación antes de pintarla. Una nueva selección conserva el último destino y acorta el cruce en curso; la barra permanece disponible. Navegar durante la entrada inicial cancela correctamente esa preparación.

@@ -150,6 +150,16 @@
       const pre=prepared.includes(index)?.16:0;return inverse(reading,clamp((q-pre)/(1-pre)));
     };
     const reset=()=>{[...root.querySelectorAll('.about-model-cut > *,.about-model-line-inner,.about-model-row-body,.about-model-story-line-body,.about-model-piece,.about-model-piece figcaption'),...allFields,scrollHint,...allImages,copy,portraitField,statementInner,disciplineWindow,disciplineRail,workRail,galleryRail,endMark,...storyRows,...credentialRows,...groups,...projects,...disciplineItems].forEach(el=>{el.style.removeProperty('transform');el.style.removeProperty('clip-path');el.style.removeProperty('opacity');el.style.removeProperty('height');el.style.removeProperty('top')});};
+    function setRailAccess(items,selected){
+      items.forEach((item,i)=>{
+        const inactive=!linear&&i!==selected;
+        // Native Tab must not scroll a clipped rail to an offscreen button.
+        // Retiring a focused piece returns reading to the shared scroller.
+        if(inactive&&item.contains(document.activeElement))scroller.focus({preventScroll:true});
+        if(item.inert!==inactive)item.inert=inactive;
+        const hidden=String(inactive);if(item.getAttribute('aria-hidden')!==hidden)item.setAttribute('aria-hidden',hidden);
+      });
+    }
     function setChapter(index){
       if(active===index)return;active=index;warmAround(index);root.dataset.chapter=keys[index];chapterLabel.textContent=`${String(index+1).padStart(2,'0')} / 08 · ${names[index]}`;chapterLabel.setAttribute('aria-label',`Capítulos. ${names[index]}, ${index+1} de 8`);
       chapterButtons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current')});
@@ -163,7 +173,7 @@
         case 1:{cutGroup(index,q);const a=seg(q,0,.48);wipe(storyImage,a,true);move(storyImage.querySelector('img'),(1-a)*(mediaHeights.get(storyImage)||1)*.06,1.16-.16*a);storyRows.forEach((row,i)=>{const v=seg(q,.20+i*.12,.40+i*.12);wipe(row,v);reveal(row.firstElementChild,v)});break;}
         case 2:{cutGroup(index,q,0,.18,.35);const a=seg(q,.5,1);move(statementInner,-a*H*.10,1+.10*a);break;}
         case 3:{cutGroup(index,q,0,0,.12);wipe(disciplineWindow,seg(q,0,.10),true);const p=railPosition(3,q);move(disciplineRail,-p*disciplineHeight);disciplineMedia.forEach((field,i)=>parallax(field,i-p,1.15));root.dataset.discipline=String(Math.round(p));break;}
-        case 4:{const p=railPosition(4,q);move(workRail,-p*workHeight);projectMedia.forEach((field,i)=>parallax(field,i-p,1.18));if(workIndex!==Math.round(p)){workIndex=Math.round(p);root.dataset.workIndex=String(workIndex)}break;}
+        case 4:{const p=railPosition(4,q);move(workRail,-p*workHeight);setRailAccess(projects,Math.round(p));projectMedia.forEach((field,i)=>parallax(field,i-p,1.18));if(workIndex!==Math.round(p)){workIndex=Math.round(p);root.dataset.workIndex=String(workIndex)}break;}
         case 5:{
           cutGroup(index,q,0,0,.26);const p=railPosition(5,q);move(galleryRail,-p*galleryHeight);
           groups.forEach((group,i)=>{
@@ -174,8 +184,8 @@
               wipe(media,a,true);move(media.querySelector('img'),(1-a)*(mediaHeights.get(media)||1)*.04,1.10-.10*a);
               caption.style.opacity=String(seg(a,.4,.92));
             });
-            group.inert=i!==Math.round(p);group.setAttribute('aria-hidden',String(i!==Math.round(p)));
           });
+          setRailAccess(groups,Math.round(p));
           if(topicIndex!==Math.round(p)){topicIndex=Math.round(p);root.dataset.topic=topics[topicIndex].key}break;
         }
         case 6:{cutGroup(index,q,0,.08,.30);credentialRows.forEach((row,i)=>{const a=seg(q,.12+i*.12,.31+i*.12);wipe(row,a);reveal(row.firstElementChild,a)});break;}
@@ -252,12 +262,13 @@
     function measure(keep=true){
       if(disposed)return;cancelAnimationFrame(frame);frame=0;
       const location=keep&&timeline.length?(linear&&lastReadingLocation?{...lastReadingLocation}:getLocation()):null;
+      disciplineWindow.scrollTop=workWindow.scrollTop=gallery.scrollTop=0;
       W=scroller.clientWidth;H=scroller.clientHeight;linear=reduced.matches||H<560||touchReading.matches;
       root.classList.toggle('about-journey--mobile',touchReading.matches);root.classList.toggle('about-journey--compact',H<740);root.classList.toggle('about-journey--linear',linear);root.style.setProperty('--about-screen',H+'px');reset();
       if(layout()===false){linear=true;root.classList.add('about-journey--linear');reset()}
       const lengths=[1.45,2.05,1.2,3.7,Math.max(2.9,work.length*1.1+.5),4.7,1.6,1.2],landing=[0,.72,.45,.12,.05,.05,.65,.7];let cursor=0;
       timeline=lengths.map((length,i)=>{const section={start:cursor,length,destination:cursor+length*landing[i]};cursor+=length+(i<keys.length-1?bridge:0);scenes[i].dataset.aboutStart=String(section.start);scenes[i].dataset.aboutLength=String(length);return section});total=cursor;root.dataset.aboutDistance=String(total);root.style.setProperty('--about-distance',(total+1)*H+'px');
-      scenes.forEach(scene=>{scene.style.removeProperty('transform');scene.style.removeProperty('visibility')});groups.forEach(group=>{group.inert=false;group.removeAttribute('aria-hidden')});active=-1;last=0;current=null;
+      scenes.forEach(scene=>{scene.style.removeProperty('transform');scene.style.removeProperty('visibility')});[...groups,...projects].forEach(item=>{item.inert=false;item.removeAttribute('aria-hidden')});active=-1;last=0;current=null;
       if(location)restoreLocation(location);else paint();observeNearbyImages();
     }
     const resize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>measure())};

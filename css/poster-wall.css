@@ -107,7 +107,7 @@ body[data-archive-entering="preparing"] .poster-tools { visibility:hidden; }
 .study-lightbox.is-archive-carousel { background:#fff;touch-action:pan-y pinch-zoom; }
 .study-lightbox.is-archive-carousel::backdrop { background:#fff; }
 .study-lightbox.is-archive-carousel > .archive-viewer__nav {
- position:absolute;z-index:2;top:50%;right:auto;bottom:auto;display:grid;place-items:center;
+ position:absolute;z-index:2;top:var(--viewer-center,50%);right:auto;bottom:auto;display:grid;place-items:center;
  box-sizing:border-box;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:0;
  background:transparent;color:#111;translate:0 -50%;
 }

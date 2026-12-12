@@ -463,7 +463,8 @@ body.flow-interface .case-next-projects__arrow { bottom:96px!important; }
 @media(max-width:720px), (max-width:900px) and (hover:none) and (pointer:coarse) {
  body.flow-interface .study-case-navigation.project-controls { bottom:max(20px,env(safe-area-inset-bottom,0px))!important;gap:10px; }
  body.flow-interface .project-controls > .project-return { max-width:calc(100vw - 132px); }
- body.flow-interface .study-lightbox > [data-lightbox-close] { top:12px;height:44px;min-height:44px;display:grid!important;place-items:center; }
+ body.flow-interface .study-lightbox > [data-lightbox-close] { top:12px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid!important;place-items:center; }
+ body.flow-interface .study-lightbox > [data-lightbox-close] > span { display:none; }
  body.flow-interface .case-cover .case-top-tags { bottom:calc(20px + 44px + 16px); }
  body.flow-interface :is(.case-palette,.case-backdrop,.case-feature) > .case-piece figcaption { bottom:92px; }
  body.flow-interface .case-next-projects__label,
@@ -491,3 +492,7 @@ body.flow-interface::after {
 }
 body.flow-interface[data-project-text-header]::after { opacity:1; }
 @media(prefers-reduced-motion:reduce) { body.flow-interface::after { transition:none; } }
+
+/* Keyboard focus remains readable over every project's paper and imagery. */
+body.flow-interface .study-nav-trigger:focus-visible { outline:2px solid currentColor;outline-offset:-4px;box-shadow:0 0 0 2px #fff,0 0 0 4px #171714; }
+body.flow-interface .study-heading:focus-within { outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px #171714; }

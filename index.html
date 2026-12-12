@@ -1128,18 +1128,19 @@
       function restorePersistentHeader() { persistentHeader.forEach((node,i) => headerPlaces[i].after(node)); }
       function closeLightboxImmediately() { if(lightbox.open)lightbox.close();restorePersistentHeader(); }
       function fitLightbox() {
-        const image = lightbox.querySelector('img'); if (!image.naturalWidth) return;
-        const caption = lightbox.querySelector('.study-lightbox-caption');
-        let verticalSpace = Math.max(smallScreen.matches ? 104 : 100, caption ? (caption.offsetHeight + 32) * 2 : 0);
-        if (archiveCarousel && innerWidth <= 700) verticalSpace = Math.max(196,(caption?.offsetHeight || 0) + 168);
-        let horizontalSpace = smallScreen.matches ? 32 : 80;
-        const previous = lightbox.querySelector('.archive-viewer__nav--previous'), next = lightbox.querySelector('.archive-viewer__nav--next');
-        const mobileArchive = archiveCarousel && innerWidth <= 700;
-        verticalSpace = Math.max(verticalSpace, (parseFloat(getComputedStyle(document.body).getPropertyValue('--section-safe-top')) || 88) + (mobileArchive ? 110 : 64));
-        if (mobileArchive) horizontalSpace = 32;
-        else if (archiveCarousel && previous && next) horizontalSpace = Math.max(horizontalSpace, 2 * Math.max(previous.getBoundingClientRect().right + 12, innerWidth - next.getBoundingClientRect().left + 12));
-        const ratio = Math.max(0, Math.min(1 / (devicePixelRatio || 1), (innerWidth - horizontalSpace) / image.naturalWidth, (innerHeight - verticalSpace) / image.naturalHeight));
-        image.style.width = `${image.naturalWidth * ratio}px`; image.style.height = `${image.naturalHeight * ratio}px`;
+        const image=lightbox.querySelector('img');if(!image.naturalWidth)return;
+        const caption=lightbox.querySelector('.study-lightbox-caption');
+        const previous=lightbox.querySelector('.archive-viewer__nav--previous'),next=lightbox.querySelector('.archive-viewer__nav--next');
+        const top=Math.max(...persistentHeader.map(node=>node.getBoundingClientRect().bottom))+24;
+        let bottom=innerHeight-20,horizontalSpace=smallScreen.matches?32:80;
+        if(caption)bottom=Math.min(bottom,caption.getBoundingClientRect().top-16);
+        const bottomControls=Boolean(archiveCarousel&&previous&&matchMedia('(max-width:700px)').matches);
+        if(bottomControls)bottom=Math.min(bottom,previous.getBoundingClientRect().top-16);
+        else if(archiveCarousel&&previous&&next)horizontalSpace=Math.max(horizontalSpace,2*Math.max(previous.getBoundingClientRect().right+12,innerWidth-next.getBoundingClientRect().left+12));
+        const height=Math.max(24,bottom-top),center=top+height/2;
+        const ratio=Math.max(0,Math.min(1/(devicePixelRatio||1),(innerWidth-horizontalSpace)/image.naturalWidth,height/image.naturalHeight));
+        image.style.width=`${image.naturalWidth*ratio}px`;image.style.height=`${image.naturalHeight*ratio}px`;image.style.top=`${center}px`;
+        lightbox.style.setProperty('--viewer-center',`${center}px`);
       }
       async function openLightbox(src, alt, monochrome = false, caption = '', options = {}) {
         const carousel = options.carousel;
@@ -1272,7 +1273,7 @@
             }
             copy.style.cssText=values.join(';');
             if(!source.closest('svg')){
-              prune=style.display==='none'||style.visibility==='hidden';
+              prune=style.display==='none'||style.visibility==='hidden'||source.inert&&source.matches('.case-palette,.case-exhibit');
               if(!prune&&source.matches(snapshotPrunable)){
                 const rect=source.getBoundingClientRect();
                 prune=rect.bottom< -120||rect.top>innerHeight+120||rect.right< -120||rect.left>innerWidth+120;
@@ -1332,7 +1333,7 @@
         let resolveMinimum, resolveCancelled, resolveMotion;
         const state = {
           id: ++sectionLoadSequence, key, label, node, wash, content, status, controller, snapshot,
-          signal: controller.signal, phase: 'loading', started: performance.now(),
+          signal: controller.signal, phase: 'loading', started: performance.now(), viewportChanged:false,
           cancelled: false, animations: new Set(), timer: 0, frame: 0, options,
           progress: 0, position: 0, workReady: false, duration: Math.max(0, Number(minimum) || 0),
           minimum: new Promise(resolve => { resolveMinimum = resolve; }),
@@ -1345,6 +1346,7 @@
         state.resolveMinimum = resolveMinimum; state.resolveCancelled = resolveCancelled; state.resolveMotion = resolveMotion;
         state.timer = setTimeout(() => { state.timer = 0; state.resolveMinimum(true); }, state.duration);
         activeSectionLoad = state;
+        if(flowing)window.addEventListener('resize',()=>{state.viewportChanged=true;state.animations.forEach(effect=>{try{effect.finish();}catch{}})},{signal:state.signal});
         document.querySelector('[data-logo-runner]')?.dispatchEvent(new Event('logo-runner:reset'));
         document.body.append(node); snapshot?.restoreScroll();
         const runnerPosition = progress => {
@@ -1441,7 +1443,7 @@
       const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.about-model-portrait,.about-model-copy > *,.about-model-story-image,.about-model-story-line,.about-model-discipline-item,.about-model-project,.about-model-piece,.study-contact > p,.study-contact [data-form-step] > *,.case-cover,.case-piece,.case-description';
       const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
       function beginFlowResponse(state) {
-        if(!state.snapshot||preference.matches||!state.current())return;
+        if(!state.snapshot||preference.matches||state.viewportChanged||!state.current())return;
         const candidates=[...state.snapshot.querySelectorAll(flowResponseSelector)];
         const visible=candidates.filter(node=>{
           if(node.closest('[data-flow-buffer]'))return false;
@@ -1473,7 +1475,7 @@
       // Four rooms on one horizontal axis. Only their visible contents travel;
       // the native header remains interactive above this stationary canvas.
       async function playSectionFlow(state) {
-        if (!state.snapshot || preference.matches) return state.current();
+        if (!state.snapshot || preference.matches || state.viewportChanged) return state.current();
         commitFlowResponse(state);
         const destination = snapshotSectionSource();
         if (!destination) return state.current();
@@ -1577,7 +1579,8 @@
         backdrop.style.background=state.options.fromSurface||'#fff';
         const background=backdrop.animate([{backgroundColor:state.options.fromSurface||'#fff'},{backgroundColor:state.options.surface||'#fff'}],{duration:total,fill:'both'});
         background.pause();state.animations.add(background);
-        const settle=()=>state.animations.forEach(animation=>{try{animation.finish();}catch{}});
+        let settleRequested=false;
+        const settle=()=>{settleRequested=true;state.animations.forEach(animation=>{try{animation.finish();}catch{}})};
         window.addEventListener('resize',settle,{signal:state.signal});preference.addEventListener('change',settle,{signal:state.signal});
         document.addEventListener('visibilitychange',()=>{if(document.hidden)settle()},{signal:state.signal});
         const motions=descriptors.map(({node,frames,duration,delay})=>{
@@ -1589,6 +1592,7 @@
         // never consume the first half of the visible animation.
         await new Promise(resolve=>requestAnimationFrame(resolve));
         if(!state.current())return false;
+        if(settleRequested||state.viewportChanged||preference.matches||document.hidden){settle();return state.current();}
         const start=document.timeline.currentTime;
         for(const animation of [background,...motions]){animation.playbackRate=flowIntent?2.5:1;animation.play();animation.startTime=start;}
         const results=await Promise.all(motions.map(animation=>animation.finished.then(()=>state.current(),()=>false)));
@@ -1613,6 +1617,7 @@
       const sectionOrder = { about:0, projects:1, contact:2, posters:3 };
       const sectionLocations = new Map();
       function navigateSection(requested, options = {}) {
+        if(!options.history)beginManualNavigation();
         if(startupPreparing){
           cancelSectionLoad(activeSectionLoad,'initial-navigation');startupPreparing=false;
           document.body.classList.remove('study-loading');document.querySelector('.study-loader')?.remove();
@@ -1632,19 +1637,22 @@
           while(flowIntent){
             const intent=flowIntent;flowIntent=null;
             const from=['about','contact','posters'].includes(pageName)?pageName:'projects';
-            if(intent.kind===from&&pageName!=='project'&&!intent.options.force){
+            if(intent.kind===from&&pageName!=='project'&&!activeProjectTransition&&!intent.options.force){
               if(intent.options.restoration)restoreAboutPosition(intent.options.restoration);
               if(Number.isFinite(intent.options.scrollTop)&&pageName!=='about')page.scrollTop=intent.options.scrollTop;
               if(Number.isFinite(intent.options.position)&&!pageName){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
               activeMenu(intent.kind);continue;
             }
-            if(activeProjectTransition)finishProjectTransition(activeProjectTransition,false);
+            if(activeProjectTransition){
+              finishProjectTransition(activeProjectTransition,false);
+              if(intent.kind==='projects'&&!pageName){activeMenu('projects');stage.focus({preventScroll:true});continue;}
+            }
             cancelCoverWait();cancelPanelAnimation();
             sectionLocations.set(from,{scrollTop:page.scrollTop,...(captureAboutPosition()||{})});
             const fromSurface=from==='about'?'#ededed':pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
             const load=beginSectionLoad({key:intent.kind,label:{about:'About',projects:'Proyectos',contact:'Contacto',posters:'Archivo'}[intent.kind],effect:'section-flow',
               surface:intent.kind==='about'?'#ededed':'#fff',fromSurface,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
-              live:true,runner:false,minimum:0,onCancel:()=>{}});
+              live:true,runner:false,minimum:0,onCancel:()=>closePageImmediately(true)});
             syncSectionLoading();
             load.done=finishSectionLoad(load,{prepare:async()=>{
               const saved=intent.options.restoration||sectionLocations.get(intent.kind);
@@ -1742,7 +1750,8 @@
         document.body.toggleAttribute('data-section-loading', Boolean(activeSectionLoad));
         syncMobileShell();
       }
-      async function loadProject(id, sequence = null, source = null) {
+      async function loadProject(id, sequence = null, source = null, options = {}) {
+        if(!options.history)beginManualNavigation();
         const item = catalogue[id], origin = source?.getBoundingClientRect() || (sequence === null ? null : focusLoop?.bounds(sequence));
         const state = projectTransition(item, 'preparing');
         state.wash.style.background = '#fff'; state.wash.style.zIndex = '85'; state.wash.style.opacity = origin || pageName ? '0' : '1';
@@ -1916,6 +1925,7 @@
         });
       }
       async function closePage() {
+        beginManualNavigation();
         if (activeProjectTransition) {
           if(activeProjectTransition.phase === 'close')return;
           finishProjectTransition(activeProjectTransition,false);closePageImmediately();return;
@@ -2025,6 +2035,9 @@
       }
       function rememberPageAddress() {
         if (!addressReady || handlingHistory || location.protocol === 'file:') return;
+        const currentRoute=readPageAddress();
+        const matches=pageName==='project'?currentRoute.project===Number(page.dataset.projectId):pageName?currentRoute.view===pageName:!currentRoute.view&&currentRoute.project<0;
+        if(!matches)return;
         const portfolio = { position, scrollTop: pageName ? page.scrollTop : 0 };
         if (pageName === 'about') {
           aboutEntryId ||= history.state?.portfolio?.aboutEntryId || newAboutEntryId();
@@ -2057,6 +2070,7 @@
         else history.pushState(state, '', address);
       }
       let historyVersion = 0;
+      function beginManualNavigation() { historyVersion+=1;handlingHistory=false; }
       async function restorePageAddress(state) {
         if (!addressReady) return;
         captureAboutPosition(); cancelAboutHistoryWrite();
@@ -2066,8 +2080,8 @@
           if (catalogue[route.project]) {
             if (flowTask) await flowTask;
             if (version !== historyVersion) return;
-            const opened = await loadProject(route.project);
-            if (opened && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
+            const opened = await loadProject(route.project,null,null,{history:true});
+            if (opened && version===historyVersion && pageName==='project' && Number(page.dataset.projectId)===route.project && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
           } else {
             await navigateSection(route.view || 'projects', {
               tab: route.tab, restoration: route.view === 'about' ? aboutHistoryRecord(state) : null,
@@ -2293,7 +2307,7 @@
             const copy = el('button','study-text-button study-contact-submit','Copiar resumen'); copy.type = 'button';
             copy.addEventListener('click',async() => {
               try { await navigator.clipboard.writeText(summary()); status.textContent = 'Resumen copiado.'; }
-              catch { const text = el('textarea','study-contact-summary'); text.value = summary(); text.readOnly = true; text.setAttribute('aria-label','Resumen para copiar'); area.append(text); text.focus(); text.select(); status.textContent = 'Seleccionamos el resumen para que puedas copiarlo.'; }
+              catch { let text=area.querySelector('.study-contact-summary');if(!text){text=el('textarea','study-contact-summary');text.readOnly=true;text.setAttribute('aria-label','Resumen para copiar');area.append(text);}text.value=summary(); text.focus(); text.select(); status.textContent = 'Seleccionamos el resumen para que puedas copiarlo.'; }
             });
             area.append(submit,copy,status); return;
           }
@@ -2620,6 +2634,7 @@
       function setupReferenceMotion(flow,top) {
         const controller=new AbortController(),effects=new Set(),seen=new WeakSet();
         const targets=[...flow.querySelectorAll('.case-asset-grid > .case-piece,.case-type-sheet,.case-description')];
+        const stickyPanels=[...flow.querySelectorAll('.case-palette,.case-exhibit')];
         function reveal(target){
           if(seen.has(target)||activeProjectTransition||document.body.dataset.caseReady!=='true')return;
           const rect=target.getBoundingClientRect();if(rect.bottom<0||rect.top>innerHeight-20)return;
@@ -2630,12 +2645,12 @@
         }
         const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target)}),{root:page,threshold:.08});
         targets.forEach(target=>observer.observe(target));
-        const updateScroll=()=>{const summary=flow.querySelector('.case-summary').getBoundingClientRect();document.body.toggleAttribute('data-project-text-header',summary.top<navigation.getBoundingClientRect().bottom+24&&summary.bottom>0);document.body.toggleAttribute('data-project-reading',summary.top<page.clientHeight-80&&summary.bottom>page.clientHeight-120);const ending=flow.querySelector('.case-next-projects');document.body.toggleAttribute('data-case-ending',Boolean(ending&&ending.getBoundingClientRect().top<page.clientHeight*.35));};
+        const updateScroll=()=>{for(const panel of stickyPanels){const retired=Boolean(panel.nextElementSibling&&panel.nextElementSibling.getBoundingClientRect().top<=0);if(panel.inert!==retired){if(retired&&panel.contains(document.activeElement))page.focus({preventScroll:true});panel.inert=retired;}}const summary=flow.querySelector('.case-summary').getBoundingClientRect();document.body.toggleAttribute('data-project-text-header',summary.top<navigation.getBoundingClientRect().bottom+24&&summary.bottom>0);document.body.toggleAttribute('data-project-reading',summary.top<page.clientHeight-80&&summary.bottom>page.clientHeight-120);const ending=flow.querySelector('.case-next-projects');document.body.toggleAttribute('data-case-ending',Boolean(ending&&ending.getBoundingClientRect().top<page.clientHeight*.35));};
         page.addEventListener('scroll',updateScroll,{passive:true,signal:controller.signal});updateScroll();
         const onReady=()=>{document.body.dataset.caseReady='true';updateScroll();targets.forEach(reveal);};
         page.addEventListener('case:ready',onReady,{signal:controller.signal});
         preference.addEventListener('change',()=>{if(preference.matches)effects.forEach(effect=>effect.cancel())},{signal:controller.signal});
-        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel());delete document.body.dataset.caseScrolled;delete document.body.dataset.caseEnding};
+        return()=>{controller.abort();observer.disconnect();effects.forEach(effect=>effect.cancel());stickyPanels.forEach(panel=>panel.inert=false);delete document.body.dataset.caseScrolled;delete document.body.dataset.caseEnding};
       }
 
       function renderProject(id) {

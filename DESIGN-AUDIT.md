@@ -4,6 +4,34 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Auditoría de la nueva versión · 12 de diciembre de 2026
+
+Base publicada y cotejada: `17a8df2`. Se mantiene la dirección visual aprobada, los seis casos y las18 piezas curadas. Esta pasada se concentra en continuidad, interrupciones, teclado y espacio disponible; no agrega contenido.
+
+| ID | Problema reproducido | Corrección |
+| --- | --- | --- |
+| AU-01 | Atrás podía abrir un proyecto pendiente después de una selección manual más reciente. | La intención manual invalida la restauración anterior; scroll tardío y guardado de URL solo se aplican a la vista correspondiente. |
+| AU-02 | Resize entre preparar efectos pausados y arrancar el RAF podía reiniciar una transición ya terminada. | Registrar el cambio de viewport y asentar el cruce antes de reproducir; cubrir también cambio de movimiento reducido y pestaña oculta. |
+| AU-03 | Proyectos ignoraba un clic durante la expansión inicial porque ya figuraba seleccionado. | Cancelar el vuelo antes de resolver el destino repetido, sin crear un cruce redundante del stack. |
+| AU-04 | Tab enfocaba trabajos ocultos de About y desplazaba su ventana interna773/1589px. | Solo la pieza actual entra al teclado; retirar foco sin scroll al avanzar, restaurar acceso completo en lectura natural y reiniciar desplazamientos internos al medir. |
+| AU-05 | El menú de capítulos y texto móvil podían coincidir con la barra persistente, especialmente en horizontal. | Altura del menú y velo superior derivados del encabezado medido. |
+| AU-06 | Reconstruir las columnas de Archivo al rotar dejaba el foco en BODY. | Recuperar la misma pieza en su copia visible y conservar la pausa por teclado. |
+| AU-07 | Visor horizontal invadía10px la barra; cierre táctil mostraba texto apilado. | Encajar el original entre barra real, caption y controles; centro compartido con flechas laterales y cierre circular44px con icono. Verificar tamaño útil, además de contención. |
+| AU-08 | Paleta y grilla sticky ya cubiertas seguían recibiendo Tab y podían reaparecer al salir del caso. | Inert solo al quedar totalmente cubiertas; conservar sus cajas vacías en las copias, restaurando acceso al retroceder. |
+| AU-09 | El contorno de teclado negro se perdía sobre el papel oscuro de Wildfolk. | Contorno interior según el texto y contraste doble exterior en navegación/firma. |
+| AU-10 | Dos intentos de copiar con permiso denegado creaban dos campos de resumen. | Reutilizar un único textarea seleccionable. |
+| AU-11 | Volver tras un fallo de preparación podía dejar una pantalla vacía. | Recuperar Proyectos, retirar loader y liberar foco/interacción. |
+
+**Verificación:**33 estados adversariales e historial: interrupción de portada, Atrás/Adelante, última selección, resize antes del RAF, durante preparación y durante cruce.67 muestras About entre320/390/768/1024/1440px y844×390: ocho escenas, menús y teclado.30 portadas de seis casos en320/375/768/1024/1920px: controles≥44px y tags separados16px del pager. Archivo/Contacto:36 comprobaciones de filtros, búsqueda, validación, borrador, visor lento y navegación; siete cambios de tamaño/movimiento reducido conservando foco; nueve verificaciones finales de ajuste del visor, carrusel, cierre/retorno de foco y copia denegada. Cinco comprobaciones adicionales de capas retiradas, contraste y recuperación ante fallo simulado en1440/390px.
+
+**Regresión final:**52 muestras adicionales de cruces entre todas las secciones, rutas, historial, último destino, lectura profunda,320/390px y movimiento reducido; sin errores JS/404 ni restos de loaders/copias al terminar. Evidencia: `/private/tmp/portfolio-motion-final-navigation/`.
+
+**Visor:** el afiche probado ocupa535,7×757,8px en1440×900 y144,1×203,8px en844×390 táctil, usando el espacio disponible completo;320/390px también pasan. Separación mínima24px de la barra y16px del caption. Flechas nativas y cierre restauran pieza y header únicos.433 referencias locales comprobadas, sin rutas faltantes. Sin excepciones JavaScript, respuestas404 ni overflow horizontal en las pruebas indicadas; no se enviaron consultas de prueba.
+
+**Evidencia temporal:** `/private/tmp/portfolio-audit-nav-final/`, `/private/tmp/portfolio-audit-history-final/`, `/private/tmp/portfolio-audit-project-cancel-final/`, `/private/tmp/portfolio-about-full-audit-fixed/`, `/private/tmp/portfolio-about-menu-audit-fixed/`, `/private/tmp/portfolio-about-keyboard-final/`, `/private/tmp/portfolio-archive-contact-audit/`, `/private/tmp/portfolio-archive-contact-adversarial/`, `/private/tmp/portfolio-archive-focus-resize-final/`, `/private/tmp/portfolio-archive-contact-audit-final-rerun/`, `/private/tmp/portfolio-audit-shell-cases/` y `/private/tmp/portfolio-audit-root-final/`.
+
+**Límites:** Chrome automatizado con entrada nativa de teclado/puntero y emulación táctil. Safari/iOS, VoiceOver y dispositivos físicos requieren validación aparte. Contacto continúa usando correo preparado y copia del resumen; no se afirma entrega desde un backend.
+
 ## Motion y tiempos de respuesta · 12 de diciembre de 2026
 
 Base medida: `73e33b0`. Se corrigen esperas y tareas bloqueantes; se mantienen el orden espacial, la composición y el contenido.

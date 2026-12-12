@@ -46,6 +46,8 @@
     function render(preserveLocation=false) {
       if(disposed)return;
       const location=preserveLocation===true?(readingLocation||captureLocation()):null;
+      const focusedPiece=preserveLocation===true&&root.contains(document.activeElement)?document.activeElement.closest('.poster-piece'):null;
+      const focusedId=focusedPiece?.dataset.posterId;
       width=root.clientWidth;
       rebuilding=true; cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=idleTimer=0;autoplaying=false;lastInput=performance.now();visible.disconnect();beforeRender();root.replaceChildren();columns=[];
       const needle=normalize(query.trim()), number=needle.match(/^#?0*(\d{1,3})$/);
@@ -95,7 +97,18 @@
       });
       root.style.height=motion.matches?'auto':(period*3)+'px';
       writeScroll(motion.matches?0:period);restoreLocation(location);
-      autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;readingLocation=location||captureLocation();armIdle();
+      if(focusedId){
+        const reader=scroller.getBoundingClientRect(),center=(reader.top+reader.bottom)/2;
+        const matches=[...root.querySelectorAll('.poster-piece')].filter(node=>node.dataset.posterId===focusedId).map(node=>({button:node.querySelector('button'),rect:node.querySelector('button').getBoundingClientRect()}));
+        const distance=rect=>Math.max(reader.top-rect.bottom,rect.top-reader.bottom,0);
+        matches.sort((a,b)=>distance(a.rect)-distance(b.rect)||Math.abs((a.rect.top+a.rect.bottom)/2-center)-Math.abs((b.rect.top+b.rect.bottom)/2-center));
+        const target=matches[0];
+        if(target){
+          target.button.tabIndex=0;target.button.focus({preventScroll:true});
+          if(target.rect.bottom<=reader.top||target.rect.top>=reader.bottom)writeScroll(scroller.scrollTop+target.rect.top-reader.top);
+        }
+      }
+      autoPosition=lastScroll=scroller.scrollTop;last=0;rebuilding=false;readingLocation=focusedId?captureLocation():location||captureLocation();armIdle();
     }
     function piece(item) {
       const figure=document.createElement('figure');figure.className='poster-piece';figure.dataset.posterId=item.id;figure.dataset.archiveKind=item.kind;figure.dataset.posterNumber=String(item.posterNumber);figure.dataset.posterCategory=item.posterCategory;

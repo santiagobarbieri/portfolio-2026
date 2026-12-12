@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Auditoría de continuidad y accesibilidad · 12 de diciembre de 2026
+
+La navegación manual invalida restauraciones de historial anteriores; solo guardar scroll cuando la URL describe la vista actual. Una selección de Proyectos durante la expansión de portada cancela esa apertura aunque Proyectos ya figure seleccionado. Si cambia el viewport antes de iniciar el reloj compartido, asentar el cruce sin volver a reproducir los efectos terminados. El botón Volver de un error de preparación debe recuperar Proyectos y liberar la interacción.
+
+About: solo la pieza actual de los raíles animados recibe teclado; al retirarse una pieza enfocada, devolver foco al scroller sin desplazarlo. Lectura natural restaura todas las piezas. Menú de capítulos y velo superior respetan la altura medida de la barra. En los casos, las capas sticky totalmente cubiertas dejan de recibir foco y sus descendientes no reaparecen en las copias de salida. Conservar foco visible sobre papeles oscuros e imágenes.
+
+Archivo conserva la pieza enfocada al reconstruir columnas o cambiar movimiento reducido. El visor mide su espacio entre la barra real, caption y controles; flechas laterales usan ese centro y flechas inferiores el breakpoint CSS de700px. No detectar esa distribución leyendo el valor resuelto de bottom: produce realimentación y encoge la imagen en sucesivas medidas. Cierre táctil de44px, solo icono. Contacto reutiliza un único resumen seleccionable cuando se deniega el portapapeles. Mantener composición, contenido y selección curada; evidencia y límites en DESIGN-AUDIT.md. Publicación automática autorizada vigente.
+
 ## Motion y respuesta de navegación · 12 de diciembre de 2026
 
 Los cambios de sección responden al clic con un movimiento lateral breve de las piezas salientes mientras se prepara el destino; luego continúan el flujo desde esa misma pose. El reloj compartido se inicia en un RAF fresco, con todos los efectos preparados en pausa, para que el trabajo de DOM no consuma la animación antes de pintarla. Una nueva selección conserva el último destino y acorta el cruce en curso; la barra permanece disponible. Navegar durante la entrada inicial cancela correctamente esa preparación.
