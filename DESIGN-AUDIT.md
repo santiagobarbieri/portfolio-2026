@@ -4,6 +4,16 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Negro único y recorte superior del Archivo · 18 de diciembre de 2026
+
+Base: `5c56d30`. La captura aportada identifica el problema del Archivo: su viewport empezaba104px debajo del borde superior en escritorio y184px en móvil, cortando todas las columnas en una misma línea. Se sustituye ese inset por top:0 y el espacio inicial pasa al padding desplazable. También se elimina la máscara superior móvil. El contenido puede pintar detrás de las pills durante scroll manual y autoavance.
+
+Se centralizan los negros de interfaz en --ui-black:#1e1c1c, tomado de las pills principales. Los componentes antes usaban #000, #111, #202020 y #171714. CSS, superficies SVG y asignaciones JS comparten el token; el hover aclarado deriva del mismo valor. Los dos catálogos se cotejan con HEAD y permanecen idénticos; también se conservan los originales y las paletas propias de los casos.
+
+**Archivo:**10 comprobaciones integradas en1440/390px: ventana desde y0 hasta el borde inferior, sin máscara superior, arte real alcanzable en y12 detrás de las pills, navegación clickeable, filtro Cine con7 resultados, visor/cierre y retorno a controles. Sin overflow, excepciones JS ni recursos faltantes. Evidencia visual y resultados en `/private/tmp/portfolio-ink-archive-qa/`.
+
+**Color:**46 muestras de estilos computados en1440/390px: marca, navegación, foco, controles del proyecto, About, Contacto, Filtrar, categoría seleccionada y superficies SVG resuelven al mismo rgb(30,28,28). Los hovers que aclaran su fondo coinciden en aproximadamente rgb(57,55,55); los otros conservan su respuesta de forma. Sin excepciones JS ni recursos faltantes. Evidencia: `/private/tmp/portfolio-palette-qa/results.json`.
+
 ## Revisión visual del foco y retiro de franja · 12 de diciembre de 2026
 
 Base: `e2acb0c`. Solicitud directa: eliminar la barra blanca bajo el nav y mejorar el aspecto del foco.

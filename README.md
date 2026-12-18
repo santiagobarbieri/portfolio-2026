@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Paleta unificada y Archivo continuo · 18 de diciembre de 2026
+
+La interfaz comparte el negro #1E1C1C mediante --ui-black; controles SVG, botones, textos y bordes usan el mismo valor. El Archivo ocupa toda la altura y sus pósters pasan detrás de las pills, sin un recorte blanco bajo la navegación. El margen de entrada se desplaza junto al contenido.
+
 ## Foco visual y barra transparente · 12 de diciembre de 2026
 
 Retiradas las franjas decorativas bajo la navegación. Foco con portada más amplia en escritorio, encuadre móvil adaptable hasta4:5, ficha alineada y etiquetas discretas. En horizontal las etiquetas pasan a la ficha; solo los vecinos inmediatos acompañan el recorrido. Los vuelos de apertura/cierre utilizan las dimensiones reales de la nueva portada.

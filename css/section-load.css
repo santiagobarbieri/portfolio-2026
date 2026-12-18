@@ -8,7 +8,7 @@
   overflow: clip;
   isolation: isolate;
   background: var(--section-load-base, #fff);
-  color: var(--section-load-ink, #111);
+  color: var(--section-load-ink, var(--ui-black));
   opacity: 1;
   clip-path: inset(0);
   pointer-events: auto;
@@ -41,7 +41,7 @@
   left: 50%;
   width: min(100% - 48px, 380px);
   transform: translate(-50%, -50%);
-  color: #111;
+  color: var(--ui-black);
   padding: 20px;
   background: #fff;
 }
@@ -54,7 +54,7 @@
   margin: 0;
   flex: 0 0 48px;
   background: transparent;
-  color: #111;
+  color: var(--ui-black);
 }
 
 /* Solid ink replaces the outline, without changing the original runner geometry. */
@@ -100,7 +100,7 @@
 body[data-section-loading] .study-cursor { visibility: hidden; }
 
 @media(prefers-reduced-motion:reduce){
- .study-section-loader__content { left:50%; color:var(--section-load-rest-ink, #111); }
+ .study-section-loader__content { left:50%; color:var(--section-load-rest-ink, var(--ui-black)); }
 }
 
 /* Only expose the previous frame while a fully opaque surface approaches it.
@@ -159,8 +159,8 @@ body.flow-interface[data-study-page="contact"] > .study-page {
   scroll-padding-top:var(--section-safe-top,100px);
 }
 body.flow-interface[data-study-page="posters"] > .study-page {
-  inset:calc(var(--section-nav-bottom,80px) + 40px) var(--poster-margin) 0;
-  padding:0 0 40px;
+  inset:0 var(--poster-margin);
+  padding:calc(var(--section-nav-bottom,80px) + 40px) 0 40px;
   scroll-padding-top:var(--section-safe-top,100px);
 }
 body.flow-interface[data-study-page="posters"] .poster-tools {
@@ -169,7 +169,7 @@ body.flow-interface[data-study-page="posters"] .poster-tools {
 body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - 120px); }
 body.flow-interface .about-journey--linear .about-model-scene--testament { padding-top:var(--section-safe-top,130px); }
 @media(max-width:1000px) {
- body.flow-interface[data-study-page="posters"] > .study-page { top:calc(var(--section-nav-bottom,108px) + 76px);padding-top:0; }
+ body.flow-interface[data-study-page="posters"] > .study-page { padding-top:calc(var(--section-nav-bottom,108px) + 76px); }
  body.flow-interface[data-study-page="posters"] .poster-tools { top:calc(var(--section-nav-bottom,108px) + 12px);right:20px; }
  body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - var(--section-nav-bottom,108px) - 96px); }
 }

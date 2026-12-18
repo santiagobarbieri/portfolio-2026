@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Negro único y Archivo detrás de la navegación · 18 de diciembre de 2026
+
+El negro de la interfaz se define una sola vez en el root de index.html: --ui-black:#1e1c1c. Textos, bordes, pills, pagers, botones, cursores y superficies SVG usan ese token; --ui-ink lo referencia. Los hovers que aclaran el fondo comparten --ui-black-hover, derivado del mismo negro con12% de blanco. JavaScript resuelve interfaceInk desde CSS al iniciar; no sumar otros hex oscuros para controles. Conservar paletas/arte de proyectos, originales, transparencias y grises secundarios.
+
+La franja del Archivo señalada por Santiago era el inicio fijo del scroller en nav-bottom+40px, también +76px en pantallas pequeñas. El scroller ahora llega a top:0. El espacio inicial bajo controles se conserva como padding del contenido que desaparece al desplazar; no volver a recortar la ventana bajo el nav. Se retira la máscara móvil ::before. Los pósters deben pintar hasta el borde superior, detrás de las pills, con filtros y navegación operables.
+
 ## Foco recompuesto y navegación sin franja · 12 de diciembre de 2026
 
 Santiago pidió retirar la franja blanca debajo del nav y mejorar visualmente el foco. Se eliminan los velos superiores del lector y About móvil; mantener solo los fondos reales y las superficies opacas de las pills. No reintroducir esas bandas para resolver contraste.

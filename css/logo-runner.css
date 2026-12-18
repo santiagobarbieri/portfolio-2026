@@ -13,7 +13,7 @@
 .lr[data-state=on] .logo{transform:scaleY(0.9755474452554745)}
 .lr[data-state=on] .runner{opacity:1;transform:none;transition:opacity .09s ease-out,transform .38s cubic-bezier(.34,1.56,.64,1)}
 
-.study-home.lr { --logo-size: 17px; --runner-fill: #fff; --runner-ink: #111; color: inherit; }
+.study-home.lr { --logo-size: 17px; --runner-fill: #fff; --runner-ink: var(--ui-black); color: inherit; }
 
 body[data-study-page="project"].study-case-on-cover .lr .mark { stroke: var(--case-cover-ink); stroke-width: 1.6; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) {

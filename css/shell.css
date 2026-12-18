@@ -17,7 +17,7 @@ body:not([data-study-page="project"]) .study-heading {
   gap: 7px;
   padding: 2px 5px;
   color: #fff;
-  background: #111;
+  background: var(--ui-black);
   font-size: var(--shell-font);
   line-height: 1.15;
 }
@@ -41,7 +41,7 @@ body:not([data-study-page="project"]) .study-heading .study-home {
   height: var(--shell-row-height);
   min-height: var(--shell-row-height);
   padding: 1px 7px;
-  border: 1px solid #111;
+  border: 1px solid var(--ui-black);
   font-size: var(--shell-font);
   line-height: 1.15;
 }
@@ -55,7 +55,7 @@ body:not([data-study-page="project"]) .study-heading .study-home {
 .study-submenu button {
   min-height: var(--shell-row-height);
   padding: 2px 5px;
-  border-color: #111;
+  border-color: var(--ui-black);
   font-size: var(--shell-font);
   line-height: 1.2;
 }
@@ -81,9 +81,9 @@ body:not([data-study-page="project"]) .study-heading .study-home {
   width: 100%;
   min-height: var(--shell-row-height);
   padding: 2px 5px;
-  border: 1px solid #111;
+  border: 1px solid var(--ui-black);
   border-top: 0;
-  color: #111;
+  color: var(--ui-black);
   background: #fff;
   font-size: var(--shell-font);
   font-weight: 400;
@@ -133,9 +133,9 @@ body:not([data-study-page="project"]) .study-heading .study-home {
   display: block;
   margin: 0;
   padding: 2px 5px;
-  border: 1px solid #111;
+  border: 1px solid var(--ui-black);
   color: #fff;
-  background: #111;
+  background: var(--ui-black);
   min-height: var(--shell-row-height);
   font-size: var(--shell-font);
   font-weight: 400;
@@ -158,7 +158,7 @@ body:not([data-study-page="project"]) .study-heading .study-home {
   right: var(--shell-edge);
   bottom: clamp(24px, 5.5vh, 54px);
   margin: 0;
-  color: #111;
+  color: var(--ui-black);
   font-size: clamp(11px, calc(7px + .3125vw), 15px);
   line-height: 1.3;
   text-align: right;
@@ -232,22 +232,22 @@ body[data-project-transition]:not([data-project-transition="preparing"]):not([da
 
 /* About owns one neutral signature strip, including the running logo. */
 body[data-study-page="about"] .study-heading {
-  border: 1px solid #111;
+  border: 1px solid var(--ui-black);
   background: var(--ui-ink);
   color: #fff;
 }
 body[data-study-page="about"] .study-heading > span { background: transparent; }
 body[data-study-page="about"] .study-heading .study-home { color: #fff; }
-body[data-study-page="about"] .study-home.lr { --runner-fill: #fff; --runner-ink: #111; }
+body[data-study-page="about"] .study-home.lr { --runner-fill: #fff; --runner-ink: var(--ui-black); }
 /* A single animation owns each dropdown; rows remain visible during closing. */
 .study-nav-group[open] .study-submenu > li { animation: none; }
 .study-nav-group[data-menu-state="closing"] > .study-nav-trigger .study-chevron { transform: rotate(0); }
 
 /* Contact uses the same complete signature strip as About. */
-body[data-study-page="contact"] .study-heading {border:1px solid #111;background:var(--ui-ink);color:#fff;}
+body[data-study-page="contact"] .study-heading {border:1px solid var(--ui-black);background:var(--ui-ink);color:#fff;}
 body[data-study-page="contact"] .study-heading > span {background:transparent;}
 body[data-study-page="contact"] .study-heading .study-home {color:#fff;}
-body[data-study-page="contact"] .study-home.lr {--runner-fill:#fff;--runner-ink:#111;}
+body[data-study-page="contact"] .study-home.lr {--runner-fill:#fff;--runner-ink:var(--ui-black);}
 
 /* Long signature labels stay inside their strip rather than crossing the nav. */
 .study-heading > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -291,7 +291,7 @@ body[data-study-page="contact"] > .study-page > .study-page-close {
 body[data-study-page="contact"] .study-contact { width:min(100%,720px);max-width:720px;margin:0 auto; }
 body[data-study-page="contact"] .study-contact-intro { max-width:56ch;margin:0 0 28px;font-size:15px;line-height:1.5;color:#555; }
 body[data-study-page="contact"] .study-contact:not([data-step="0"]) .study-contact-intro { display:none; }
-body[data-study-page="contact"] .study-contact-email { color:#111;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere; }
+body[data-study-page="contact"] .study-contact-email { color:var(--ui-black);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere; }
 body[data-study-page="contact"] .study-form-progress { margin:0 0 28px;font-size:12px;line-height:1.4;letter-spacing:.03em; }
 body[data-study-page="contact"] [data-form-step] { display:grid;gap:24px;min-width:0; }
 body[data-study-page="contact"] .study-page-title { max-width:18ch;margin:0 0 6px;font-size:clamp(30px,3.6vw,56px);line-height:1.08;font-weight:400;letter-spacing:-.045em;text-wrap:balance; }
@@ -299,7 +299,7 @@ body[data-study-page="contact"] .study-page-title:focus { outline:none; }
 body[data-study-page="contact"] .study-field { gap:8px;margin:0;font-size:14px;line-height:1.4; }
 body[data-study-page="contact"] .study-field :is(input,select,textarea) { min-height:48px;padding:10px 2px;font-size:18px;line-height:1.4;border-bottom-color:#999; }
 body[data-study-page="contact"] .study-field textarea { min-height:120px;max-height:360px; }
-body[data-study-page="contact"] .study-field :is(input,select,textarea):focus-visible { outline:2px solid #111;outline-offset:3px;border-bottom-color:transparent; }
+body[data-study-page="contact"] .study-field :is(input,select,textarea):focus-visible { outline:2px solid var(--ui-black);outline-offset:3px;border-bottom-color:transparent; }
 body[data-study-page="contact"] .study-form-actions { gap:8px;margin-top:32px; }
 body[data-study-page="contact"] .study-form-actions .study-text-button { justify-content:center;min-width:156px;text-align:center; }
 body[data-study-page="contact"] [data-form-step]:has(.study-contact-review) { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
@@ -324,7 +324,7 @@ body[data-study-page="contact"] .study-contact-status { margin:0;font-size:14px;
   left:var(--shell-edge);
   bottom:max(20px,env(safe-area-inset-bottom,0px));
   max-width:calc(50vw - 120px);
-  color:#111;
+  color:var(--ui-black);
   pointer-events:none;
 }
 .study-home-guide__project,.study-home-guide__hint { display:none; }
@@ -347,8 +347,8 @@ body[data-study-page="contact"] .study-contact-status { margin:0;font-size:14px;
   touch-action:manipulation;
   pointer-events:auto;
 }
-.study-motion-toggle:is(:hover,:focus-visible) { color:#111;text-decoration-color:currentColor; }
-.study-motion-toggle[aria-pressed="true"] { color:#111; }
+.study-motion-toggle:is(:hover,:focus-visible) { color:var(--ui-black);text-decoration-color:currentColor; }
+.study-motion-toggle[aria-pressed="true"] { color:var(--ui-black); }
 .study-stage:is([data-focus-mode="active"],[data-focus-mode="seeking"],[data-focus-mode="closing"]) ~ .study-home-guide,
 .study-loading .study-home-guide,
 body[data-study-page] .study-home-guide,

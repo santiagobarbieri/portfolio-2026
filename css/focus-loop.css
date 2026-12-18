@@ -1,4 +1,4 @@
-:root { --bg:#fff; --ink:#111; --mute:#666; }
+:root { --bg:#fff; --ink:var(--ui-black); --mute:#666; }
 /* Explicit navigation lands on complete cards; scrolling has no pending queue. */
 .nav-controls{position:fixed;z-index:110;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--bg);padding:3px;white-space:nowrap}
 .nav-controls button{display:grid;place-items:center;width:42px;height:36px;padding:0;transition:opacity 140ms;touch-action:manipulation}
@@ -37,14 +37,14 @@
 .study-plane__face {position:absolute;inset:0;overflow:hidden;border:1px solid #1112;}
 .study-plane__image {width:100%;height:100%;object-fit:cover;}
 .study-mobile-caption,.study-card-info {display:none!important;}
-.focus-meta {position:fixed;z-index:55;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:start;opacity:0;padding:10px 0;background:#fff;color:#111;border-top:1px solid #111;}
+.focus-meta {position:fixed;z-index:55;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:start;opacity:0;padding:10px 0;background:#fff;color:var(--ui-black);border-top:1px solid var(--ui-black);}
 .focus-meta h2 {font-size:20px;line-height:1.15;margin:0 0 5px;font-weight:600;}
 .focus-meta p {font-size:14px;line-height:1.35;margin:0;max-width:48ch;}
 .focus-kind {font-size:12px;text-align:right;color:#555;}
 .focus-logo {font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .focus-open {grid-column:2;text-align:left;justify-self:start;font-size:13px;border:0;background:transparent;padding:3px 0;pointer-events:auto;}
 .focus-open:hover {transform:translateX(3px);}
-.nav-controls {--bg:#fff;--ink:#111;z-index:65;}
+.nav-controls {--bg:#fff;--ink:var(--ui-black);z-index:65;}
 .nav-progress #closeFocus[data-focus="false"] .close-icon {display:none;}
 .nav-progress #closeFocus[data-focus="false"]:after {content:'+';font-size:20px;}
 .focus-meta[aria-hidden="true"] {pointer-events:none;}
@@ -129,11 +129,11 @@ body.gooey-interface .nav-controls.project-pager {
 body.gooey-interface .nav-controls.project-pager > .gooey-surface { display:none!important; }
 body.gooey-interface .nav-controls.project-pager > button {
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  border-radius:50%!important;background:#202020!important;color:#fff!important;opacity:1!important;
+  border-radius:50%!important;background:var(--ui-black)!important;color:#fff!important;opacity:1!important;
 }
-body.gooey-interface .nav-controls.project-pager > button:not(:disabled):hover { background:#414141!important; }
+body.gooey-interface .nav-controls.project-pager > button:not(:disabled):hover { background:var(--ui-black-hover)!important; }
 body.gooey-interface .nav-controls.project-pager > .nav-progress {
-  width:max-content!important;min-width:104px!important;max-width:calc(100vw - 136px);height:44px!important;border-radius:999px;background:#202020;
+  width:max-content!important;min-width:104px!important;max-width:calc(100vw - 136px);height:44px!important;border-radius:999px;background:var(--ui-black);
 }
 body.gooey-interface .nav-controls.project-pager .nav-progress > svg { position:absolute;width:1px;height:1px;overflow:hidden;opacity:0; }
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus {
@@ -144,11 +144,11 @@ body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus {
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus::after { content:none!important; }
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus > svg { display:none!important; }
 .project-nav-label { display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.1;text-transform:uppercase;white-space:nowrap; }
-body.gooey-interface .nav-controls.project-pager button:focus-visible { outline:2px solid #fff!important;outline-offset:-5px!important;box-shadow:0 0 0 2px #202020; }
+body.gooey-interface .nav-controls.project-pager button:focus-visible { outline:2px solid #fff!important;outline-offset:-5px!important;box-shadow:0 0 0 2px var(--ui-black); }
 body.gooey-interface .nav-controls.project-pager button:disabled { cursor:progress; }
 body.gooey-interface .focus-meta,
 body.gooey-interface .focus-meta[data-compact="true"] {
-  display:block;padding:6px 0 0;border:0!important;background:transparent;color:#202020;
+  display:block;padding:6px 0 0;border:0!important;background:transparent;color:var(--ui-black);
 }
 body.gooey-interface .focus-meta :is(.focus-logo,.focus-kind) { display:none; }
 body.gooey-interface .focus-meta h2,
@@ -164,9 +164,9 @@ body.gooey-interface .focus-meta .focus-open.gooey-button {
 }
 body.gooey-interface .focus-meta .focus-open.gooey-button::before { content:none; }
 body.gooey-interface .focus-meta .focus-open svg { display:none; }
-body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid #202020;outline-offset:3px; }
+body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid var(--ui-black);outline-offset:3px; }
 .focus-tags { position:absolute;right:0;bottom:calc(100% + 12px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:6px;max-width:100%;pointer-events:none; }
-.focus-tags__item { box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-height:28px;max-width:100%;padding:5px 11px;border:1px solid #202020;border-radius:999px;background:#fafafa;color:#202020;font-size:12px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase; }
+.focus-tags__item { box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-height:28px;max-width:100%;padding:5px 11px;border:1px solid var(--ui-black);border-radius:999px;background:#fafafa;color:var(--ui-black);font-size:12px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase; }
 @media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
   body.gooey-interface .nav-controls.project-pager { bottom:max(20px,env(safe-area-inset-bottom));gap:10px!important; }
   body.gooey-interface .nav-controls.project-pager > .nav-progress { width:max-content!important;min-width:120px!important; }

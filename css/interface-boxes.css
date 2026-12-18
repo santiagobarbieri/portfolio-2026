@@ -27,7 +27,7 @@
 .study-projects-title { display: flex; align-items: center; }
 .study-page-index[role="tablist"] button, .focus-open, .study-form-actions .study-text-button, .study-contact-submit {
   display: inline-flex; align-items: center; justify-content: space-between;
-  border: 1px solid #111; background: #fff; color: #111; text-align: left;
+  border: 1px solid var(--ui-black); background: #fff; color: var(--ui-black); text-align: left;
 }
 .study-page-index[role="tablist"] button::before { content: none; }
 .study-page-index[role="tablist"] button[aria-selected="true"] { color: #fff; background: var(--ui-ink); }
@@ -35,7 +35,7 @@
 .study-contact-submit:disabled { color: #666; }
 .wildfolk-tags { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
 .wildfolk-tag { display:flex; align-items:center; justify-content:center; flex:0 1 auto; width:max-content; min-width:var(--ui-box-width); height:auto; min-height:var(--ui-box-height); padding:4px 8px; line-height:1.15; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
-.wildfolk-tag + .wildfolk-tag { border-left:1px solid #111; }
+.wildfolk-tag + .wildfolk-tag { border-left:1px solid var(--ui-black); }
 body:not([data-study-page="project"]) .study-heading {
   width: max-content; min-width: var(--ui-box-width); max-width: calc(100vw - 32px); height: auto; min-height: var(--ui-box-height);
   padding: 0 5px; font-size: var(--ui-box-font); align-items: center;
@@ -43,27 +43,27 @@ body:not([data-study-page="project"]) .study-heading {
 /* A project closes from one complete box: mark, label, cross. */
 body[data-study-page="project"] .study-heading {
   top: var(--shell-top); left: var(--shell-edge); width: var(--ui-box-height); height: var(--ui-box-height);
-  min-width: 0; max-width: none; min-height: 0; padding: 0; margin: 0; border: 1px solid #111;
-  background: #111; color: #fff; align-items: center;
+  min-width: 0; max-width: none; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--ui-black);
+  background: var(--ui-black); color: #fff; align-items: center;
 }
 body[data-study-page="project"] .study-heading > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 body[data-study-page="project"] .study-home {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
-  min-width: 0; min-height: 0; padding: 4px; margin: 0; background: #111; color: #fff;
+  min-width: 0; min-height: 0; padding: 4px; margin: 0; background: var(--ui-black); color: #fff;
 }
 body[data-study-page="project"] .study-home .study-mark { width: 17px; height: 17px; }
 body[data-study-page="project"] .study-page-close {
   top: var(--shell-top); left: calc(var(--shell-edge) + var(--ui-box-height)); right: auto;
   width: calc(var(--ui-box-width) - var(--ui-box-height)); max-width: none; height: var(--ui-box-height); min-height: 0;
-  padding: 0 8px; margin: 0; border: 1px solid #111; border-left: 0; background: #111; color: #fff;
+  padding: 0 8px; margin: 0; border: 1px solid var(--ui-black); border-left: 0; background: var(--ui-black); color: #fff;
   font-size: var(--ui-box-font); line-height: 1.15; text-transform: uppercase;
 }
 .wildfolk-piece figcaption { overflow: visible; }
-body[data-study-page="project"] .study-case-image-label { display:table; width:max-content; min-width:var(--ui-box-width); max-width:100%; min-height:var(--ui-box-height); margin:0 0 0 auto; padding:4px 8px; border:1px solid #111; background:#ededed; color:#111; font-size:var(--ui-box-font); line-height:1.15; text-align:right; overflow-wrap:anywhere; }
+body[data-study-page="project"] .study-case-image-label { display:table; width:max-content; min-width:var(--ui-box-width); max-width:100%; min-height:var(--ui-box-height); margin:0 0 0 auto; padding:4px 8px; border:1px solid var(--ui-black); background:#ededed; color:var(--ui-black); font-size:var(--ui-box-font); line-height:1.15; text-align:right; overflow-wrap:anywhere; }
 .study-lightbox > [data-lightbox-close] {
   display: flex; align-items: center; justify-content: space-between; width: var(--ui-box-width);
-  height: var(--ui-box-height); min-height: 0; padding: 0 8px; border: 1px solid #111;
-  font-size: var(--ui-box-font); background: #fff; color: #111;
+  height: var(--ui-box-height); min-height: 0; padding: 0 8px; border: 1px solid var(--ui-black);
+  font-size: var(--ui-box-font); background: #fff; color: var(--ui-black);
 }
 @media(min-width:601px) and (max-width:1200px) {
   body:not([data-study-page="project"]) .study-navigation { width: max-content; max-width: calc(100% - 32px); }

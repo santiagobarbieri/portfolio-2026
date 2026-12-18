@@ -55,7 +55,7 @@
     function rect(node,parent){const a=node.getBoundingClientRect();return {x:a.left-parent.left,y:a.top-parent.top,w:a.width,h:a.height}}
     function addCluster(root,targets,external=false){
       if(clusters.has(root))return;
-      root.classList.add('gooey-cluster');const svg=surface(root),group=svgNode('g',svg,{fill:'#000'});
+      root.classList.add('gooey-cluster');const svg=surface(root),group=svgNode('g',svg,{fill:'var(--ui-black)'});
       const entry={root,targets,svg,group,external,shapes:[],seams:[],observed:new Set()};clusters.set(root,entry);resize.observe(root);
     }
     function drawCluster(entry){
