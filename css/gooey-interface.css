@@ -144,7 +144,7 @@ body.flow-interface .study-menu-panel { display:contents!important; }
   .gooey-button:not(:disabled):not([aria-disabled="true"]):hover::before { inset:-1.3px; }
 }
 /* High-specificity legacy surfaces must not paint another box over the pill. */
-body :is(.study-page-close,.study-transition-close,.about-model-close,.about-model-return,.poster-tools__trigger,.poster-tools__reset,.study-text-button,.study-contact-submit,.focus-open).gooey-button {
+body :is(.study-page-close, .study-transition-close, .poster-tools__trigger, .poster-tools__reset, .study-text-button, .focus-open).gooey-button {
   border:0;
   border-radius:999px;
   background:transparent;
@@ -156,13 +156,12 @@ body :is(.study-page-close,.study-transition-close,.study-menu-toggle).gooey-but
 body .study-menu-close.gooey-button { position:absolute; }
 body .study-lightbox > .gooey-button { position:absolute; }
 body .study-lightbox .study-lightbox-error .gooey-button { position:relative; }
-body :is(.about-model-close,.about-model-return,.poster-tools__trigger,.study-form-actions .study-text-button,.study-contact-submit,.focus-open,.study-submenu button).gooey-button { min-height:var(--gooey-control-height,44px); }
-body :is(.about-model-close,.about-model-return,.study-form-actions .study-text-button,.study-contact-submit,.focus-open).gooey-button { padding:7px 14px; }
+body :is(.poster-tools__trigger, .focus-open, .study-submenu button).gooey-button { min-height:var(--gooey-control-height,44px); }
+body .focus-open.gooey-button { padding:7px 14px; }
 body .focus-open.gooey-button { margin-top:4px; }
 body .poster-tools__trigger.gooey-button .poster-tools__count { color:inherit;opacity:.72; }
 /* A shared SVG owns connected surfaces; native controls keep their hit targets. */
 .gooey-cluster { isolation:isolate; }
-.study-form-actions.gooey-cluster { position:relative; }
 .gooey-cluster > .gooey-surface {
   position:absolute;
   z-index:0;
@@ -182,7 +181,6 @@ body .poster-tools__trigger.gooey-button .poster-tools__count { color:inherit;op
   color:#fff;
 }
 .gooey-cluster .gooey-surface-target::before { content:none; }
-.about-model-toolbar.gooey-cluster > .gooey-surface-target { position:relative;z-index:1; }
 /* Archive categories have an explicit selected mark as well as contrast. */
 .poster-tools__category.gooey-button {
   --gooey-fill:#e7e7e7;
@@ -349,7 +347,6 @@ body .nav-controls.gooey-cluster #closeFocus:disabled { opacity:0; }
 body .study-lightbox > .gooey-button,body .archive-viewer__nav.gooey-button,body[data-study-page="posters"] .study-page > .study-page-close.gooey-button { color:var(--gooey-ink,#fff);background:transparent;border:0; }
 body[data-study-page="project"] .study-heading { border:0;border-radius:999px 0 0 999px;overflow:hidden; }
 body[data-study-page="project"] .study-page-close.gooey-button::before { border-radius:0 999px 999px 0; }
-.about-model-close.gooey-button > span:last-child { rotate:none!important; }
 @media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
  body.gooey-interface[data-mobile-menu="open"] .study-projects .study-projects-title { color:#555; }
  body.gooey-interface[data-mobile-menu="open"] .study-projects button[data-project] { color:var(--ui-black); }

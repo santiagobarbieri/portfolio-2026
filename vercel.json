@@ -139,26 +139,6 @@
       "permanent": false
     },
     {
-      "source": "/about.html",
-      "destination": "/index.html?view=about",
-      "permanent": false
-    },
-    {
-      "source": "/about",
-      "destination": "/index.html?view=about",
-      "permanent": false
-    },
-    {
-      "source": "/contact.html",
-      "destination": "/index.html?view=contact",
-      "permanent": false
-    },
-    {
-      "source": "/contact",
-      "destination": "/index.html?view=contact",
-      "permanent": false
-    },
-    {
       "source": "/posters.html",
       "destination": "/index.html?view=posters",
       "permanent": false

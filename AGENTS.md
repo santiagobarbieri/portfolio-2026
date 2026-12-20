@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Navegación reducida a Proyectos y Archivo · 20 de diciembre de 2026
+
+Santiago pidió borrar por completo About y Contacto. La navegación activa queda Proyectos < Archivo, con Proyectos inicial y ambas pills siempre visibles. Esta decisión sustituye todas las instrucciones históricas sobre About, Contacto, sus contenidos y sus accesos. No recuperar esas vistas ni su formulario.
+
+Se retiran renderizadores, estado/borrador, historial semántico, precargas, estilos, hooks Gooey, alias de rutas y módulos exclusivos. El retrato exclusivo de About también se elimina del sitio. Las consultas antiguas con una vista desconocida vuelven a Proyectos y limpian view/tab; no recrear las secciones para resolver esos enlaces. Conservar seis proyectos, selección de18 piezas, foco, visor, filtros y flujo lateral. Los originales externos y los medios compartidos de proyectos/Archivo permanecen intactos. Publicación automática autorizada vigente.
+
 ## Negro único y Archivo detrás de la navegación · 18 de diciembre de 2026
 
 El negro de la interfaz se define una sola vez en el root de index.html: --ui-black:#1e1c1c. Textos, bordes, pills, pagers, botones, cursores y superficies SVG usan ese token; --ui-ink lo referencia. Los hovers que aclaran el fondo comparten --ui-black-hover, derivado del mismo negro con12% de blanco. JavaScript resuelve interfaceInk desde CSS al iniciar; no sumar otros hex oscuros para controles. Conservar paletas/arte de proyectos, originales, transparencias y grises secundarios.

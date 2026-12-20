@@ -30,7 +30,6 @@
 .study-plane .study-plane__face svg{pointer-events:none}
 .project-hover{position:absolute;right:0;top:100%;margin-top:9px;padding:3px 7px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.15;white-space:nowrap;text-align:right;pointer-events:none;opacity:0;will-change:transform,opacity}
 
-
 .study-scene { perspective:none!important; transform:none!important; }
 .study-camera { left:50%!important;top:50%!important;transform:none!important;transform-style:flat!important; }
 .study-plane {position:absolute;left:0;top:0;transform-origin:center;pointer-events:auto;will-change:transform;backface-visibility:hidden;}
@@ -74,33 +73,21 @@ body[data-section-loading]:not([data-section-underlay]) .study-stage { display:n
   vector-effect:non-scaling-stroke;
   stroke-width:1;
 }
-.nav-controls button > svg,
-.study-case-navigation button > svg,
-.study-about-selector button > svg,
-.nav-controls #closeFocus::after {
+.nav-controls button > svg, .study-case-navigation button > svg, .nav-controls #closeFocus::after {
   transition:translate 180ms var(--ui-ease);
 }
 @media(hover:hover) and (pointer:fine){
-  .nav-controls > button:first-child:not(:disabled):hover > svg,
-  .study-case-navigation button:first-child:not(:disabled):hover > svg,
-  .study-about-selector button:first-child:not(:disabled):hover > svg {translate:-3px 0;}
-  .nav-controls > button:last-child:not(:disabled):hover > svg,
-  .study-case-navigation button:last-child:not(:disabled):hover > svg,
-  .study-about-selector button:last-child:not(:disabled):hover > svg {translate:3px 0;}
+  .nav-controls > button:first-child:not(:disabled):hover > svg, .study-case-navigation button:first-child:not(:disabled):hover > svg {translate:-3px 0;}
+  .nav-controls > button:last-child:not(:disabled):hover > svg, .study-case-navigation button:last-child:not(:disabled):hover > svg {translate:3px 0;}
   .nav-controls #closeFocus:not(:disabled):hover > svg,
   .nav-controls #closeFocus:not(:disabled):hover::after {translate:0 -2px;}
 }
-.nav-controls > button:first-child:focus-visible > svg,
-.study-case-navigation button:first-child:focus-visible > svg,
-.study-about-selector button:first-child:focus-visible > svg {translate:-3px 0;}
-.nav-controls > button:last-child:focus-visible > svg,
-.study-case-navigation button:last-child:focus-visible > svg,
-.study-about-selector button:last-child:focus-visible > svg {translate:3px 0;}
+.nav-controls > button:first-child:focus-visible > svg, .study-case-navigation button:first-child:focus-visible > svg {translate:-3px 0;}
+.nav-controls > button:last-child:focus-visible > svg, .study-case-navigation button:last-child:focus-visible > svg {translate:3px 0;}
 .nav-controls #closeFocus:focus-visible > svg,
 .nav-controls #closeFocus:focus-visible::after {translate:0 -2px;}
 @media(prefers-reduced-motion:reduce){
-  .nav-controls button > svg,.study-case-navigation button > svg,
-  .study-about-selector button > svg,.nav-controls #closeFocus::after {transition:none;translate:none!important;}
+  .nav-controls button > svg, .study-case-navigation button > svg, .nav-controls #closeFocus::after {transition:none;translate:none!important;}
 }
 
 /* Entrance animation must release opacity back to the focus controller. */

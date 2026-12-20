@@ -7,7 +7,6 @@
 .study-plane__image { transition: opacity 260ms ease; }
 .study-plane__face.has-preview .study-plane__preview { opacity: 1; }
 .study-plane__face.has-preview .study-plane__image { opacity: 0; }
-.study-about-contact { display: inline-block; margin-top: 40px; }
 .study-archive-intro { max-width: 720px; margin: 4vh 0 40px; }
 .study-archive-intro h2 { font-size: clamp(46px,5vw,76px); margin: 0 0 18px; }
 .study-archive-intro p { max-width: 470px; font-size: 16px; line-height: 1.55; margin: 0; color: #555; }
@@ -25,15 +24,6 @@
 .study-archive-empty { padding: 50px 0; font-size: 16px; }
 .study-archive-more { display: block; margin: 30px auto 0; }
 .study-archive-end { width: 100%; min-height: 80px; display: grid; place-items: center; color: #666; font-size: 12px; }
-.study-contact-review { margin: 0; display: grid; gap: 20px; }
-.study-contact-review div { min-width: 0; }
-.study-contact-review dt { color: #666; font-size: 12px; margin-bottom: 5px; }
-.study-contact-review dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.5; }
-.study-contact-status { margin-top: 22px; font-size: 14px; line-height: 1.5; }
-.study-contact-status:empty { display: none; }
-.study-contact-submit { display: inline-block; margin-top: 25px; font-size: 14px; }
-.study-contact-submit:disabled { color: #777; cursor: default; }
-.study-contact-error { color: var(--ui-ink); font-weight: 600; }
 @media (min-width: 901px) and (max-width: 1100px) {
   .study-projects { width: 180px; }
   .study-archive-tools { top: 155px; }
@@ -41,9 +31,5 @@
 @media (prefers-reduced-motion: reduce) {
   .study-project-meta, .study-plane__image, .study-plane__preview { transition: none !important; }
 }
-
-.study-contact-loader { display: inline-block; vertical-align: middle; width: 14px; height: 14px; margin-right: 10px; background: currentColor; }
-.study-contact-submit + .study-contact-submit { margin-left: 25px; }
-.study-contact-summary { width: 100%; min-height: 220px; }
 
 .is-editorial .study-archive-piece figcaption > span:first-child { min-width: 0; overflow-wrap: anywhere; }

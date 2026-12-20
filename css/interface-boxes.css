@@ -6,9 +6,7 @@
   --shell-index-width: var(--ui-box-width);
   --shell-row-height: var(--ui-box-height);
 }
-.study-nav-trigger, .study-submenu button, .study-projects-title, .study-projects button,
-.focus-open, .study-page-index[role="tablist"] button, .study-form-actions .study-text-button,
-.study-contact-submit, .wildfolk-tag {
+.study-nav-trigger, .study-submenu button, .study-projects-title, .study-projects button, .focus-open, .study-page-index[role="tablist"] button, .wildfolk-tag {
   box-sizing: border-box;
   width: max-content;
   min-width: var(--ui-box-width);
@@ -25,14 +23,13 @@
 .study-projects-title, .study-projects button { width: 100%; }
 .study-projects button > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }
 .study-projects-title { display: flex; align-items: center; }
-.study-page-index[role="tablist"] button, .focus-open, .study-form-actions .study-text-button, .study-contact-submit {
+.study-page-index[role="tablist"] button, .focus-open {
   display: inline-flex; align-items: center; justify-content: space-between;
   border: 1px solid var(--ui-black); background: #fff; color: var(--ui-black); text-align: left;
 }
 .study-page-index[role="tablist"] button::before { content: none; }
 .study-page-index[role="tablist"] button[aria-selected="true"] { color: #fff; background: var(--ui-ink); }
 .focus-open { margin-top: 4px; }
-.study-contact-submit:disabled { color: #666; }
 .wildfolk-tags { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
 .wildfolk-tag { display:flex; align-items:center; justify-content:center; flex:0 1 auto; width:max-content; min-width:var(--ui-box-width); height:auto; min-height:var(--ui-box-height); padding:4px 8px; line-height:1.15; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
 .wildfolk-tag + .wildfolk-tag { border-left:1px solid var(--ui-black); }
@@ -70,8 +67,6 @@ body[data-study-page="project"] .study-case-image-label { display:table; width:m
 }
 @media(min-width:601px) and (max-width:900px) and (hover:hover) and (pointer:fine) {
   body:not([data-study-page="project"]) .study-navigation { display: grid; grid-template-columns: repeat(3,var(--ui-box-width)); gap: 6px; }
-  body[data-study-page="about"] .study-page { top: calc(var(--shell-top) + var(--ui-box-height) * 3 + 44px); }
-  body[data-study-page="contact"] .study-page { top: calc(var(--shell-top) + var(--ui-box-height) * 3 + 44px); }
 }
 @media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {
   :root { --ui-box-width: 164px; --ui-box-height: 30px; --ui-box-font: 12px; }

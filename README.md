@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## Proyectos y Archivo · 20 de diciembre de 2026
+
+Eliminados About y Contacto: contenido, navegación, formulario, rutas y código específico. La web queda centrada en Proyectos y Archivo. Los enlaces antiguos por query vuelven a Proyectos; se conservan los seis casos, las18 piezas curadas y sus interacciones.
+
+Revisados escritorio y móvil (320,390 y1440px), foco, visor, historial y regreso al stack. Esta decisión reemplaza las referencias históricas a las secciones retiradas en las entradas siguientes.
+
 ## Paleta unificada y Archivo continuo · 18 de diciembre de 2026
 
 La interfaz comparte el negro #1E1C1C mediante --ui-black; controles SVG, botones, textos y bordes usan el mismo valor. El Archivo ocupa toda la altura y sus pósters pasan detrás de las pills, sin un recorte blanco bajo la navegación. El margen de entrada se desplaza junto al contenido.

@@ -26,7 +26,7 @@
     const tabs=[...nav.querySelectorAll('.study-nav-trigger')].map(el=>{
       const label=document.createElement('span');
       label.className='gooey-tab-label';
-      label.textContent=el.dataset.view==='about'?'About':el.textContent.trim();
+      label.textContent=el.textContent.trim();
       el.replaceChildren(label);
       el.dataset.gooeyTrigger='';
       return {el,group:el.closest('.study-nav-group'),kind:el.dataset.view};
@@ -81,13 +81,13 @@
       });
       return moving;
     }
-    const genericSelector='.study-submenu button,.focus-open,.study-form-actions button,.study-contact-submit,.study-about-contact,.about-model-close,.about-model-return,.about-model-contact,.study-page > .study-page-close,.study-transition-close,.study-case-end button,.case-end a,.case-end button,.study-lightbox > [data-lightbox-close],.study-lightbox-error .study-text-button,.archive-viewer__nav,.poster-tools__trigger,.poster-tools__category,.poster-tools__reset,.study-section-loader__actions button';
+    const genericSelector='.study-submenu button,.focus-open,.study-page > .study-page-close,.study-transition-close,.study-case-end button,.case-end a,.case-end button,.study-lightbox > [data-lightbox-close],.study-lightbox-error .study-text-button,.archive-viewer__nav,.poster-tools__trigger,.poster-tools__category,.poster-tools__reset,.study-section-loader__actions button';
     const copies='.study-section-loader__snapshot,.archive-entry-snapshot,.archive-exit-snapshot';
     function discover(){
       document.querySelectorAll(genericSelector).forEach(node=>{if(!node.closest(copies)&&!node.classList.contains('gooey-button'))node.classList.add('gooey-button')});
-      document.querySelectorAll('.about-model-toolbar,.study-form-actions,.study-submenu').forEach(root=>{
+      document.querySelectorAll('.study-submenu').forEach(root=>{
         if(root.closest(copies))return;
-        addCluster(root,()=>root.classList.contains('study-submenu')?[...root.querySelectorAll(':scope > li > button')]:[...root.children].filter(node=>node.matches('.about-model-signature,button')));
+        addCluster(root,()=>[...root.querySelectorAll(':scope > li > button')]);
       });
       for(const [root,entry]of clusters)if(!root.isConnected){resize.unobserve(root);entry.observed.forEach(node=>resize.unobserve(node));entry.svg.remove();clusters.delete(root)}
     }

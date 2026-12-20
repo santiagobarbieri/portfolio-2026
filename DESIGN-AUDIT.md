@@ -4,6 +4,12 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Eliminación de About y Contacto · 20 de diciembre de 2026
+
+Base: `15aa1d7`. Solicitud explícita: borrar ambas secciones por completo. Quedan dos destinos persistentes, Proyectos y Archivo. Se retiran renderizadores, contenido/formulario, email público, borrador, estado/historial específico, precargas, hooks Gooey, CSS inline/externo, módulos exclusivos, retrato y cuatro alias de rutas. No se modifican los catálogos ni los medios compartidos. Las query antiguas de vistas retiradas se normalizan a Proyectos sin recuperar su contenido.
+
+**Verificación:**48 estados integrados en Chrome a1440,390 y320px: dos tabs, selección y objetivos clickeables; URLs antiguas; Archivo, visor/cierre, scroll e historial Atrás/Adelante; foco; los seis casos en los tres anchos y regreso al stack. Sin excepciones JS, recursos faltantes, overflow ni capas residuales. Capturas desktop/móvil revisadas. Evidencia temporal: `/private/tmp/portfolio-remove-sections-qa/`. Diez estados adicionales en390/1440px, con y sin movimiento reducido, confirman cambios rápidos Archivo→Proyectos→Archivo y regreso sin residuos. Evidencia: `/private/tmp/portfolio-remove-sections-motion-qa/results.json`. Build y sintaxis JS correctos;420 referencias locales válidas y ningún archivo exclusivo retirado en dist. Catálogos de proyectos, piezas y selección cotejados sin cambios contra HEAD. Las entradas anteriores sobre las vistas retiradas son históricas.
+
 ## Negro único y recorte superior del Archivo · 18 de diciembre de 2026
 
 Base: `5c56d30`. La captura aportada identifica el problema del Archivo: su viewport empezaba104px debajo del borde superior en escritorio y184px en móvil, cortando todas las columnas en una misma línea. Se sustituye ese inset por top:0 y el espacio inicial pasa al padding desplazable. También se elimina la máscara superior móvil. El contenido puede pintar detrás de las pills durante scroll manual y autoavance.

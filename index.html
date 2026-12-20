@@ -128,26 +128,8 @@
     .study-page-index button:is(:hover,:focus-visible) { transform: translateX(4px); }
     .study-page-index [aria-selected=true] { color: var(--ui-ink); }
     .study-page-index [aria-selected=true]::before { content: "◇"; position: absolute; left: -11px; }
-    .study-about-testament { display: grid; grid-template-columns: .7fr 1fr 1fr; gap: 32px; align-items: start; }
-    .study-about-testament > h2 { align-self: center; }
-    .study-about-text { margin: 0; font-size: 14px; line-height: 1.45; }
-    .study-about-text p { margin: 0 0 20px; }
-    .study-portrait-pending { display: grid; place-items: center; width: 100%; aspect-ratio: 482/562; color: #777; background: #f4f4f4; font-size: 12px; }
-    .study-credentials { display: grid; gap: 28px; padding-top: 15vh; }
-    .study-credential { display: grid; grid-template-columns: 1.35fr 1fr .7fr; gap: 24px; align-items: baseline; }
-    .study-credential h2 { margin: 0; font-size: clamp(26px, 3vw, 44px); font-weight: 300; letter-spacing: -.045em; }
-    .study-credential p { margin: 0; font-size: 15px; }
-    .study-contact { max-width: 620px; margin: 4vh auto 0; }
-    .study-contact fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 20px; }
-    .study-contact legend { font-size: 32px; font-weight: 300; margin: 0 0 24px; }
-    .study-field { display: grid; gap: 7px; font-size: 12px; }
-    .study-field input, .study-field select, .study-field textarea { width: 100%; min-width: 0; font: 300 18px/1.35 "Albert Sans", Arial, sans-serif; border: 0; border-bottom: 1px solid #bbb; padding: 8px 0; color: var(--ui-black); background: transparent; border-radius: 0; }
-    .study-field textarea { resize: vertical; min-height: 90px; max-height: 220px; }
-    .study-form-actions { display: flex; gap: 24px; justify-content: flex-end; margin-top: 28px; }
     .study-text-button { font-size: 12px; text-transform: uppercase; transition: transform 160ms var(--ui-ease); }
     .study-text-button:is(:hover,:focus-visible) { transform: translateX(3px); }
-    .study-form-progress { margin: 0 0 24px; font-size: 12px; color: #666; }
-    .study-contact-summary { font-size: 16px; line-height: 1.55; white-space: pre-wrap; }
     .study-archive-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px 20px; }
     .study-archive-piece { margin: 0; min-width: 0; }
     .study-archive-piece button { display: block; width: 100%; transition: transform 180ms var(--ui-ease); }
@@ -175,8 +157,8 @@
     .study-lightbox::backdrop { background: #ffffffed; }
     .study-lightbox img { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); object-fit: contain; }.study-lightbox > .study-logo-loader { position: absolute; left: calc(50% - 16px); top: calc(50% - 16px); }
     .study-lightbox button { position: absolute; top: 20px; right: 24px; font-size: 14px; }
-    @media (max-width: 1100px) { .study-page { padding-left: 210px; padding-right: 32px; }.study-about-testament { grid-template-columns: 1fr 1fr; }.study-about-testament > h2 { grid-column: 1/-1; }.study-credential { grid-template-columns: 1fr; gap: 8px; }.study-case-hero { gap: 32px; } }
-    @media (max-width: 760px) { .study-page { inset: 140px 0 70px; padding: 30px 20px; }.study-page-index { position: static; display: flex; width: auto; gap: 22px; margin-bottom: 36px; }.study-about-testament { grid-template-columns: 1fr; }.study-portrait-pending { max-height: 320px; }.study-archive-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.study-case-hero { grid-template-columns: 1fr; }.study-case-flow { gap: 42px 20px; }.study-card-info { width: 170px; }.study-page-close { top: 110px; }.study-page-title { font-size: 32px; } }
+    @media (max-width: 1100px) { .study-page { padding-left: 210px; padding-right: 32px; }.study-case-hero { gap: 32px; } }
+    @media (max-width: 760px) { .study-page { inset: 140px 0 70px; padding: 30px 20px; }.study-page-index { position: static; display: flex; width: auto; gap: 22px; margin-bottom: 36px; }.study-archive-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.study-case-hero { grid-template-columns: 1fr; }.study-case-flow { gap: 42px 20px; }.study-card-info { width: 170px; }.study-page-close { top: 110px; }.study-page-title { font-size: 32px; } }
     @media (prefers-reduced-motion: reduce) { .study-submenu > li, .study-notice, .study-chrome-enter { animation: none !important; }.study-card-info, .study-card-info__open { transition: none !important; } }
       /* Client cases keep their header outside the clipped reading area. */
     body[data-study-page="project"] { background: #fff; }
@@ -302,13 +284,11 @@
       .study-case-end { padding-bottom: 72px; }
     }
 
-
     .study-loader__message { display: grid; justify-items: center; gap: 18px; max-width: 330px; padding: 24px; font-size: 14px; text-align: center; }
     .study-loader__message p { margin: 0; }
     .study-loader__message button { min-height: 40px; padding: 4px 12px; font-size: 12px; text-transform: uppercase; }
     .study-notice.is-loading { display: flex; align-items: center; gap: 12px; z-index: 115; bottom: 24px; color: var(--ui-black); }
     .study-notice.is-loading .study-logo-loader { --logo-size: 20px; flex: 0 0 20px; width: 20px; height: 20px; }
-    .study-logo-loader.study-contact-loader { --logo-size: 16px; width: 16px; height: 16px; background: transparent; }
     .study-notice.is-loading button { padding: 8px 0 8px 8px; }
     .study-case-images button, .study-archive-piece button { position: relative; }
     .study-case-images img[data-media-state="loading"],
@@ -321,31 +301,11 @@
     .study-lightbox-error p { margin: 0; }
     .study-lightbox-error button { position: static; min-height: 40px; padding: 8px; font-size: 12px; }
     body[data-project-transition="close"] .study-case-navigation { visibility: hidden; }
-
-    body[data-study-page="about"] .study-page { padding-top: 42px; padding-bottom: 42px; }
-    .study-about-testament { grid-template-columns: minmax(0,.8fr) minmax(0,1fr) minmax(0,1.05fr); gap: clamp(24px,3vw,44px); align-items: start; }
-    .study-about-testament > h2 { align-self: center; margin: 0; font-size: clamp(32px,3.2vw,46px); }
-    .study-about-text { font-size: 16px; line-height: 1.55; }
-    .study-about-text p { margin: 0 0 20px; }
-    .study-about-text .study-page-note { font-size: 12px; line-height: 1.5; }
-    .study-portrait-pending { max-height: 420px; color: #666; }
     .study-page-index[role="tablist"] { gap: 4px; }
     .study-page-index[role="tablist"] button { min-height: 28px; font-size: 13px; line-height: 1.4; }
     .study-page-index [aria-selected="true"] { color: var(--ui-ink); }
-    .study-about-panel { min-width: 0; }
-    .study-credentials { padding-top: clamp(40px,10vh,100px); gap: 36px; }
-    .study-credential { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr); gap: 24px; }
-    .study-credential h2 { font-size: clamp(26px,2.7vw,40px); }
     @media (min-width: 1001px) and (max-width: 1200px) {
       body:not([data-study-page="project"]) .study-navigation { left: auto; right: 24px; transform: none; }
-    }
-    @media (min-width: 901px) and (max-width: 1200px) {
-      .study-about-testament { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 24px; }
-      .study-about-testament > h2 { grid-column: 1; grid-row: 1; align-self: start; max-width: 15ch; }
-      .study-about-text { grid-column: 1; grid-row: 2; font-size: 15px; line-height: 1.45; }
-      .study-portrait-pending { grid-column: 2; grid-row: 1 / span 2; }
-      .study-credential { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 10px 24px; }
-      .study-credential > p:last-child { grid-column: 2; font-size: 13px; color: #666; margin: 0; }
     }
     .study-case-hero__cover.is-logo { width: min(56vw,640px); height: auto; max-height: min(40svh,380px); aspect-ratio: auto; }
     body[data-project-transition]:not([data-project-transition="content"]):not([data-project-transition="close"]):not([data-project-transition="close-reveal"]) .study-heading { visibility: hidden; }
@@ -362,7 +322,6 @@
   <link rel="stylesheet" href="./css/interface-boxes.css">
   <link rel="stylesheet" href="./css/wildfolk-case.css">
   <link rel="stylesheet" href="./css/poster-wall.css">
-  <link rel="stylesheet" href="./css/about-journey.css">
   <link rel="stylesheet" href="./css/gooey-interface.css">
 </head>
 <body class="study-loading">
@@ -373,9 +332,7 @@
   </h1>
   <button class="study-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="study-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <nav class="study-navigation" aria-label="Navegación principal">
-    <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about" aria-label="About">About</button></div>
     <div class="study-nav-group study-nav-group--projects is-page-active"><button class="study-nav-trigger" type="button" data-view="projects" aria-current="page">Proyectos</button></div>
-    <div class="study-nav-group study-nav-group--contact"><button class="study-nav-trigger" type="button" data-view="contact">Contacto</button></div>
     <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters">Archivo</button></div>
   </nav>
   <div class="study-menu-panel" id="study-menu-panel">
@@ -430,7 +387,7 @@
   <noscript>
   <style>body{height:auto;overflow:auto}body > :not(noscript){display:none!important}</style>
   <main class="study-static-portfolio">
-    <header><h1>Santiago Barbieri</h1><p>Identidad visual, dirección creativa, diseño gráfico, fotografía y desarrollo web.</p><a href="mailto:sabarbieri2018@gmail.com">Hablemos de tu proyecto ↗</a></header>
+    <header><h1>Santiago Barbieri</h1><p>Identidad visual, dirección creativa, diseño gráfico, fotografía y desarrollo web.</p></header>
     <section class="study-static-grid" aria-label="Proyectos seleccionados">
       <article><a href="./assets/images/project-covers/apolo-studios.webp" aria-label="Ver portada de Apolo Studios"><img src="./assets/images/project-covers/apolo-studios.webp" alt="Apolo Studios: gráfica de prenda en una escena urbana" width="1600" height="1072" loading="lazy"><h2>Apolo Studios</h2></a><p>Identidad, gráficas de prendas y dirección creativa para Apolo Studios, Buenos Aires.</p></article>
       <article><a href="./assets/images/project-covers/orfeo.webp" aria-label="Ver portada de Orfeo"><img src="./assets/images/project-covers/orfeo.webp" alt="Orfeo: campaña de la colección En la Esquina" width="1600" height="1072" loading="lazy"><h2>Orfeo</h2></a><p>Dirección creativa, audiovisual y web para la colección En la Esquina de ORFEO.</p></article>
@@ -448,7 +405,6 @@
 
 <script src="./assets/scripts/focus-loop.js"></script>
 <script src="./assets/scripts/poster-wall.js"></script>
-<script src="./assets/scripts/about-journey.js"></script>
 <script src="./assets/scripts/gooey-interface.js"></script>
   <script>
     (() => {
@@ -491,10 +447,7 @@
       const lightbox = document.querySelector('.study-lightbox');
       lightbox.querySelector('[data-lightbox-close]').setAttribute('aria-label','Cerrar imagen');
       const loadedCovers = new Map(), loadedOpeningArt = new Map();
-      let addressReady = false, handlingHistory = false, activeAboutTab = 'opening', mobileMenuOpen = false;
-      let aboutJourneyAPI = null, aboutEntryId = null, aboutEntrySequence = 0;
-      let aboutHistoryTimer = 0, aboutHistoryLastWrite = -Infinity;
-      const aboutHistoryEntries = new Map();
+      let addressReady = false, handlingHistory = false, mobileMenuOpen = false;
       // Widen the support; the original 4:5 cover stays centered at its native ratio.
       const coverWidth = config.size * .80, coverHeight = config.size * .60;
       let enteredAt = Infinity, infoSequence = null, pageName = '', lastFocus = null, openingToken = 0, pageVideoObserver = null;
@@ -1231,10 +1184,6 @@
       let activeSectionLoad = null;
       let sectionLoadSequence = 0;
 
-      function sectionSurface(kind) {
-        return kind === 'about' ? '#ededed' : '#ffffff';
-      }
-
       function sectionLoadInk(surface) {
         const match = /^#([0-9a-f]{6})$/i.exec(surface);
         if (!match) return interfaceInk;
@@ -1244,21 +1193,18 @@
         return lightness > .179 ? interfaceInk : '#fff';
       }
 
-      let snapshotSequence = 0;
       // Freeze only properties that affect geometry or paint. Browser defaults,
       // animation controls and hundreds of unrelated computed properties do not
       // belong to the transition copy.
       const snapshotProperties = `display position top right bottom left z-index box-sizing width height min-width min-height max-width max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left border-top border-right border-bottom border-left border-radius outline outline-offset background color box-shadow text-shadow opacity visibility overflow overflow-x overflow-y overflow-clip-margin scrollbar-gutter scrollbar-width clip clip-path isolation contain content-visibility transform transform-origin transform-style perspective perspective-origin backface-visibility translate rotate scale filter backdrop-filter mix-blend-mode object-fit object-position font font-family font-size font-weight font-style font-stretch font-variation-settings font-feature-settings font-kerning line-height letter-spacing word-spacing text-align text-align-last text-transform text-indent text-decoration white-space text-overflow overflow-wrap word-break writing-mode direction vertical-align list-style flex flex-direction flex-wrap flex-basis flex-grow flex-shrink order align-items align-content align-self justify-content justify-items justify-self grid-template-columns grid-template-rows grid-auto-columns grid-auto-rows grid-auto-flow grid-column grid-row column-gap row-gap columns column-count column-width column-fill column-rule fill fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset paint-order vector-effect`.split(' ');
-      const snapshotPrunable = '.poster-piece,.about-model-scene,.about-model-project,.about-model-piece,.about-model-gallery-group,.about-model-discipline-item,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section';
+      const snapshotPrunable = '.poster-piece,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section';
       function snapshotSectionSource() {
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
         const sources = [...document.querySelectorAll('.study-stage,.study-projects,.study-colophon,.study-home-guide,.study-mobile-caption,.nav-controls,.focus-meta,.study-case-navigation,.study-page')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
-        const selected = new Set(sources), maskIds = new Map();
-        const maskPrefix = `space-copy-${++snapshotSequence}-`;
-        sources.forEach(source => source.querySelectorAll('.about-model-defs [id]').forEach(node => maskIds.set(node.id, maskPrefix + node.id)));
+        const selected = new Set(sources);
         const freeze = (source, deep = false) => {
           const copy = source.cloneNode(false);
           deep ||= selected.has(source) && !source.matches('.study-stage');
@@ -1269,7 +1215,6 @@
             for(const property of snapshotProperties){
               let value=style.getPropertyValue(property);
               if(!value)continue;
-              if(property==='clip-path')maskIds.forEach((id,original)=>{if(value.includes('#'+original))value=`url("#${id}")`});
               values.push(`${property}:${value}!important`);
             }
             copy.style.cssText=values.join(';');
@@ -1282,7 +1227,6 @@
             }
           }
           copy.removeAttribute('id');
-          if(maskIds.has(source.id))copy.id=maskIds.get(source.id);
           copy.removeAttribute('data-logo-runner');copy.removeAttribute('data-logo-loader');copy.removeAttribute('autofocus');
           copy.style.setProperty('animation','none','important');copy.style.setProperty('transition','none','important');
           if(!prune)for(const child of source.childNodes)copy.append(child.nodeType===1?freeze(child,deep):child.cloneNode(true));
@@ -1305,13 +1249,12 @@
       function beginSectionLoad(options = {}) {
         cancelSectionLoad(activeSectionLoad, 'superseded');
         const flowing = options.effect === 'section-flow';
-        const aboutSpace = flowing;
-        const snapshot = aboutSpace ? snapshotSectionSource() : null;
-        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = aboutSpace ? 0 : requestedRunner ? 1000 : 0 } = options;
-        const runner = aboutSpace ? false : requestedRunner;
+        const snapshot = flowing ? snapshotSectionSource() : null;
+        const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = flowing ? 0 : requestedRunner ? 1000 : 0 } = options;
+        const runner = flowing ? false : requestedRunner;
         const controller = new AbortController();
         const node = el('div', 'study-section-loader');
-        node.style.setProperty('--section-load-surface', aboutSpace && key === 'about' ? '#ededed' : surface);
+        node.style.setProperty('--section-load-surface', surface);
         node.style.setProperty('--section-load-ink', surface);
         node.style.setProperty('--section-load-rest-ink', sectionLoadInk(surface));
         node.style.setProperty('--section-load-base', live && !preference.matches ? 'transparent' : '#fff');
@@ -1359,7 +1302,7 @@
           return (progress - ramp / 2) / travel;
         };
         const placeRunner = progress => {
-          if (aboutSpace) { state.wash.style.transform = 'none'; return; }
+          if (flowing) { state.wash.style.transform = 'none'; return; }
           const distance = runnerPosition(progress);
           const x = returning ? innerWidth + 24 - distance * (innerWidth + 48) : -24 + distance * (innerWidth + 48);
           const edge = Math.max(0, Math.min(1, x / innerWidth));
@@ -1441,7 +1384,7 @@
         actions.querySelector('button')?.focus({ preventScroll: true });
       }
 
-      const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.about-model-portrait,.about-model-copy > *,.about-model-story-image,.about-model-story-line,.about-model-discipline-item,.about-model-project,.about-model-piece,.study-contact > p,.study-contact [data-form-step] > *,.case-cover,.case-piece,.case-description';
+      const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.case-cover,.case-piece,.case-description';
       const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
       function beginFlowResponse(state) {
         if(!state.snapshot||preference.matches||state.viewportChanged||!state.current())return;
@@ -1473,7 +1416,7 @@
         state.response=null;
       }
 
-      // Four rooms on one horizontal axis. Only their visible contents travel;
+      // Projects and Archive share one horizontal axis. Only their visible contents travel;
       // the native header remains interactive above this stationary canvas.
       async function playSectionFlow(state) {
         if (!state.snapshot || preference.matches || state.viewportChanged) return state.current();
@@ -1487,13 +1430,6 @@
         const selectors = [
           '.study-plane','.focus-meta','.nav-controls',
           '.poster-piece','.poster-tools','.poster-wall__empty',
-          '.study-contact > p','.study-contact [data-form-step] > *','.study-form-actions',
-          '.about-model-portrait','.about-model-copy > *','.about-model-scroll-hint',
-          '.about-model-scene-heading','.about-model-story-image','.about-model-story-line',
-          '.about-model-statement-inner > *','.about-model-discipline-item','.about-model-project',
-          '.about-model-gallery-copy','.about-model-piece','.about-model-tastes-heading',
-          '.about-model-credential-intro > *','.about-model-row','.about-model-ending-copy > *',
-          '.about-model-progress','.about-model-navigation',
           '.case-cover','.case-top-tags','.case-piece','.case-palette__chip','.case-type-sheet','.case-description',
           '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-case-navigation'
         ].join(',');
@@ -1523,16 +1459,6 @@
               intersect({top:bounds.top+length(edges[0],bounds.height),right:bounds.right-length(edges[1],bounds.width),bottom:bounds.bottom-length(edges[2],bounds.height),left:bounds.left+length(edges[3],bounds.width)});
             }
           }
-          // Sticky About scenes and gallery groups cover their predecessors.
-          // Preserve that painted portion when their shared backgrounds disappear.
-          if(!node.closest('.about-journey--linear'))for(const layer of [node.closest('.about-model-scene'),node.closest('.about-model-gallery-group')]){
-            if(!layer)continue;
-            for(let next=layer.nextElementSibling;next;next=next.nextElementSibling){
-              if(!next.matches('.about-model-scene,.about-model-gallery-group'))continue;
-              const style=readGeometry(next),box=style.bounds;
-              if(style.visibility!=='hidden'&&Number(style.opacity)>.99&&box.left<=clip.left&&box.right>=clip.right)clip.bottom=Math.min(clip.bottom,box.top);
-            }
-          }
           return clip.right>clip.left+.5&&clip.bottom>clip.top+.5?{rect,clip,baseline}:null;
         };
         const measureScreen = screen => {
@@ -1554,10 +1480,9 @@
           const fields=new Set();
           for(const {node} of measured)for(let parent=node.parentElement;parent&&parent!==screen;parent=parent.parentElement)if(!candidates.includes(parent))fields.add(parent);
           fields.forEach(node=>node.style.setProperty('background','transparent','important'));
-          screen.querySelectorAll('.study-page,.about-journey,.about-model-stage,.about-model-scene,.about-model-gallery-group,.about-model-project,.about-model-caption,.case-presentation,.case-sequence,.case-exhibit,.case-asset-grid,.case-summary,.case-feature,.case-backdrop,.case-palette').forEach(node=>node.style.setProperty('background','transparent','important'));
-          screen.querySelectorAll('[data-page-content],.about-model-stage,.about-model-scene,.about-model-discipline-window,.about-model-work-window,.about-model-gallery,.about-model-gallery-group').forEach(node=>{
+          screen.querySelectorAll('.study-page,.case-presentation,.case-sequence,.case-exhibit,.case-asset-grid,.case-summary,.case-feature,.case-backdrop,.case-palette').forEach(node=>node.style.setProperty('background','transparent','important'));
+          screen.querySelectorAll('[data-page-content]').forEach(node=>{
             node.style.setProperty('overflow','visible','important');
-            if(node.matches('.about-model-discipline-window'))node.style.setProperty('clip-path','none','important');
           });
           return measured.filter(item=>item.visible).sort((a,b)=>a.visible.rect.top-b.visible.rect.top||a.visible.rect.left-b.visible.rect.left);
         };
@@ -1603,8 +1528,7 @@
       const warmSectionImages=new Map();
       function warmSectionMedia(kind,priority='high') {
         if(priority==='low'&&navigator.connection?.saveData)return;
-        const sources=kind==='about'?['./assets/images/about/santiago-barbieri.webp']
-          :kind==='posters'?archiveItems.filter(item=>archiveSelection.has(item.posterNumber)).slice(0,4).map(item=>(item.thumbnail||item.preview||item).src):[];
+        const sources=kind==='posters'?archiveItems.filter(item=>archiveSelection.has(item.posterNumber)).slice(0,4).map(item=>(item.thumbnail||item.preview||item).src):[];
         for(const src of sources){
           if(!src||warmSectionImages.has(src))continue;
           const image=new Image();image.decoding='async';image.fetchPriority=priority;
@@ -1615,7 +1539,7 @@
       }
 
       let flowIntent = null, flowTask = null;
-      const sectionOrder = { about:0, projects:1, contact:2, posters:3 };
+      const sectionOrder = { projects:0, posters:1 };
       const sectionLocations = new Map();
       function navigateSection(requested, options = {}) {
         if(!options.history)beginManualNavigation();
@@ -1626,7 +1550,7 @@
         }
         if(document.body.hasAttribute('data-loop-arriving')){focusLoop?.cancelEntrance();delete document.body.dataset.loopArriving;rememberHomeEntrance();}
         if(lightbox.open)closeLightboxImmediately();
-        const kind = ['about','contact','posters'].includes(requested) ? requested : 'projects';
+        const kind = requested === 'posters' ? 'posters' : 'projects';
         document.body.dataset.sectionNavigating='';warmSectionMedia(kind);activeMenu(kind);
         flowIntent = {kind,options};
         if(flowTask){
@@ -1637,10 +1561,9 @@
           await nextPaint();
           while(flowIntent){
             const intent=flowIntent;flowIntent=null;
-            const from=['about','contact','posters'].includes(pageName)?pageName:'projects';
+            const from=pageName==='posters'?'posters':'projects';
             if(intent.kind===from&&pageName!=='project'&&!activeProjectTransition&&!intent.options.force){
-              if(intent.options.restoration)restoreAboutPosition(intent.options.restoration);
-              if(Number.isFinite(intent.options.scrollTop)&&pageName!=='about')page.scrollTop=intent.options.scrollTop;
+              if(Number.isFinite(intent.options.scrollTop))page.scrollTop=intent.options.scrollTop;
               if(Number.isFinite(intent.options.position)&&!pageName){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
               activeMenu(intent.kind);continue;
             }
@@ -1649,22 +1572,19 @@
               if(intent.kind==='projects'&&!pageName){activeMenu('projects');stage.focus({preventScroll:true});continue;}
             }
             cancelCoverWait();cancelPanelAnimation();
-            sectionLocations.set(from,{scrollTop:page.scrollTop,...(captureAboutPosition()||{})});
-            const fromSurface=from==='about'?'#ededed':pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
-            const load=beginSectionLoad({key:intent.kind,label:{about:'About',projects:'Proyectos',contact:'Contacto',posters:'Archivo'}[intent.kind],effect:'section-flow',
-              surface:intent.kind==='about'?'#ededed':'#fff',fromSurface,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
+            sectionLocations.set(from,{scrollTop:page.scrollTop});
+            const fromSurface=pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
+            const load=beginSectionLoad({key:intent.kind,label:{projects:'Proyectos',posters:'Archivo'}[intent.kind],effect:'section-flow',
+              surface:'#fff',fromSurface,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
               live:true,runner:false,minimum:0,onCancel:()=>closePageImmediately(true)});
             syncSectionLoading();
             load.done=finishSectionLoad(load,{prepare:async()=>{
-              const saved=intent.options.restoration||sectionLocations.get(intent.kind);
+              const saved=sectionLocations.get(intent.kind);
               if(intent.kind==='projects'){
                 closePageImmediately(true,null,load);
                 if(Number.isFinite(intent.options.position)){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
-              }else if(intent.options.render)await intent.options.render();
-              else if(intent.kind==='about')await openAbout(intent.options.tab||'opening',true,saved);
-              else if(intent.kind==='contact')openContact(true);
-              else openArchive('posters',true);
-              if(pageName&&pageName!=='about'){const scroll=Number.isFinite(intent.options.scrollTop)?intent.options.scrollTop:saved?.scrollTop;if(Number.isFinite(scroll))page.scrollTop=scroll;}
+              }else openArchive('posters',true);
+              if(pageName){const scroll=Number.isFinite(intent.options.scrollTop)?intent.options.scrollTop:saved?.scrollTop;if(Number.isFinite(scroll))page.scrollTop=scroll;}
               syncSectionLoading();
               await new Promise(resolve=>requestAnimationFrame(resolve));
               const images=[...page.querySelectorAll('img')].filter(image=>{const r=image.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
@@ -1687,7 +1607,7 @@
           // Render and decode while the surface is still completely opaque.
           if (!await state.entered || !state.current()) return false;
           // Keep the outgoing view intact until the moving color fully covers it.
-          state.node.style.setProperty('--section-load-base', state.key === 'about' ? '#ededed' : state.options.surface || '#fff');
+          state.node.style.setProperty('--section-load-base', state.options.surface || '#fff');
           if (state.node.dataset.effect !== 'section-flow') delete document.body.dataset.sectionUnderlay;
           if(state.node.dataset.effect==='section-flow'){beginFlowResponse(state);await nextPaint();if(!state.current())return false;}
           if (typeof prepare === 'function') await prepare(state.signal);
@@ -1723,12 +1643,8 @@
               : vertical
                 ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }]
                 : [{ opacity: 1 }, { opacity: 0 }];
-            const reveal = pageName === 'contact' && exit === 'curtain'
-              ? playSectionLoad(state, pageContent, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.75,.2,1)' })
-              : Promise.resolve(true);
             results = await Promise.all([
-              playSectionLoad(state, state.node, wipe, { duration: horizontal ? 360 : vertical ? 220 : 180, easing: 'cubic-bezier(.65,0,.25,1)' }),
-              reveal
+              playSectionLoad(state, state.node, wipe, { duration: horizontal ? 360 : vertical ? 220 : 180, easing: 'cubic-bezier(.65,0,.25,1)' })
             ]);
           }
           if (!results.every(Boolean) || !state.current()) {
@@ -1823,7 +1739,6 @@
           syncSectionLoading();
         }
       }
-      function loadPanel(kind, render) { return navigateSection(kind, { render }); }
       async function prepare() {
         if (startupPreparing) return;
         startupPreparing = true;
@@ -1848,15 +1763,15 @@
           } finally { startupPreparing = false; stage.removeAttribute('aria-busy'); syncSectionLoading(); }
           return;
         }
-        const surface = item?.surface || sectionSurface(route.view);
-        const load = beginSectionLoad({ key: item?.slug || route.view || 'home', label: item?.title || (route.view === 'about' ? 'Sobre mí' : route.view === 'contact' ? 'Contacto' : route.view==='posters'?'Archivo':'Proyectos'), surface, effect:'section-flow', runner:false, minimum:0,
+        const surface = item?.surface || '#fff';
+        const load = beginSectionLoad({ key: item?.slug || route.view || 'home', label: item?.title || 'Proyectos', surface, effect:'section-flow', runner:false, minimum:0,
           onCancel: () => { startupPreparing = false; document.body.classList.remove('study-loading'); enteredAt = performance.now(); closePageImmediately(); addressReady = true; measure(); syncSectionLoading(); }
         });
         document.querySelector('.study-loader')?.remove();
         stage.setAttribute('aria-busy', 'true'); syncSectionLoading();
         try {
           const opened = await finishSectionLoad(load, {
-            exit: ['about','contact'].includes(route.view) ? 'curtain' : 'sweep',
+            exit: 'sweep',
             onReveal: () => {
               if (item || route.view || homeEntranceSeen) return;
               // Clear the loader onto an empty white stage before any card moves.
@@ -1879,9 +1794,6 @@
                 await Promise.all(nearImages);
               }
               enteredAt = performance.now(); measure(); document.body.classList.remove('study-loading');
-              if (route.view === 'about') await openAbout(route.tab, true, aboutHistoryRecord(history.state));
-              else if (route.view === 'contact') openContact(true);
-              else if(route.view==='posters')openArchive('posters',true);
               syncSectionLoading();
             }, retry: prepare
           });
@@ -1988,51 +1900,15 @@
         return n;
       }
       function readPageAddress() {
-        const query = new URL(location.href).searchParams;
+        const url = new URL(location.href), query = url.searchParams;
         const project = catalogue.findIndex(item => item.slug === query.get('project'));
-        const requestedView = ['about','contact','archive','posters','photos'].includes(query.get('view')) ? query.get('view') : '';
-        const view = ['archive','photos'].includes(requestedView) ? 'posters' : requestedView;
-        const tab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(query.get('tab')) ? query.get('tab') : 'opening';
-        return { project, view, tab };
-      }
-      function newAboutEntryId() {
-        return 'about-' + Date.now().toString(36) + '-' + (++aboutEntrySequence).toString(36);
-      }
-      function cancelAboutHistoryWrite() {
-        clearTimeout(aboutHistoryTimer); aboutHistoryTimer = 0;
-      }
-      function captureAboutPosition() {
-        if (pageName !== 'about' || !aboutEntryId || !aboutJourneyAPI) return null;
-        const record = { scrollTop: page.scrollTop };
-        const aboutLocation = aboutJourneyAPI.getLocation?.();
-        if (aboutLocation) record.aboutLocation = aboutLocation;
-        aboutHistoryEntries.set(aboutEntryId, record);
-        if (aboutHistoryEntries.size > 64) aboutHistoryEntries.delete(aboutHistoryEntries.keys().next().value);
-        return record;
-      }
-      function aboutHistoryRecord(state) {
-        const saved = state?.portfolio || {};
-        const entryId = saved.aboutEntryId || newAboutEntryId();
-        return { ...saved, ...aboutHistoryEntries.get(entryId), aboutEntryId: entryId };
-      }
-      function restoreAboutPosition(saved) {
-        if (saved?.aboutLocation && aboutJourneyAPI?.restoreLocation) {
-          if (aboutJourneyAPI.restoreLocation(saved.aboutLocation) !== false) return;
+        const requested = query.get('view');
+        const view = ['archive','posters','photos'].includes(requested) ? 'posters' : '';
+        if (location.protocol !== 'file:' && (query.has('tab') || requested && !view)) {
+          query.delete('tab'); if (!view) query.delete('view');
+          history.replaceState(history.state, '', url.pathname + url.search + url.hash);
         }
-        if (Number.isFinite(saved?.scrollTop)) page.scrollTop = saved.scrollTop;
-      }
-      function scheduleAboutHistory() {
-        if (pageName !== 'about' || handlingHistory || location.protocol === 'file:') return;
-        captureAboutPosition();
-        if (aboutHistoryTimer) return;
-        const entryId = aboutEntryId;
-        // Keep the painted position in memory; Safari gets at most two scroll writes per second.
-        aboutHistoryTimer = setTimeout(() => {
-          aboutHistoryTimer = 0;
-          if (pageName !== 'about' || handlingHistory || activeSectionLoad || aboutEntryId !== entryId || history.state?.portfolio?.aboutEntryId !== entryId) return;
-          if (performance.now() - aboutHistoryLastWrite < 500) { scheduleAboutHistory(); return; }
-          syncPageAddress('about', '', true);
-        }, Math.max(0, 500 - (performance.now() - aboutHistoryLastWrite)));
+        return { project, view };
       }
       function rememberPageAddress() {
         if (!addressReady || handlingHistory || location.protocol === 'file:') return;
@@ -2040,33 +1916,17 @@
         const matches=pageName==='project'?currentRoute.project===Number(page.dataset.projectId):pageName?currentRoute.view===pageName:!currentRoute.view&&currentRoute.project<0;
         if(!matches)return;
         const portfolio = { position, scrollTop: pageName ? page.scrollTop : 0 };
-        if (pageName === 'about') {
-          aboutEntryId ||= history.state?.portfolio?.aboutEntryId || newAboutEntryId();
-          Object.assign(portfolio, captureAboutPosition() || {}, { aboutEntryId });
-          aboutHistoryLastWrite = performance.now();
-        }
         history.replaceState({ ...history.state, portfolio }, '', location.href);
       }
-      window.addEventListener('pagehide', () => {
-        cancelAboutHistoryWrite();
-        if (pageName === 'about') rememberPageAddress();
-      });
       function syncPageAddress(kind = '', slug = '', replace = false) {
         if (handlingHistory || location.protocol === 'file:') return;
         const url = new URL(location.href);
-        const existingAboutEntry = url.searchParams.get('view') === 'about' ? history.state?.portfolio?.aboutEntryId : null;
         for (const key of ['project','view','tab','p']) url.searchParams.delete(key);
         url.hash = '';
         if (kind === 'project') url.searchParams.set('project', slug);
         else if (kind) url.searchParams.set('view', kind);
-        if (kind === 'about' && activeAboutTab !== 'opening') url.searchParams.set('tab', activeAboutTab);
         const address = url.pathname + url.search;
         const state = { portfolio: { position, scrollTop: pageName ? page.scrollTop : 0 } };
-        if (kind === 'about') {
-          aboutEntryId ||= existingAboutEntry || newAboutEntryId();
-          Object.assign(state.portfolio, captureAboutPosition() || {}, { aboutEntryId });
-          aboutHistoryLastWrite = performance.now();
-        } else aboutEntryId = null;
         if (replace || !addressReady || address === location.pathname + location.search) history.replaceState(state, '', address);
         else history.pushState(state, '', address);
       }
@@ -2074,7 +1934,6 @@
       function beginManualNavigation() { historyVersion+=1;handlingHistory=false; }
       async function restorePageAddress(state) {
         if (!addressReady) return;
-        captureAboutPosition(); cancelAboutHistoryWrite();
         const route = readPageAddress(), version = ++historyVersion;
         handlingHistory = true;
         try {
@@ -2085,7 +1944,6 @@
             if (opened && version===historyVersion && pageName==='project' && Number(page.dataset.projectId)===route.project && Number.isFinite(state?.portfolio?.scrollTop)) page.scrollTop = state.portfolio.scrollTop;
           } else {
             await navigateSection(route.view || 'projects', {
-              tab: route.tab, restoration: route.view === 'about' ? aboutHistoryRecord(state) : null,
               scrollTop: state?.portfolio?.scrollTop, position: state?.portfolio?.position, history: true
             });
           }
@@ -2095,14 +1953,13 @@
 
       function headingState(label, color = '') {
         heading.textContent = normalHeading; heading.style.backgroundColor = color; heading.title = label;
-        if (['about','contact'].includes(document.body.dataset.studyPage)) heading.style.removeProperty('background-color');
         const logo = document.querySelector('[data-logo-runner]');
         logo.dispatchEvent(new Event('logo-runner:reset'));
         logo.style.removeProperty('--logo-section-color');
       }
       function activeMenu(kind) {
         navMenuRequest += 1; desiredNavMenu = null;
-        const section = ['about','contact','posters'].includes(kind) ? kind : 'projects';
+        const section = kind === 'posters' ? 'posters' : 'projects';
         navigation.querySelectorAll('[data-view]').forEach(trigger => {
           const selected = trigger.dataset.view === section;
           trigger.closest('.study-nav-group').classList.toggle('is-page-active', selected);
@@ -2133,7 +1990,7 @@
         activeMenu(flowIntent?.kind||kind); headingState(title, color); syncMobileShell(); if (!activeSectionLoad) page.focus({ preventScroll: true });
         if (kind !== 'project') {
           delete page.dataset.projectId; document.body.classList.remove('study-case-on-cover','study-close-on-cover');
-          document.title = `${{about:'Sobre mí',contact:'Contacto',archive:'Archivo',posters:'Archivo',photos:'Archivo de fotografías'}[kind]} — Santiago Barbieri`;
+          document.title = 'Archivo — Santiago Barbieri';
           syncPageAddress(kind); revealPanel(kind);
         }
       }
@@ -2199,152 +2056,6 @@
         for(const event of ['pointerenter','focus','pointerdown'])button.addEventListener(event,()=>warmSectionMedia(button.dataset.view),{passive:true});
         button.addEventListener('click',()=>navigateSection(button.dataset.view));
       });
-      function openAbout(tab = 'opening', prepared = false, restoration = null) {
-        if (!prepared && !handlingHistory) { loadPanel('about', () => openAbout(tab, true, restoration)); return; }
-        activeAboutTab = ['opening','testament','story','approach','disciplines','work','interests','credentials','ending'].includes(tab) ? tab : 'opening';
-        beginPage('about', '¿QUIÉN ES SANTIAGO BARBIERI?', interfaceInk);
-        if (restoration?.aboutEntryId) aboutEntryId = restoration.aboutEntryId;
-        const journey = el('div','about-journey'); pageContent.append(journey);
-        const image = (src,w,h,alt) => ({src,w,h,alt});
-        const work = ['apolo-studios','wildfolk'].map(slug => {
-          const item=catalogue.find(project=>project.slug===slug);
-          return {slug:item.slug,name:item.title,year:item.year,
-            detail:slug==='apolo-studios'?'Cofundador y director creativo. Identidad, prendas y campañas.':'Proyecto personal de identidad, ilustración y packaging para una marca ficticia.',
-            image:image('./'+item.cover,item.w,item.h,item.alt)};
-        });
-        work.push({name:'Zapallar',detail:'Fotografías de paisaje y escenas de Zapallar, Chile.',
-          image:image('./assets/images/zapallar/IMG_4660-1600.webp',1600,898,'Costa de Zapallar, fotografía de Santiago Barbieri')});
-        const poster = id => {
-          const item = archiveItems.find(item=>item.id===id);
-          return {...item.preview,fullSrc:item.src,alt:item.alt};
-        };
-        const journeyAPI=createAboutJourney({scroller:page,root:journey,makeImage:imageNode,initial:activeAboutTab,work,
-          portrait:image('./assets/images/about/santiago-barbieri.webp',400,576,'Santiago Barbieri, retrato en blanco y negro'),
-          bio:{
-            lead:'Diseñador gráfico, director creativo, desarrollador web y fotógrafo.',
-            paragraphs:[
-              'Soy cofundador y director creativo de Apolo Studios, en Buenos Aires.',
-              'Este portfolio reúne mi trabajo para marcas y mis exploraciones personales.'
-            ]
-          },
-          credentials:[
-            {title:'Desarrollo web',detail:'Formación en desarrollo web',issuer:'Coderhouse'},
-            {title:'Inglés · C1',detail:'Certificate in Advanced English',issuer:'Cambridge English · CAE'}
-          ],
-          interests:[
-            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/IMG_4660-1600.webp',1600,898,'Costa de Zapallar, fotografía de Santiago Barbieri')},
-            {kind:'music',label:'Talking Heads · Afiche personal',image:poster('poster-talking-heads')},
-            {kind:'cinema',label:'Carrie · Afiche personal',image:poster('poster-carrie')},
-            {kind:'design',label:'Pet Sematary · Tapa rediseñada',image:image('./assets/images/stephen-king/PET%20SEMATARY-800.webp',800,1132,'Rediseño personal de la tapa de Pet Sematary')},
-            {kind:'music',label:'100 Horses · Afiche personal',image:image('./assets/images/poster-previews/100-horses.webp',800,1132,'Afiche personal de 100 Horses')},
-            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/IMG_4673-800.webp',800,1067,'Fotografía propia de Zapallar')},
-            {kind:'design',label:'Blood Meridian · Afiche personal',image:image('./assets/images/poster-previews/blood-meridian.webp',800,1132,'Afiche personal de Blood Meridian')},
-            {kind:'photography',label:'Zapallar · Fotografía propia',image:image('./assets/images/zapallar/DSC01575-800.webp',800,532,'Fotografía propia de Zapallar')}
-          ],
-          onChapter:key=>{activeAboutTab=key;scheduleAboutHistory()},
-          openImage:image=>openLightbox(image.fullSrc||image.src,image.alt),
-          onContact:()=>openContact(),
-          openProject:slug=>{const id=catalogue.findIndex(item=>item.slug===slug);if(id>=0&&!activeProjectTransition&&!activeSectionLoad)loadProject(id)},
-          close:closePage
-        });
-        interfaceUI?.refresh();
-        aboutJourneyAPI = journeyAPI;
-        const saveAboutScroll = () => scheduleAboutHistory();
-        page.addEventListener('scroll', saveAboutScroll, { passive: true });
-        scheduleAboutHistory();
-        clearPageExtras=()=>{
-          cancelAboutHistoryWrite();
-          page.removeEventListener('scroll', saveAboutScroll);
-          if (aboutJourneyAPI === journeyAPI) { aboutJourneyAPI = null; aboutEntryId = null; }
-          journeyAPI.destroy();
-        };
-        return journeyAPI.ready.then(() => {
-          if (aboutJourneyAPI !== journeyAPI) return;
-          if (restoration) {restoreAboutPosition(restoration);journeyAPI.prepareVisible({budget:0});}
-          scheduleAboutHistory();
-        });
-      }
-      const contactSettings = Object.freeze({ endpoint: '', email: 'sabarbieri2018@gmail.com' });
-      let contactDraft = null;
-      function openContact(prepared = false) {
-        if (!prepared && !handlingHistory) { loadPanel('contact', () => openContact(true)); return; }
-        beginPage('contact','¡TRABAJEMOS JUNTOS!',interfaceInk);
-        const form = el('form','study-contact'); form.noValidate = true;
-        form.innerHTML = '<p class="study-form-progress" aria-live="polite" data-form-progress></p><div data-form-step></div><div class="study-form-actions"><button class="study-text-button" type="button" data-form-back>Anterior</button><button class="study-text-button" type="submit" data-form-next>Continuar</button></div>';
-        const intro = el('p','study-contact-intro','Escribime directamente o prepará tu consulta en cuatro pasos. ');
-        const emailLink = el('a','study-contact-email',contactSettings.email); emailLink.href = `mailto:${contactSettings.email}`; intro.append(emailLink); form.prepend(intro);
-        const data = {kind:'Un proyecto',brand:'',idea:'',deadline:'',budget:'',name:'',email:'',...contactDraft?.data};
-        let step = contactDraft?.step || 0, sending = false, request = null, requestTimer = 0;
-        const area = form.querySelector('[data-form-step]'), back = form.querySelector('[data-form-back]'), next = form.querySelector('[data-form-next]');
-        const fields = [['kind','¿Qué tenés en mente?','select',true],['brand','Marca o empresa','text',false],['idea','La idea y lo que querés lograr','textarea',true],['deadline','Plazo o fecha ideal','text',false],['budget','Presupuesto estimado','text',false],['name','Tu nombre','text',true],['email','Correo electrónico','email',true]];
-        function save() { area.querySelectorAll('[name]').forEach(input => { if (input.name in data) data[input.name] = input.value.trim(); }); }
-        function summary() { return `Consulta: ${data.kind}\nMarca: ${data.brand||'A definir'}\nIdea: ${data.idea}\nPlazo: ${data.deadline||'A definir'}\nPresupuesto: ${data.budget||'A definir'}\nNombre: ${data.name}\nEmail: ${data.email}`; }
-        async function send(status, button) {
-          if (sending || !contactSettings.endpoint) return;
-          if (!navigator.onLine) { status.textContent = 'No hay conexión. Tu consulta sigue acá; podés reintentar cuando vuelva.'; return; }
-          sending = true; back.disabled = button.disabled = true; form.setAttribute('aria-busy','true'); button.textContent = 'Enviando…'; status.classList.remove('study-contact-error'); status.textContent = '';
-          const runner = loadingMark(); runner.classList.add('study-contact-loader'); button.prepend(runner);
-          request = new AbortController(); requestTimer = setTimeout(() => request.abort(),15000);
-          const payload = new FormData(); Object.entries(data).forEach(([key,value]) => payload.append(key,value)); payload.append('message',summary()); payload.append('_subject',`Portfolio · ${data.kind} · ${data.name}`);
-          try {
-            const response = await fetch(contactSettings.endpoint,{method:'POST',body:payload,headers:{Accept:'application/json'},signal:request.signal});
-            const body = await response.json().catch(() => null);
-            const acknowledged = body && (body.ok === true || body.success === true || body.success === 'true') && !body.errors?.length;
-            if (!response.ok || !acknowledged) throw new Error('delivery');
-            if (!form.isConnected) return;
-            form.replaceChildren(el('h2','study-page-title','Gracias por escribirme.'),el('p','study-page-copy','Tu consulta fue enviada. Te responderé al correo que dejaste.'));
-            const close = el('button','study-text-button study-about-contact','Volver a proyectos'); close.type = 'button'; close.addEventListener('click',closePage); form.append(close); form.querySelector('h2').tabIndex = -1; form.querySelector('h2').focus({preventScroll:true});
-          } catch {
-            if (!form.isConnected) return;
-            status.classList.add('study-contact-error'); status.textContent = 'No se pudo confirmar el envío. Conservamos tu consulta en esta pantalla: podés reintentar o copiar el resumen.';
-          } finally {
-            clearTimeout(requestTimer); requestTimer = 0; request = null; sending = false; form.removeAttribute('aria-busy'); back.disabled = false;
-            if (button.isConnected) { button.disabled = false; button.textContent = 'Reintentar envío'; }
-          }
-        }
-        function paint() {
-          area.replaceChildren(); form.dataset.step=String(step); form.querySelector('[data-form-progress]').textContent = `${String(step+1).padStart(2,'0')} / 04 · ${['Proyecto','Contexto','Tus datos','Revisión'][step]}`; back.hidden = step === 0; next.hidden = step === 3;
-          if (step === 3) {
-            area.append(el('h2','study-page-title','Revisá tu consulta.'));
-            const review = el('dl','study-contact-review');
-            fields.forEach(([key,label]) => { const row = el('div'); row.append(el('dt','',label),el('dd','',data[key]||'A definir')); review.append(row); }); area.append(review);
-            const status = el('p','study-contact-status'); status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
-            const submit = el('button','study-text-button study-contact-submit','Enviar consulta'); submit.type = 'button';
-            if (contactSettings.endpoint) submit.addEventListener('click',() => send(status,submit));
-            else if (contactSettings.email) {
-              submit.textContent = 'Enviar por email'; submit.addEventListener('click',() => { location.href = `mailto:${contactSettings.email}?subject=${encodeURIComponent('Consulta desde el portfolio')}&body=${encodeURIComponent(summary())}`; });
-              status.textContent = 'Se abrirá tu aplicación de correo con la consulta preparada. El envío se completa desde ahí.';
-            } else { submit.disabled = true; status.textContent = 'El envío está en preparación. Podés copiar el resumen de tu consulta.'; }
-            const copy = el('button','study-text-button study-contact-submit','Copiar resumen'); copy.type = 'button';
-            copy.addEventListener('click',async() => {
-              try { await navigator.clipboard.writeText(summary()); status.textContent = 'Resumen copiado.'; }
-              catch { let text=area.querySelector('.study-contact-summary');if(!text){text=el('textarea','study-contact-summary');text.readOnly=true;text.setAttribute('aria-label','Resumen para copiar');area.append(text);}text.value=summary(); text.focus(); text.select(); status.textContent = 'Seleccionamos el resumen para que puedas copiarlo.'; }
-            });
-            area.append(submit,copy,status); return;
-          }
-          area.append(el('h2','study-page-title',['Contame qué tenés en mente.','Un poco más de contexto.','¿Cómo te contacto?'][step]));
-          const selected = step === 0 ? ['kind','brand','idea'] : step === 1 ? ['deadline','budget'] : ['name','email'];
-          fields.filter(([key]) => selected.includes(key)).forEach(([key,label,type,required]) => {
-            const wrapper = el('label','study-field',label+(required?' · obligatorio':' · opcional'));
-            const input = el(type === 'textarea' ? 'textarea' : type === 'select' ? 'select' : 'input'); input.name = key; input.id = `study-contact-${key}`; wrapper.htmlFor = input.id;
-            if (type === 'select') ['Un proyecto','Una consulta'].forEach(value => { const option = el('option','',value); option.value = value; input.append(option); });
-            else if (type !== 'textarea') input.type = type;
-            input.value = data[key]; input.required = required; if (type !== 'select') input.maxLength = type === 'textarea' ? 4000 : 200;
-            if (key === 'name') input.autocomplete = 'name'; if (key === 'email') input.autocomplete = 'email'; if (key === 'brand') input.autocomplete = 'organization';
-            wrapper.append(input); area.append(wrapper);
-          });
-        }
-        function focusStep() {
-          page.scrollTop = 0;
-          const title = area.querySelector('h2');
-          title.tabIndex = -1; title.focus({preventScroll:true});
-        }
-        back.addEventListener('click',() => { if (sending) return; save(); step = Math.max(0,step-1); paint(); focusStep(); });
-        form.addEventListener('submit',event => { event.preventDefault(); if (sending || step === 3 || !form.reportValidity()) return; save(); step = Math.min(3,step+1); paint(); focusStep(); });
-        clearPageExtras = () => { save(); contactDraft = {data:{...data},step}; request?.abort(); clearTimeout(requestTimer); };
-        paint(); pageContent.append(form);
-      }
-
       const archiveSelection = new Set([1, 2, 3, 4, 5, 6, 11, 38, 40, 41, 44, 45, 46, 50, 52, 56, 58, 66]);
       const posterFilters = { category: 'all', query: '' };
       function openArchive(kind = 'posters', prepared = false) {
@@ -2870,8 +2581,6 @@
           if (control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open')) return { mode: 'action', text: 'Ampliar imagen', color: color };
           if (control?.matches('summary')) return { mode: 'action', text: `${control.parentElement.open ? 'Cerrar' : 'Abrir'} ${control.textContent.trim().toLocaleLowerCase('es')}`, color };
           if (control?.matches('[data-view]')) return { mode: 'action', text: control.closest('.is-page-active') ? 'Volver a proyectos' : control.getAttribute('aria-label') || control.textContent.trim(), color };
-          if (control?.matches('[data-about-project]')) return {mode:'action',text:'Abrir proyecto',color};
-          if (control?.matches('[data-about-tab]')) return { mode: 'action', text: control.textContent.trim(), color };
           if (control) return { mode: 'action', text: control.textContent.trim().replace(/[↑↓↗︎×]/g, '').trim() || control.getAttribute('aria-label') || 'Abrir', color };
           if (!pageName && stage.contains(target)) {
             if (dragging) return { mode: 'drag', text: 'Deslizando', color: interfaceInk };
@@ -2902,7 +2611,7 @@
           const margin = 12, gap = 18;
           const fit = (left, top) => ({ left: Math.max(margin, Math.min(left, innerWidth - labelWidth - margin)), top: Math.max(margin, Math.min(top, innerHeight - labelHeight - margin)) });
           const choices = [fit(x + gap, y + gap), fit(x - labelWidth - gap, y + gap), fit(x + gap, y - labelHeight - gap), fit(x - labelWidth - gap, y - labelHeight - gap)];
-          const obstacles = [...document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.nav-controls,.project-return,.study-case-navigation button,.study-about-selector,.about-index,.about-controls,.study-form-actions,.study-menu-toggle')]
+          const obstacles = [...document.querySelectorAll('.study-heading,.study-navigation,.study-projects,.nav-controls,.project-return,.study-case-navigation button,.study-menu-toggle')]
             .filter(node => !node.closest('[hidden],[inert]') && getComputedStyle(node).visibility !== 'hidden')
             .map(node => node.getBoundingClientRect()).filter(rect => rect.width && rect.height);
           const control = target?.closest(interactive), rect = control?.getBoundingClientRect();
@@ -2934,7 +2643,7 @@
           if (!inside || !mouse || !fine.matches || lightbox.open || document.hidden || document.body.classList.contains('study-loading')) { hide(); return; }
           const target = document.elementFromPoint(x, y);
           const control=target?.closest(interactive);
-          const imageCommand=control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open,.about-model-image-action,.case-next-projects__item');
+          const imageCommand=control?.matches('.study-case-images button,.study-archive-piece button,.wildfolk-piece__open,.case-piece__open,.poster-piece__open,.case-next-projects__item');
           // Native commands keep a native pointer. The artwork alone owns the custom cursor.
           if (target?.closest(editable) || control&&!imageCommand || target?.closest('[data-logo-runner]')) { hide(); return; }
           const host = lightbox.open ? lightbox : document.body;
@@ -3109,7 +2818,7 @@
                     updatePreview();updateStudyCursor();}
       });
       syncMobileShell(); measure(); wake(); const initialPreparation=prepare();
-      const warmAfterEntry=()=>{if(document.body.classList.contains('study-loading'))return;warmSectionMedia('about','low')};
+      const warmAfterEntry=()=>{if(document.body.classList.contains('study-loading'))return;warmSectionMedia('posters','low')};
       initialPreparation.finally(()=>{if('requestIdleCallback' in window)requestIdleCallback(warmAfterEntry,{timeout:3000});else setTimeout(warmAfterEntry,200)});
     })();
 

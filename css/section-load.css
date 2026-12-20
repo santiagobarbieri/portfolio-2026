@@ -137,8 +137,6 @@ body[data-project-transition="error"] .study-transition-wash { pointer-events:au
 
 /* The departing page stays visible until the running edge actually covers it. */
 .study-section-loader[data-direction="return"] .study-section-loader__wash { transform-origin: right center; }
-
-/* Individual About pieces and project cards share a stationary neutral field. */
 .study-section-loader__snapshot { position:absolute;z-index:2;inset:0;background:#fff;pointer-events:none;overflow:hidden;isolation:isolate; }
 [data-space-part] { will-change:translate,opacity; }
 
@@ -152,12 +150,7 @@ body[data-project-transition="error"] .study-transition-wash { pointer-events:au
 .study-section-loader[data-effect="section-flow"][data-phase="error"] .study-section-loader__snapshot { display:none; }
 .study-section-loader[data-effect="section-flow"][data-phase="error"] > .study-section-loader__content { display:grid; }
 body.flow-interface :is(.study-projects,.study-colophon,.study-home-guide,.study-bottom-field,.study-mobile-caption,.study-mobile-project-nav) { display:none!important; }
-body.flow-interface[data-study-page]:not([data-study-page="project"]) > .study-page > .study-page-close,
-body.flow-interface .about-model-toolbar { display:none!important; }
-body.flow-interface[data-study-page="contact"] > .study-page {
-  padding-top:calc(var(--section-nav-bottom,80px) + clamp(32px,6vh,72px));
-  scroll-padding-top:var(--section-safe-top,100px);
-}
+body.flow-interface[data-study-page]:not([data-study-page="project"]) > .study-page > .study-page-close { display:none!important; }
 body.flow-interface[data-study-page="posters"] > .study-page {
   inset:0 var(--poster-margin);
   padding:calc(var(--section-nav-bottom,80px) + 40px) 0 40px;
@@ -167,7 +160,6 @@ body.flow-interface[data-study-page="posters"] .poster-tools {
   top:28px;right:20px;z-index:145;
 }
 body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height:calc(100dvh - 120px); }
-body.flow-interface .about-journey--linear .about-model-scene--testament { padding-top:var(--section-safe-top,130px); }
 @media(max-width:1000px) {
  body.flow-interface[data-study-page="posters"] > .study-page { padding-top:calc(var(--section-nav-bottom,108px) + 76px); }
  body.flow-interface[data-study-page="posters"] .poster-tools { top:calc(var(--section-nav-bottom,108px) + 12px);right:20px; }
@@ -175,6 +167,4 @@ body.flow-interface .about-journey--linear .about-model-scene--testament { paddi
 }
 @media(max-width:600px) {
  body.flow-interface[data-study-page="posters"] > .study-page { left:20px;right:20px; }
-}
-@media(max-width:600px) {
 }
