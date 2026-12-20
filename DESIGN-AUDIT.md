@@ -4,6 +4,14 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Logo y menú del lector · 20 de diciembre de 2026
+
+Base: `dfed114`. El recuadre de la marca provenía de :focus-within, que también dibujaba el indicador tras usar mouse/touch. Se restringe a :has(.study-home:focus-visible) y se delega el outline del enlace a una sola cápsula. El menú se retira con fade de180ms desde la preparación del proyecto hasta finalizar su cierre; inert/aria-hidden acompañan el estado. El logo y los controles de proyecto se conservan. El cálculo del encabezado/visor omite la fila oculta; movimiento reducido evita la animación.
+
+Logo:14 estados en1440/390px, mouse presionado/liberado, foco programático, teclado, Archivo y regreso por la marca. Sin marco con puntero, indicador único con teclado y sin errores JS, recursos faltantes ni desbordes. Evidencia: `/private/tmp/portfolio-logo-focus-qa/`.
+
+Navegación:75 estados en1440/390/320px y movimiento reducido en390px, con registro por fotograma de apertura desde foco, cambio anterior/siguiente, lector y visor, cierre, cancelación, Escape e historial. Menú oculto e inaccesible al teclado dentro del proyecto, recuperado al volver; logo y controles presentes. Sin errores JS,404 ni residuos de transición. Evidencia: `/private/tmp/portfolio-project-chrome-qa/`. Build/sintaxis y420 referencias locales correctos; catálogos sin cambios.
+
 ## Eliminación de About y Contacto · 20 de diciembre de 2026
 
 Base: `15aa1d7`. Solicitud explícita: borrar ambas secciones por completo. Quedan dos destinos persistentes, Proyectos y Archivo. Se retiran renderizadores, contenido/formulario, email público, borrador, estado/historial específico, precargas, hooks Gooey, CSS inline/externo, módulos exclusivos, retrato y cuatro alias de rutas. No se modifican los catálogos ni los medios compartidos. Las query antiguas de vistas retiradas se normalizan a Proyectos sin recuperar su contenido.

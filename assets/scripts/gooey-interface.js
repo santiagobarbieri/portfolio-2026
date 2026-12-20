@@ -47,7 +47,7 @@
     function measureHeader(){
       const brand=heading.getBoundingClientRect();
       body.style.setProperty('--section-nav-left',`${Math.round(brand.right+12)}px`);
-      const bottom=Math.ceil(Math.max(brand.bottom,nav.getBoundingClientRect().bottom));
+      const bottom=Math.ceil(nav.inert?brand.bottom:Math.max(brand.bottom,nav.getBoundingClientRect().bottom));
       body.style.setProperty('--section-nav-bottom',`${bottom}px`);
       body.style.setProperty('--section-safe-top',`${bottom+24}px`);
       metricsDirty=false;

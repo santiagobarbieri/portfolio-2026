@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Logo limpio y menú oculto en proyectos · 20 de diciembre de 2026
+
+El menú de Proyectos/Archivo se desvanece al iniciar la apertura de un proyecto, permanece oculto durante lectura, cambio entre casos, visor y cierre, y regresa al terminar o cancelar. La marca Santiago Barbieri permanece visible. Usar inert y aria-hidden para retirar también los objetivos invisibles del teclado. Medir el área segura y el visor sin reservar la fila del menú oculto. Movimiento reducido omite el fade. Esta excepción sustituye las instrucciones anteriores de mostrar siempre el menú dentro de proyectos.
+
+El logo no dibuja un recuadre después de clic o touch. El indicador de foco se aplica a la cápsula completa solo cuando .study-home recibe :focus-visible; no recuperar :focus-within ni sumar un segundo outline sobre el icono.
+
 ## Navegación reducida a Proyectos y Archivo · 20 de diciembre de 2026
 
 Santiago pidió borrar por completo About y Contacto. La navegación activa queda Proyectos < Archivo, con Proyectos inicial y ambas pills siempre visibles. Esta decisión sustituye todas las instrucciones históricas sobre About, Contacto, sus contenidos y sus accesos. No recuperar esas vistas ni su formulario.

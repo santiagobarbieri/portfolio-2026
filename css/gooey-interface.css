@@ -36,7 +36,7 @@ body.flow-interface .study-heading {
   letter-spacing:-.045em;
 }
 body.flow-interface .study-heading > span { min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:transparent!important; }
-body.flow-interface .study-heading .study-home { position:static!important;display:flex;align-items:center;flex:none;width:auto!important;height:100%!important;margin:0!important;padding:0!important;background:transparent!important;color:inherit!important; }
+body.flow-interface .study-heading .study-home { position:static!important;display:flex;align-items:center;flex:none;width:auto!important;height:100%!important;margin:0!important;padding:0!important;background:transparent!important;color:inherit!important;outline:0;box-shadow:none; }
 body.flow-interface .study-heading .study-home::after { content:'';position:absolute;inset:0;border-radius:999px; }
 body.flow-interface .study-heading .study-mark { width:20px!important;height:20px!important;transform:none;transition:none;color:inherit; }
 body.flow-interface .study-navigation {
@@ -88,7 +88,7 @@ body.flow-interface .study-nav-trigger::before,body.flow-interface .study-nav-tr
 body.flow-interface .gooey-tab-label { position:static;display:block;width:auto;translate:none;line-height:1;pointer-events:none; }
 body.flow-interface .study-nav-trigger[aria-current="page"] { background:#c8ff00!important;color:var(--ui-black)!important; }
 body.flow-interface .study-nav-trigger:focus-visible { outline:2px solid var(--ui-black);outline-offset:4px; }
-body.flow-interface .study-heading:focus-within { outline:2px solid var(--ui-black);outline-offset:4px; }
+body.flow-interface .study-heading:has(.study-home:focus-visible) { outline:2px solid var(--ui-black);outline-offset:4px; }
 body.flow-interface :is(.study-menu-toggle,.study-menu-close,.study-menu-brand,.study-menu-colophon) { display:none!important; }
 body.flow-interface .study-menu-panel { display:contents!important; }
 @media(hover:hover) and (pointer:fine) {
@@ -484,4 +484,4 @@ body.flow-interface[data-project-reading] .project-controls::before { opacity:1;
 
 /* Keyboard focus remains readable over every project's paper and imagery. */
 body.flow-interface .study-nav-trigger:focus-visible { outline:2px solid currentColor;outline-offset:-4px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ui-black); }
-body.flow-interface .study-heading:focus-within { outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px var(--ui-black); }
+body.flow-interface .study-heading:has(.study-home:focus-visible) { outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px var(--ui-black); }

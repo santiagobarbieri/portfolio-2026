@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Logo y navegación en proyectos · 20 de diciembre de 2026
+
+Corregido el recuadre que quedaba alrededor del logo después del clic; el indicador se conserva al navegar con teclado. El menú se desvanece al abrir un proyecto y vuelve al cerrarlo. La marca y los controles de anterior, cierre y siguiente permanecen disponibles.
+
 ## Proyectos y Archivo · 20 de diciembre de 2026
 
 Eliminados About y Contacto: contenido, navegación, formulario, rutas y código específico. La web queda centrada en Proyectos y Archivo. Los enlaces antiguos por query vuelven a Proyectos; se conservan los seis casos, las18 piezas curadas y sus interacciones.

@@ -168,3 +168,18 @@ body.flow-interface[data-study-page="posters"] .poster-tools__panel { max-height
 @media(max-width:600px) {
  body.flow-interface[data-study-page="posters"] > .study-page { left:20px;right:20px; }
 }
+
+/* Project covers and readers temporarily give the stage to the work. */
+body.flow-interface .study-navigation {
+  transition:opacity 180ms ease-out,visibility 0s;
+}
+body.flow-interface .study-navigation[aria-hidden="true"] {
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:opacity 180ms ease-out,visibility 0s linear 180ms;
+}
+@media(prefers-reduced-motion:reduce) {
+  body.flow-interface .study-navigation,
+  body.flow-interface .study-navigation[aria-hidden="true"] { transition:none; }
+}
