@@ -2,7 +2,8 @@ window.createPortfolioFocusLoop=function(bridge){
 const $=id=>document.getElementById(id), {stage,cam,idx}=bridge, meta=$('focusMeta'); const P=bridge.items.map(p=>({...p,t:p.title,k:p.type,y:p.year,d:p.description,bg:p.surface}));
 const N=P.length, CW=544, CH=408, COUNT=41, HALF=20;
 const pager=$('closeFocus').closest('.nav-controls');pager.classList.add('project-pager');
-const pagerLabel=document.createElement('span');pagerLabel.className='project-nav-label';pagerLabel.setAttribute('aria-hidden','true');$('closeFocus').append(pagerLabel);
+const pagerLabel=document.createElement('span');pagerLabel.className='project-nav-label';pagerLabel.setAttribute('aria-hidden','true');
+const closeIcon=$('closeFocus').querySelector('.close-icon');closeIcon.classList.add('ui-close');$('closeFocus').append(pagerLabel,closeIcon);
 const tags=document.createElement('div');tags.className='focus-tags';meta.append(tags);
 let tagProject=-1;
 function updateTags(index){
@@ -218,7 +219,7 @@ function draw(dt=0,snap=false){
  const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
  const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.66)/.34);
- if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir '+p.t);$('focusOpen').title='Abrir '+p.t;updateTags(mod(center,N))}
+ if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir proyecto: '+p.t);$('focusOpen').title='Abrir proyecto: '+p.t;updateTags(mod(center,N))}
  const mw=geo.metaW;
  const metaLeft=geo.landscape?geo.w/2+g.x+geo.focusW/2+24:(geo.w-mw)/2+g.x;
  const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+geo.captionGap;
@@ -335,13 +336,12 @@ function updateControls(){
  const moving=(mode==='stepping'||mode==='active')&&(Math.abs(remaining)>.003||mode==='active'&&!focusCardReady());
  writeAttribute($('projectProgress'),'aria-busy',moving||mode==='seeking');
  writeAttribute(pager,'aria-busy',Boolean(entrance)||moving||mode==='seeking'||mode==='closing');
- const showingFocus=canClose||mode==='closing'&&engagement>.01;
- writeText(pagerLabel,showingFocus?P[mod(Math.round(pos),N)].t.replace(/\s*[—–]\s*UTDT$/,''):String(mod(Math.round(pos),N)+1).padStart(2,'0'));
+ writeText(pagerLabel,canClose?'Volver al stack':String(mod(Math.round(pos),N)+1).padStart(2,'0'));
  setDisabled($('closeFocus'),entrance);
  const travelling=(mode==='stepping'||mode==='active')&&Math.abs(remaining)>.012;
  setDisabled($('prev'),entrance||travelling&&remaining<0);setDisabled($('next'),entrance||travelling&&remaining>0);
- writeAttribute($('closeFocus'),'aria-label',canClose?'Cerrar foco':'Enfocar proyecto');
- const title=canClose?'Cerrar foco (Esc)':'Enfocar proyecto';if($('closeFocus').title!==title)$('closeFocus').title=title;
+ writeAttribute($('closeFocus'),'aria-label',canClose?'Volver al stack de proyectos':'Enfocar proyecto');
+ const title=canClose?'Volver al stack (Esc)':'Enfocar proyecto';if($('closeFocus').title!==title)$('closeFocus').title=title;
  const focused=String(canClose);if($('closeFocus').dataset.focus!==focused)$('closeFocus').dataset.focus=focused;
  writeText($('focusCounter'),String(mod(Math.round(pos),N)+1).padStart(2,'0')+' / '+String(N).padStart(2,'0'));
 }

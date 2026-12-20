@@ -4,6 +4,14 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Primera etapa de Focus · 20 de diciembre de 2026
+
+Base: `b2869d8`. El centro inferior mostraba el nombre del trabajo aunque su acción cerraba el foco, y la acción de abrir era un overlay invisible sobre el título. Se muestra Abrir proyecto como cápsula de44px en flujo tras la descripción; el centro pasa a Volver al stack con ×. Texto visible y nombre accesible coinciden. La foto conserva su acción, y el caption medido incluye el CTA. El retorno vuelve al número y la acción de enfocar durante el cierre. Se mantienen handlers y relojes existentes.
+
+Geometría:24 estados de los seis focos en320×568,390×844,844×390 y1440×900. CTA visible y alcanzable, separado del pager al menos8px, retorno completo a320px. Sin solapes, overflow, excepciones JS ni404. Evidencia: `/private/tmp/portfolio-focus-controls-fit/`. Esta etapa no modifica las otras vistas ni los catálogos.
+
+Acciones verificadas en1440/390px: CTA y foto abren, el control central y Escape vuelven al stack, flechas conservan selección y navegación. Touch abre el caso; Tab y Enter activan el CTA con movimiento reducido. Sin excepciones JS ni404 en esos recorridos. Evidencia temporal: `/private/tmp/portfolio-focus-controls-actions-qa/` y `/private/tmp/portfolio-focus-controls-keyboard-qa/`. El arnés se ajustó para esperar el asentamiento de las tarjetas y enviar el carácter nativo de Enter; en movimiento reducido el cierre inmediato del lector regresa al stack antes de reenfocar. Build y sintaxis correctos.
+
 ## Logo y menú del lector · 20 de diciembre de 2026
 
 Base: `dfed114`. El recuadre de la marca provenía de :focus-within, que también dibujaba el indicador tras usar mouse/touch. Se restringe a :has(.study-home:focus-visible) y se delega el outline del enlace a una sola cápsula. El menú se retira con fade de180ms desde la preparación del proyecto hasta finalizar su cierre; inert/aria-hidden acompañan el estado. El logo y los controles de proyecto se conservan. El cálculo del encabezado/visor omite la fila oculta; movimiento reducido evita la animación.

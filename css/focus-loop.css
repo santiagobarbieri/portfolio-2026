@@ -126,10 +126,14 @@ body.gooey-interface .nav-controls.project-pager .nav-progress > svg { position:
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus {
   position:relative!important;inset:auto!important;width:auto!important;min-width:104px!important;max-width:100%;height:44px!important;
   border-radius:999px!important;transform:none!important;background:transparent!important;color:#fff!important;opacity:1!important;
+  display:flex!important;align-items:center;justify-content:center;gap:10px;
   padding:0 16px!important;
 }
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus::after { content:none!important; }
 body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus > svg { display:none!important; }
+body.gooey-interface .nav-controls.project-pager .nav-progress #closeFocus[data-focus="true"] > .ui-close {
+  display:block!important;flex:none;width:14px;height:14px;translate:none!important;
+}
 .project-nav-label { display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.1;text-transform:uppercase;white-space:nowrap; }
 body.gooey-interface .nav-controls.project-pager button:focus-visible { outline:2px solid #fff!important;outline-offset:-5px!important;box-shadow:0 0 0 2px var(--ui-black); }
 body.gooey-interface .nav-controls.project-pager button:disabled { cursor:progress; }
@@ -144,14 +148,23 @@ body.gooey-interface .focus-meta[data-compact="true"] h2 {
 }
 body.gooey-interface .focus-meta p,
 body.gooey-interface .focus-meta[data-compact="true"] p { margin:0;font-size:14px;line-height:1.25;max-width:100%;letter-spacing:-.025em; }
-/* The title itself is the keyboard and pointer action for the focused project. */
+/* A visible action follows the description and shares its measured caption. */
 body.gooey-interface .focus-meta .focus-open.gooey-button {
-  position:absolute;top:0;left:0;right:auto;width:100%;height:42px;min-height:0;padding:0;
-  border-radius:0;background:transparent;color:transparent;font-size:0;transform:none;
+  position:relative;inset:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-sizing:border-box;width:max-content;max-width:100%;height:44px;min-height:44px;
+  margin:12px 0 0;padding:0 15px;border-radius:999px;background:var(--ui-black);color:#fff;
+  font-size:12px;line-height:1.2;text-transform:uppercase;transform:none;translate:none;
+  transition:background-color 160ms;
 }
 body.gooey-interface .focus-meta .focus-open.gooey-button::before { content:none; }
-body.gooey-interface .focus-meta .focus-open svg { display:none; }
-body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid var(--ui-black);outline-offset:3px; }
+body.gooey-interface .focus-meta .focus-open svg { display:block;flex:none;width:12px;height:12px;margin:0; }
+body.gooey-interface .focus-meta .focus-open:focus-visible { outline:2px solid #fff;outline-offset:-5px;box-shadow:0 0 0 2px var(--ui-black); }
+@media(hover:hover) and (pointer:fine) {
+ body.gooey-interface .focus-meta .focus-open.gooey-button:not(:disabled):hover { background:var(--ui-black-hover);text-decoration:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body.gooey-interface .focus-meta .focus-open.gooey-button { transition:none; }
+}
 .focus-tags { position:absolute;right:0;bottom:calc(100% + 12px);display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:6px;max-width:100%;pointer-events:none; }
 .focus-tags__item { box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-height:28px;max-width:100%;padding:5px 11px;border:1px solid var(--ui-black);border-radius:999px;background:#fafafa;color:var(--ui-black);font-size:12px;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase; }
 @media(max-width:600px), (max-width:900px) and (hover:none) and (pointer:coarse) {

@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## Focus · abrir y volver · 20 de diciembre de 2026
+
+Primera mejora del recorrido: botón visible Abrir proyecto con flecha debajo de la descripción; el control inferior indica Volver al stack con cruz. Se conservan foto clickeable, flechas, Escape y navegación por teclado. La ficha reserva el espacio real del botón para mantenerse dentro de pantalla.
+
 ## Logo y navegación en proyectos · 20 de diciembre de 2026
 
 Corregido el recuadre que quedaba alrededor del logo después del clic; el indicador se conserva al navegar con teclado. El menú se desvanece al abrir un proyecto y vuelve al cerrarlo. La marca y los controles de anterior, cierre y siguiente permanecen disponibles.

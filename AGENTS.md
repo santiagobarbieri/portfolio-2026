@@ -1,5 +1,11 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Focus · acciones explícitas · 20 de diciembre de 2026
+
+Primera etapa de las mejoras acordadas: únicamente los controles de Focus. Abrir proyecto es un botón visible de44px después de la descripción, con flecha y nombre accesible del trabajo. Retirar el overlay invisible sobre el título. El centro inferior dice Volver al stack y muestra × mientras su acción cierra el foco; browsing conserva el número. Al salir vuelve a indicar Enfocar proyecto. La foto también abre y Escape conserva su función.
+
+El cálculo de captionHeight incluye el botón en flujo y reserva su altura antes de colocar la imagen. Conservar el espacio hasta el pager, etiquetas, teclado/touch y movimiento reducido. No avanzar automáticamente a los cambios propuestos de Stack, encuadres, casos o Archivo; se trabajarán en etapas posteriores. Publicación automática autorizada vigente.
+
 ## Logo limpio y menú oculto en proyectos · 20 de diciembre de 2026
 
 El menú de Proyectos/Archivo se desvanece al iniciar la apertura de un proyecto, permanece oculto durante lectura, cambio entre casos, visor y cierre, y regresa al terminar o cancelar. La marca Santiago Barbieri permanece visible. Usar inert y aria-hidden para retirar también los objetivos invisibles del teclado. Medir el área segura y el visor sin reservar la fila del menú oculto. Movimiento reducido omite el fade. Esta excepción sustituye las instrucciones anteriores de mostrar siempre el menú dentro de proyectos.

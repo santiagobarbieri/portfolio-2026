@@ -370,7 +370,7 @@
       <button type="button" data-mobile-step="1" aria-label="Ver tarjeta siguiente"><svg class="ui-arrow ui-arrow--right" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
     </div>
   </section>
-  <p class="visually-hidden" id="study-help">Scroll o arrastre para recorrer. Las flechas avanzan una tarjeta por vez. Tocá una tarjeta para enfocarla y otra vez para abrir.</p>
+  <p class="visually-hidden" id="study-help">Scroll o arrastre para recorrer. Las flechas avanzan una tarjeta por vez. Tocá una tarjeta para enfocarla. En foco, Abrir proyecto entra al trabajo y Volver al stack recupera la vista general. También podés tocar la foto para abrir.</p>
   <output class="visually-hidden" data-current>Plano 01 — Apolo Studios</output>
   <p class="study-notice" role="status" aria-live="polite" data-notice></p>
 
@@ -398,7 +398,7 @@
     </section>
   </main>
 </noscript>
-<section class="focus-meta" id="focusMeta" aria-hidden="true"><div class="focus-logo" id="focusCounter">01 / 06</div><div><h2 id="focusTitle"></h2><p id="focusDesc"></p></div><div class="focus-kind" id="focusKind"></div><button id="focusOpen" class="focus-open" type="button">Abrir proyecto <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></section>
+<section class="focus-meta" id="focusMeta" aria-label="Proyecto enfocado" aria-hidden="true"><div class="focus-logo" id="focusCounter">01 / 06</div><div><h2 id="focusTitle"></h2><p id="focusDesc"></p></div><div class="focus-kind" id="focusKind"></div><button id="focusOpen" class="focus-open" type="button" aria-controls="portfolio-reader">Abrir proyecto <svg class="ui-arrow ui-arrow--out" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button></section>
 <div class="study-bottom-field" aria-hidden="true"></div>
 <aside class="study-home-guide" aria-label="Cómo recorrer los proyectos"><p class="study-home-guide__project" data-home-project>Apolo Studios</p><p class="study-home-guide__hint">Deslizá para recorrer · Tocá para enfocar</p><button class="study-motion-toggle" type="button" aria-pressed="false">Pausar movimiento</button></aside>
 <nav class="nav-controls" aria-label="Navegación entre proyectos"><button id="prev" type="button" aria-label="Proyecto anterior" title="Proyecto anterior (←)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(225 4.5 4.5)"/></svg></button><div class="nav-progress" ><svg id="projectProgress" viewBox="0 0 60 60" role="progressbar" aria-label="Posición en el carrusel" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><circle class="ring-track" id="projectTrack" cx="30" cy="30" r="27"/><circle class="ring-value" id="projectRing" cx="30" cy="30" r="27" pathLength="100"/></svg><button id="closeFocus" type="button" title="Enfocar proyecto" aria-label="Enfocar proyecto" disabled><svg class="close-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><button id="next" type="button" aria-label="Proyecto siguiente" title="Proyecto siguiente (→)"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2 1.5h5.5V7" transform="rotate(45 4.5 4.5)"/></svg></button></nav>
