@@ -31,10 +31,30 @@
       el.dataset.gooeyTrigger='';
       return {el,group:el.closest('.study-nav-group'),kind:el.dataset.view};
     });
-    const clusters=new Map();
+    const clusters=new Map(),tabMotions=new Map();
+    let selectedTab=null;
     function request(measure=false){metricsDirty||=measure;if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(render)}
+    function stopTabMotions(){tabMotions.forEach(animation=>animation.cancel());tabMotions.clear()}
+    function labelMotion(tab,frames,duration){
+      tabMotions.get(tab)?.cancel();
+      const animation=tab.el.querySelector('.gooey-tab-label').animate(frames,{duration,easing:'cubic-bezier(.22,.7,.2,1)'});
+      tabMotions.set(tab,animation);
+      animation.finished.then(()=>{if(tabMotions.get(tab)===animation)tabMotions.delete(tab)}).catch(()=>{});
+    }
+    function moveSelection(previous,next){
+      if(!previous||!next||reduced.matches||nav.inert||document.hidden){stopTabMotions();return}
+      const direction=Math.sign(tabs.indexOf(next)-tabs.indexOf(previous))||1;
+      const outgoing=previous.el.querySelector('.gooey-tab-label'),incoming=next.el.querySelector('.gooey-tab-label');
+      const oldStyle=getComputedStyle(outgoing),oldFrame={transform:oldStyle.transform,opacity:oldStyle.opacity};
+      const continuing=tabMotions.has(next),newStyle=getComputedStyle(incoming),newFrame={transform:newStyle.transform,opacity:newStyle.opacity};
+      tabMotions.get(previous)?.cancel();tabMotions.get(next)?.cancel();
+      const outgoingRest=getComputedStyle(outgoing).transform,incomingRest=getComputedStyle(incoming).transform;
+      labelMotion(previous,[oldFrame,{transform:`translateX(${-direction*8}px)`,opacity:.65,offset:.38},{transform:outgoingRest,opacity:1}],330);
+      labelMotion(next,[continuing?newFrame:{transform:`translateX(${direction*14}px) scale(.97)`,opacity:.5},{transform:incomingRest,opacity:1}],410);
+    }
     function updateTargets(){
-      const selected=sectionKey(actualSection);
+      const selected=sectionKey(actualSection),next=tabs.find(tab=>tab.kind===selected);
+      if(next!==selectedTab){const previous=selectedTab;selectedTab=next;moveSelection(previous,next)}
       for(const tab of tabs){
         const active=tab.kind===selected;
         tab.group.classList.toggle('is-page-active',active);
@@ -118,8 +138,8 @@
     document.addEventListener('pointerout',event=>{if(event.target.closest?.('.gooey-cluster,.gooey-button'))request()},{passive:true,signal});
     document.addEventListener('focusin',()=>request(),{signal});document.addEventListener('focusout',()=>request(),{signal});
     window.addEventListener('resize',()=>request(true),{passive:true,signal});document.fonts.ready.then(()=>request(true));
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)request(true)},{signal});
-    const preferenceChange=()=>request(true);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTabMotions();else request(true)},{signal});
+    const preferenceChange=()=>{if(reduced.matches)stopTabMotions();request(true)};
     reduced.addEventListener('change',preferenceChange,{signal});mobile.addEventListener('change',preferenceChange,{signal});
     discover();updateTargets();request(true);
     return {
@@ -128,7 +148,7 @@
       cancelPending(){return false},
       setSection(kind){actualSection=sectionKey(kind);updateTargets();request(true)},
       refresh(){discover();updateTargets();request(true)},
-      destroy(){disposed=true;lifecycle.abort();cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();clusters.forEach(entry=>entry.svg.remove());clusters.clear();defsRoot.remove()}
+      destroy(){disposed=true;lifecycle.abort();cancelAnimationFrame(frame);stopTabMotions();observer.disconnect();resize.disconnect();clusters.forEach(entry=>entry.svg.remove());clusters.clear();defsRoot.remove()}
     };
   };
 })();

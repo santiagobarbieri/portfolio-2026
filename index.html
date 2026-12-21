@@ -322,6 +322,7 @@
   <link rel="stylesheet" href="./css/interface-boxes.css">
   <link rel="stylesheet" href="./css/wildfolk-case.css">
   <link rel="stylesheet" href="./css/poster-wall.css">
+  <link rel="stylesheet" href="./css/about-sidebar.css">
   <link rel="stylesheet" href="./css/gooey-interface.css">
 </head>
 <body class="study-loading">
@@ -332,7 +333,9 @@
   </h1>
   <button class="study-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="study-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <nav class="study-navigation" aria-label="Navegación principal">
+    <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about">About</button></div>
     <div class="study-nav-group study-nav-group--projects is-page-active"><button class="study-nav-trigger" type="button" data-view="projects" aria-current="page">Proyectos</button></div>
+    <div class="study-nav-group study-nav-group--contact"><button class="study-nav-trigger" type="button" data-view="contact">Contacto</button></div>
     <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters">Archivo</button></div>
   </nav>
   <div class="study-menu-panel" id="study-menu-panel">
@@ -405,6 +408,7 @@
 
 <script src="./assets/scripts/focus-loop.js"></script>
 <script src="./assets/scripts/poster-wall.js"></script>
+<script src="./assets/scripts/about-sidebar.js"></script>
 <script src="./assets/scripts/gooey-interface.js"></script>
   <script>
     (() => {
@@ -452,6 +456,7 @@
       const coverWidth = config.size * .80, coverHeight = config.size * .60;
       let enteredAt = Infinity, infoSequence = null, pageName = '', lastFocus = null, openingToken = 0, pageVideoObserver = null;
       let clearCaseJourney = null, clearPageExtras = null, activeProjectTransition = null;
+      let aboutSidebar = null, aboutContactActive = false, aboutScrollIntent = null;
       let homeEntranceSeen = false;
       try { homeEntranceSeen = sessionStorage.getItem('portfolio.home-entrance') === 'seen'; } catch {}
       function rememberHomeEntrance() {
@@ -1201,7 +1206,7 @@
       // animation controls and hundreds of unrelated computed properties do not
       // belong to the transition copy.
       const snapshotProperties = `display position top right bottom left z-index box-sizing width height min-width min-height max-width max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left border-top border-right border-bottom border-left border-radius outline outline-offset background color box-shadow text-shadow opacity visibility overflow overflow-x overflow-y overflow-clip-margin scrollbar-gutter scrollbar-width clip clip-path isolation contain content-visibility transform transform-origin transform-style perspective perspective-origin backface-visibility translate rotate scale filter backdrop-filter mix-blend-mode object-fit object-position font font-family font-size font-weight font-style font-stretch font-variation-settings font-feature-settings font-kerning line-height letter-spacing word-spacing text-align text-align-last text-transform text-indent text-decoration white-space text-overflow overflow-wrap word-break writing-mode direction vertical-align list-style flex flex-direction flex-wrap flex-basis flex-grow flex-shrink order align-items align-content align-self justify-content justify-items justify-self grid-template-columns grid-template-rows grid-auto-columns grid-auto-rows grid-auto-flow grid-column grid-row column-gap row-gap columns column-count column-width column-fill column-rule fill fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset paint-order vector-effect`.split(' ');
-      const snapshotPrunable = '.poster-piece,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section';
+      const snapshotPrunable = '.poster-piece,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section,[data-about-flow]';
       function snapshotSectionSource() {
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
@@ -1388,7 +1393,7 @@
         actions.querySelector('button')?.focus({ preventScroll: true });
       }
 
-      const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.case-cover,.case-piece,.case-description';
+      const flowResponseSelector='.study-plane,.focus-meta,.poster-piece,.case-cover,.case-piece,.case-description,[data-about-flow]';
       const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
       function beginFlowResponse(state) {
         if(!state.snapshot||preference.matches||state.viewportChanged||!state.current())return;
@@ -1420,7 +1425,7 @@
         state.response=null;
       }
 
-      // Projects and Archive share one horizontal axis. Only their visible contents travel;
+      // Main sections share one horizontal axis. Only their visible contents travel;
       // the native header remains interactive above this stationary canvas.
       async function playSectionFlow(state) {
         if (!state.snapshot || preference.matches || state.viewportChanged) return state.current();
@@ -1434,6 +1439,7 @@
         const selectors = [
           '.study-plane','.focus-meta','.nav-controls',
           '.poster-piece','.poster-tools','.poster-wall__empty',
+          '[data-about-flow]',
           '.case-cover','.case-top-tags','.case-piece','.case-palette__chip','.case-type-sheet','.case-description',
           '.case-feature__video','.case-feature__label','.case-next-projects__item','.study-case-navigation'
         ].join(',');
@@ -1484,7 +1490,7 @@
           const fields=new Set();
           for(const {node} of measured)for(let parent=node.parentElement;parent&&parent!==screen;parent=parent.parentElement)if(!candidates.includes(parent))fields.add(parent);
           fields.forEach(node=>node.style.setProperty('background','transparent','important'));
-          screen.querySelectorAll('.study-page,.case-presentation,.case-sequence,.case-exhibit,.case-asset-grid,.case-summary,.case-feature,.case-backdrop,.case-palette').forEach(node=>node.style.setProperty('background','transparent','important'));
+          screen.querySelectorAll('.study-page,.case-presentation,.case-sequence,.case-exhibit,.case-asset-grid,.case-summary,.case-feature,.case-backdrop,.case-palette,.about-sidebar').forEach(node=>node.style.setProperty('background','transparent','important'));
           screen.querySelectorAll('[data-page-content]').forEach(node=>{
             node.style.setProperty('overflow','visible','important');
           });

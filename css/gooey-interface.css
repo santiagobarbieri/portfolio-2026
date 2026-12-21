@@ -78,14 +78,26 @@ body.flow-interface .study-nav-trigger {
   letter-spacing:-.04em;
   text-transform:uppercase;
   white-space:nowrap;
-  overflow:visible;
+  overflow:hidden;
   transform:none!important;
   translate:none!important;
   transition:background-color 160ms,color 160ms;
   touch-action:manipulation;
 }
 body.flow-interface .study-nav-trigger::before,body.flow-interface .study-nav-trigger::after { content:none!important; }
-body.flow-interface .gooey-tab-label { position:static;display:block;width:auto;translate:none;line-height:1;pointer-events:none; }
+body.flow-interface .gooey-tab-label {
+  position:static;display:block;width:auto;translate:none;line-height:1;pointer-events:none;
+  transform-origin:center;transition:transform 160ms var(--ui-ease);
+}
+/* Only the lettering moves; pill borders and native hit targets stay in place. */
+body.flow-interface .study-nav-trigger:active .gooey-tab-label { transform:translateY(1px) scale(.97); }
+@media(hover:hover) and (pointer:fine) {
+ body.flow-interface .study-nav-trigger:not(:active):hover .gooey-tab-label { transform:translateY(-1px); }
+}
+body.flow-interface .study-nav-trigger:focus-visible .gooey-tab-label { transform:translateY(-1px); }
+@media(prefers-reduced-motion:reduce) {
+ body.flow-interface .gooey-tab-label { transition:none;transform:none!important; }
+}
 body.flow-interface .study-nav-trigger[aria-current="page"] { background:#c8ff00!important;color:var(--ui-black)!important; }
 body.flow-interface .study-nav-trigger:focus-visible { outline:2px solid var(--ui-black);outline-offset:4px; }
 body.flow-interface .study-heading:has(.study-home:focus-visible) { outline:2px solid var(--ui-black);outline-offset:4px; }
