@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## About lateral, navegación con movimiento y nuevos pósters · 21 de diciembre de 2026
+
+Santiago reintroduce About según su nueva referencia: retrato e índice01–05 fijos a la izquierda en desktop; contenido nativo que recorre la columna derecha. Cinco capítulos: Presentación, Mirada, Mi trabajo, Exploraciones y Formación. Contacto y footer continúan al pie del mismo About. El menú contiene About < Proyectos < Contacto < Archivo; Contacto desplaza hacia el pie del About, sin recuperar el formulario eliminado. Esta decisión reemplaza la eliminación de ambas secciones del20 de diciembre.
+
+La foto y el contenido son los aprobados anteriormente. No usar los rectángulos grises del boceto como placeholders finales. En móvil el retrato encabeza el flujo y el índice horizontal acompaña todos los capítulos. Los saltos reservan navegación/índice y conservan foco; scroll suave interrumpible. Al cambiar de vista, los elementos marcados data-about-flow viajan de forma independiente. Los botones acompañan la selección con un relevo lateral de texto, con hit targets estables y movimiento reducido.
+
+Una apertura fresca o recarga limpia los parámetros de vista/proyecto y comienza siempre en Proyectos; el historial interno sigue restaurando las vistas recorridas durante la visita. Conservar Focus y menú oculto dentro de proyectos. El Archivo pasa de18 a21 piezas: se agregan #085 Paris, Texas, #086 Serdica y #087 Basement desde POSTERS FOR PORTFOLIO; originales intactos y sin sobrescribir versiones anteriores. Esas tres piezas también aparecen en Exploraciones. Publicar cambios terminados según autorización vigente.
+
 ## Focus · acciones explícitas · 20 de diciembre de 2026
 
 Primera etapa de las mejoras acordadas: únicamente los controles de Focus. Abrir proyecto es un botón visible de44px después de la descripción, con flecha y nombre accesible del trabajo. Retirar el overlay invisible sobre el título. El centro inferior dice Volver al stack y muestra × mientras su acción cierra el foco; browsing conserva el número. Al salir vuelve a indicar Enfocar proyecto. La foto también abre y Escape conserva su función.

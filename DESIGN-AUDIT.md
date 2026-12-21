@@ -4,6 +4,16 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## About lateral y navegación animada · 21 de diciembre de 2026
+
+Base de integración: `45eb46f`, con módulos y medios preparados previamente. La nueva indicación reintroduce About y Contacto: cinco capítulos a la derecha, retrato/índice sticky a la izquierda, contacto/footer al pie. Móvil presenta el retrato seguido de contenido e índice horizontal sticky. Los saltos devuelven una Promise al asentarse o interrumpirse, reservan ambos controles y permiten salir sin listeners o RAF pendientes. El contacto usa exclusivamente email confirmado, sin formulario ni redes inventadas.
+
+Se incorporan piezas About al flujo compartido para que retrato, índice, textos y medios viajen por separado. Las pills responden con desplazamiento lateral de sus etiquetas conservando sus objetivos nativos. Inicio fresco/recarga limpia las rutas de vista/proyecto para abrir siempre Proyectos; Atrás/Adelante dentro de la visita mantiene su lógica. Se conserva la ocultación del menú dentro del proyecto y el Focus reciente.
+
+Tres pósters nuevos, con números85–87, se agregan a las18 piezas curadas: Paris, Texas, Serdica y Basement. Versiones anteriores de Paris, Texas y Basement se conservan como archivos/objetos diferentes. Originales Desktop intactos; miniaturas400px y previews800px, sin ampliar el original de Basement595px. Los catálogos de seis proyectos y las18 selecciones anteriores permanecen intactos.
+
+Verificación:431 referencias locales válidas, sintaxis JS y build correctos; los84objetos anteriores de Archivo y los6proyectos se cotejan sin cambios semánticos. Smoke integrado de15estados en1440/390/320px: About/capítulos/contacto, regreso, Archivo21 y tres aperturas frescas con query que vuelven a Proyectos, sin errores JS ni404. Revisión final desktop01–05 y móvil7estados de05→Contacto→About, foco/índice sticky y movimiento por piezas. Corregida la activación prematura de Contacto durante Formación. La aserción inicial del arnés desktop exigía intro.top>0 aunque el texto ya reserva128px; se corrigió esa expectativa sin alterar la composición. Evidencia temporal: `/private/tmp/portfolio-about-final-smoke/`, `/private/tmp/portfolio-about-sidebar-v5-qa/`, `/private/tmp/portfolio-about-sidebar-v5-mobile-qa/` y `/private/tmp/portfolio-section-label-motion-qa/`.
+
 ## Primera etapa de Focus · 20 de diciembre de 2026
 
 Base: `b2869d8`. El centro inferior mostraba el nombre del trabajo aunque su acción cerraba el foco, y la acción de abrir era un overlay invisible sobre el título. Se muestra Abrir proyecto como cápsula de44px en flujo tras la descripción; el centro pasa a Volver al stack con ×. Texto visible y nombre accesible coinciden. La foto conserva su acción, y el caption medido incluye el CTA. El retorno vuelve al número y la acción de enfocar durante el cierre. Se mantienen handlers y relojes existentes.

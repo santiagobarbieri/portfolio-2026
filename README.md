@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## About lateral y navegación animada · 21 de diciembre de 2026
+
+About recupera el retrato y contenido aprobado en cinco capítulos, con foto/índice fijos a la izquierda y lectura por la columna derecha. Contacto y footer están al final del recorrido. En móvil el contenido se adapta a un flujo vertical con índice de capítulos. La navegación acompaña los cambios con desplazamiento de etiquetas y transición de las piezas; movimiento reducido conserva acceso directo.
+
+Cada apertura o recarga comienza en Proyectos. El historial interno sigue funcionando. El Archivo incorpora Paris, Texas, Serdica y Basement (#085–087), para un total de21 piezas seleccionadas; también se muestran en Exploraciones.
+
 ## Focus · abrir y volver · 20 de diciembre de 2026
 
 Primera mejora del recorrido: botón visible Abrir proyecto con flecha debajo de la descripción; el control inferior indica Volver al stack con cruz. Se conservan foto clickeable, flechas, Escape y navegación por teclado. La ficha reserva el espacio real del botón para mantenerse dentro de pantalla.

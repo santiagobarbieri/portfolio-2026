@@ -31,7 +31,7 @@ body.flow-interface[data-study-page="about"] > .study-page {
   align-self:start;
   min-width:0;
 }
-.about-sidebar__portrait { margin:0;width:100%;aspect-ratio:482/562;overflow:hidden; }
+.about-sidebar__portrait { margin:0;width:100%;aspect-ratio:482/562;max-height:calc(100dvh - var(--about-top) - 24px);overflow:hidden; }
 .about-sidebar__portrait img { display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%; }
 .about-sidebar__index {
   position:absolute;
@@ -147,8 +147,8 @@ body.flow-interface[data-study-page="about"] > .study-page {
 @media(max-width:900px), (max-height:600px) {
   .about-sidebar { --about-top:calc(var(--section-nav-bottom,108px) + 24px); }
   .about-sidebar__journey { display:block;width:auto;max-width:none;margin:0 20px; }
-  .about-sidebar__sidebar { position:static;padding-top:var(--about-top); }
-  .about-sidebar__portrait { width:min(100%,480px);max-height:560px;aspect-ratio:4/5;margin:0 auto; }
+  .about-sidebar__sidebar { display:contents; }
+  .about-sidebar__portrait { width:min(100%,480px);max-height:560px;aspect-ratio:4/5;margin:var(--about-top) auto 0; }
   .about-sidebar__index { position:sticky;z-index:12;top:calc(var(--section-nav-bottom,108px) + 12px);left:auto;display:flex;justify-content:space-between;gap:8px;width:100%;max-width:480px;margin:18px auto 0;padding:0;transform:none;background:#fff;border-radius:999px; }
   .about-sidebar__section-link { flex:none; }
   .about-sidebar__section-link > span { width:34px;height:34px; }

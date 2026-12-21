@@ -10,7 +10,7 @@
     const keys = ['intro', 'approach', 'work', 'interests', 'education'];
     const labels = ['Presentación', 'Mirada', 'Mi trabajo', 'Exploraciones', 'Formación'];
     const chapters = [], indexButtons = [], animations = new Set();
-    let disposed = false, frame = 0, contactActive = null;
+    let disposed = false, frame = 0, contactActive = null, scrollRequest = null;
     const node = (tag, className, text) => {
       const result = document.createElement(tag);
       if (className) result.className = className;
@@ -171,27 +171,55 @@
     footerRow.append(node('p', '', 'Buenos Aires, Argentina · Portfolio 2026'));
     const backToTop = node('button', 'about-sidebar__back-top', 'Volver arriba'); backToTop.type = 'button';
     backToTop.append(node('span', '', '↑'));
-    backToTop.addEventListener('click', () => scrollToSection('intro', {focus:true}), {signal});
+    backToTop.addEventListener('click', () => scrollToTarget(root, {focus:true}), {signal});
     footerRow.append(backToTop); footer.append(signature, footerRow); root.append(footer);
 
     function headerBottom() {
       return Math.max(0, ...[...document.querySelectorAll('.study-heading,.study-navigation')]
         .filter(element => !element.inert).map(element => element.getBoundingClientRect().bottom));
     }
+    function finishScroll(complete = false) {
+      const request = scrollRequest; if (!request) return;
+      scrollRequest = null; cancelAnimationFrame(request.frame); request.controller.abort();
+      if (!complete) scroller.scrollTo({top:scroller.scrollTop, behavior:'instant'});
+      if (complete && request.focus) request.target.querySelector('h2')?.focus({preventScroll:true});
+      schedule(); request.resolve(complete);
+    }
     function scrollToTarget(target, {behavior = 'smooth', focus = false} = {}) {
-      if (disposed || !target) return;
-      const offset = headerBottom() + 24 + (mobile.matches && target !== chapters[0] ? chapterIndex.offsetHeight + 16 : 0);
-      const top = Math.max(0, scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset);
-      scroller.scrollTo({top, behavior:reduced.matches ? 'instant' : behavior});
-      if (focus) target.querySelector('h2')?.focus({preventScroll:true});
-      schedule();
+      if (disposed || !target) return Promise.resolve(false);
+      finishScroll();
+      const offset = headerBottom() + 24 + (mobile.matches ? chapterIndex.offsetHeight + 16 : 0);
+      const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      const top = Math.min(maximum, Math.max(0, scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset));
+      const instant = reduced.matches || behavior !== 'smooth';
+      if (instant || Math.abs(scroller.scrollTop - top) < 1) {
+        scroller.scrollTo({top, behavior:'instant'});
+        if (focus) target.querySelector('h2')?.focus({preventScroll:true});
+        update(); return Promise.resolve(true);
+      }
+      return new Promise(resolve => {
+        const request = {resolve, target, focus, controller:new AbortController(), frame:0}; scrollRequest = request;
+        const interrupt = () => finishScroll(false);
+        for (const type of ['wheel','pointerdown','keydown']) scroller.addEventListener(type, interrupt, {passive:true, signal:request.controller.signal});
+        const started = performance.now(); let previous = scroller.scrollTop, still = 0;
+        const tick = now => {
+          if (scrollRequest !== request) return;
+          if (disposed || !root.isConnected) {finishScroll(false); return;}
+          const position = scroller.scrollTop;
+          still = Math.abs(position - previous) < .2 ? still + 1 : 0; previous = position;
+          if (Math.abs(position - top) < 1 && still >= 2) {finishScroll(true); return;}
+          if (now - started > 240 && still >= 8 || now - started > 2400) {finishScroll(false); return;}
+          request.frame = requestAnimationFrame(tick);
+        };
+        scroller.scrollTo({top, behavior:'smooth'}); request.frame = requestAnimationFrame(tick); schedule();
+      });
     }
     function scrollToSection(key, options = {}) {
       let index = typeof key === 'number' ? key : keys.indexOf(key);
       if (index < 0 && /^0?[1-5]$/.test(String(key))) index = Number(key) - 1;
-      scrollToTarget(chapters[index] || chapters[0], options);
+      return scrollToTarget(chapters[index] || chapters[0], options);
     }
-    function scrollToContact(options = {}) {scrollToTarget(contact, options);}
+    function scrollToContact(options = {}) {return scrollToTarget(contact, options);}
     function update() {
       frame = 0; if (disposed || !root.isConnected) return;
       const reader = scroller.getBoundingClientRect();
@@ -199,7 +227,8 @@
       let current = 0;
       chapters.forEach((chapter, index) => {if (chapter.getBoundingClientRect().top <= targetLine) current = index;});
       const contactRect = contact.getBoundingClientRect();
-      const inContact = contactRect.top < reader.bottom - Math.min(200, scroller.clientHeight * .35);
+      const atEnd = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2;
+      const inContact = contactRect.top <= targetLine || atEnd && contactRect.top < reader.top + scroller.clientHeight * .55;
       indexButtons.forEach((button, index) => {
         const active = !inContact && index === current;
         if (active) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
@@ -226,7 +255,7 @@
     return {
       scrollToSection, scrollToContact,
       destroy() {
-        disposed = true; lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
+        disposed = true; finishScroll(false); lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
         animations.forEach(animation => animation.cancel()); animations.clear(); root.classList.remove('about-sidebar');
       }
     };
