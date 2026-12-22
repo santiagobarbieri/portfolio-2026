@@ -2080,18 +2080,43 @@
         button.addEventListener('click',()=>navigateSection(button.dataset.view));
       });
       const aboutContent = {
-        intro: { title: 'Santiago Barbieri', paragraphs: ['Diseñador gráfico, director creativo, desarrollador web y fotógrafo.', 'Soy cofundador y director creativo de Apolo Studios, en Buenos Aires.', 'Este portfolio reúne mi trabajo para marcas y mis exploraciones personales.'] },
-        approach: { title: 'Distintas formas. Una misma manera de mirar.', paragraphs: [], disciplines: ['Identidad visual', 'Dirección creativa', 'Fotografía', 'Desarrollo web'] },
-        work: { title: 'Trabajo seleccionado' },
-        interests: { title: 'Intereses y exploraciones', items: ['Música', 'Cine', 'Libros y diseño', 'Fotografía'] },
-        education: { title: 'Formación', items: [{title:'Desarrollo web',detail:'Formación en desarrollo web · Coderhouse',year:''},{title:'Inglés · C1',detail:'Certificate in Advanced English · Cambridge English · CAE',year:''}] }
+        intro: {
+          label:'Sobre mí', title:'Soy Santiago.',
+          paragraphs:[
+            'Soy diseñador gráfico y director creativo. También trabajo en fotografía y desarrollo web.',
+            'Soy cofundador de Apolo Studios, en Buenos Aires. Este portfolio reúne mi trabajo para marcas y mis proyectos personales.'
+          ]
+        },
+        approach: {
+          label:'Apolo Studios', title:'Apolo Studios, desde adentro.', projectId:0,
+          paragraphs:['En Apolo soy director creativo. Mi trabajo incluye la identidad visual de la marca, las gráficas de las prendas y la dirección creativa de sus campañas.']
+        },
+        work: {
+          label:'Proyectos personales', title:'También exploro otros formatos.',
+          paragraphs:['La identidad de una marca ficticia y una serie de fotografías: dos proyectos personales que también forman parte de mi trabajo.']
+        },
+        interests: {
+          label:'Intereses', title:'Cine, música, libros y fotografía.',
+          paragraphs:['Los afiches personales son otra parte de mi trabajo. En ellos aparecen el cine, la música y los libros que me interesan.']
+        },
+        education: {
+          label:'Formación', title:'Formación en web e inglés.',
+          items:[
+            {title:'Desarrollo web',detail:'Formación en desarrollo web · Coderhouse'},
+            {title:'Inglés · C1',detail:'Certificate in Advanced English · Cambridge English · CAE'}
+          ]
+        }
       };
       function openAbout(prepared = false) {
         if (!prepared) return navigateSection('about');
         beginPage('about', 'Sobre mí');
-        const projects = [0,5].map(id => ({ ...catalogue[id], id }));
-        projects.push({id:'zapallar',kind:'photo',title:'Zapallar',description:'Fotografías de paisaje y escenas de Zapallar, Chile.',cover:'./assets/images/zapallar/IMG_4660-1600.webp',alt:'Paisaje de Zapallar, Chile',w:1600,h:898});
-        const explorations = [85,86,87,1,2].map(number => archiveItems.find(item => item.posterNumber === number)).filter(Boolean).map(item => ({...(item.preview||item.thumbnail||item),fullSrc:item.src,name:item.name,alt:item.alt||item.name}));
+        const projects = [
+          {...catalogue[0],id:0,role:'Cofundador · Director creativo',description:''},
+          {...catalogue[5],id:5,role:'Proyecto personal · Identidad y packaging',description:'Identidad, ilustración y packaging para una marca ficticia de cerveza artesanal.'}
+        ];
+        projects.push({id:'zapallar',kind:'photo',title:'Zapallar',role:'Fotografía personal',description:'Paisajes y escenas de Zapallar, Chile.',cover:'./assets/images/zapallar/IMG_4660-1600.webp',alt:'Paisaje de Zapallar, Chile',w:1600,h:898});
+        const explorations = [85,86,87,1].map(number => archiveItems.find(item => item.posterNumber === number)).filter(Boolean).map(item => ({...(item.preview||item.thumbnail||item),fullSrc:item.src,name:item.name,alt:item.alt||item.name}));
+        explorations.push({src:'./assets/images/stephen-king/PET%20SEMATARY-800.webp',fullSrc:'./assets/images/stephen-king/PET%20SEMATARY-800.webp',alt:'Exploración gráfica de Pet Sematary, de Stephen King',name:'Pet Sematary',w:800,h:1132});
         explorations.push({src:'./assets/images/zapallar/IMG_4673-800.webp',alt:'Fotografía de Zapallar, Chile',name:'Zapallar',w:800,h:1067});
         const api = window.createAboutSidebar({
           scroller:page,root:pageContent,

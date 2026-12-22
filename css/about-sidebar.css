@@ -99,6 +99,14 @@ body[data-section-loading] .about-sidebar .about-sidebar__index { transition:non
 .about-sidebar__paragraph:last-child { margin-bottom:0; }
 .about-sidebar__disciplines { display:grid;gap:0;list-style:none;margin:40px 0 0;padding:0; }
 .about-sidebar__disciplines li { padding:15px 0;border-top:1px solid color-mix(in srgb,var(--ui-black) 20%,transparent);font-size:clamp(22px,2.1vw,34px);line-height:1.15;letter-spacing:-.045em; }
+/* Short cues support the portrait-led story without adding another toolbar. */
+.about-sidebar__scroll-hint { display:flex;align-items:center;gap:16px;margin:38px 0 0;font-size:13px;line-height:1.4; }
+.about-sidebar__scroll-hint span { font-size:20px;line-height:1; }
+.about-sidebar__project-role { margin:0;font-size:11px;line-height:1.4;letter-spacing:.025em;text-transform:uppercase; }
+.about-sidebar__project-heading { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;min-width:0; }
+.about-sidebar__project-invitation { display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;line-height:1.3;text-decoration:underline;text-underline-offset:4px;cursor:pointer;touch-action:manipulation; }
+.about-sidebar__project-invitation svg { width:14px;height:14px; }
+.about-sidebar__project-invitation:focus-visible { outline:2px solid currentColor;outline-offset:3px; }
 .about-sidebar__projects { display:grid;gap:44px; }
 .about-sidebar__project { margin:0;min-width:0; }
 .about-sidebar__media-button { display:block;width:100%;max-width:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation; }
@@ -138,13 +146,15 @@ body[data-section-loading] .about-sidebar .about-sidebar__index { transition:non
 .about-sidebar__action--secondary { background:#fff;color:var(--ui-black); }
 .about-sidebar__action:focus-visible { outline:2px solid currentColor;outline-offset:3px; }
 .about-sidebar__copy-status { flex-basis:100%;min-height:1.35em;margin:2px 0 0;font-size:13px;line-height:1.35; }
-.about-sidebar__footer { margin:0 6.55vw;padding:48px 0 30px;border-top:1px solid color-mix(in srgb,var(--ui-black) 20%,transparent); }
-.about-sidebar__signature { display:flex;align-items:center;gap:clamp(16px,2vw,32px); }
-.about-sidebar__signature p { margin:0;font-size:clamp(28px,5.5vw,88px);line-height:1;letter-spacing:-.065em;text-transform:uppercase; }
-.about-sidebar__signature .about-sidebar__mark { flex:none;width:clamp(30px,4vw,64px);height:auto;color:var(--ui-black); }
-.about-sidebar__footer-row { display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:46px;font-size:13px;line-height:1.35; }
-.about-sidebar__footer-row p { margin:0; }
-.about-sidebar__back-top { display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:none;min-height:44px;margin:0;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation; }
+.about-sidebar__footer { min-width:0;margin:0 6.55vw;padding:48px 0 calc(30px + env(safe-area-inset-bottom,0px));border-top:1px solid color-mix(in srgb,var(--ui-black) 20%,transparent); }
+/* The signature is static artwork: its text column may wrap without squeezing the mark. */
+.about-sidebar__signature { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,2vw,32px);min-width:0;max-width:100%; }
+.about-sidebar__signature p { min-width:0;max-width:100%;margin:0;font-size:clamp(28px,5.5vw,88px);line-height:1.05;letter-spacing:-.065em;text-transform:uppercase;overflow-wrap:break-word;text-wrap:balance; }
+.about-sidebar__signature .about-sidebar__mark { display:block;width:clamp(30px,4vw,64px);height:auto;aspect-ratio:1;color:var(--ui-black); }
+.about-sidebar__footer-row { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;min-width:0;max-width:100%;margin-top:46px;font-size:13px;line-height:1.35; }
+.about-sidebar__footer-row p { flex:1 1 30ch;min-width:0;max-width:100%;margin:0;overflow-wrap:break-word; }
+.about-sidebar__back-top { display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;min-width:0;max-width:100%;min-height:44px;margin:0;padding:0 8px;border:0;background:transparent;color:inherit;font:inherit;line-height:1.35;text-align:left;white-space:normal;cursor:pointer;touch-action:manipulation; }
+.about-sidebar__back-top > span { flex:none; }
 .about-sidebar__back-top:focus-visible { outline:2px solid currentColor;outline-offset:2px; }
 @media(hover:hover) and (pointer:fine) {
   .about-sidebar__section-link:hover > span { scale:1.1; }

@@ -9,8 +9,9 @@
     const prefix = `about-sidebar-${++instance}`;
     const email = 'sabarbieri2018@gmail.com';
     const keys = ['intro', 'approach', 'work', 'interests', 'education'];
-    const labels = ['Presentación', 'Mirada', 'Mi trabajo', 'Exploraciones', 'Formación'];
-    const chapters = [], indexButtons = [], animations = new Set();
+    const labels = keys.map((key, index) => content[key]?.label || ['Presentación', 'Mirada', 'Mi trabajo', 'Exploraciones', 'Formación'][index]);
+    const chapters = [], indexButtons = [], animations = new Set(), pendingReveals = new Set();
+    const revealed = new WeakSet();
     let disposed = false, frame = 0, contactActive = null, scrollRequest = null;
     let ownScroll = scroller.scrollTop, previousScroll = scroller.scrollTop, scrollDirection = 1;
     let readingLocation = null, pendingReadingLocation = null, resizeFrame = 0;
@@ -77,35 +78,48 @@
     });
     journey.append(sidebar, column); root.append(journey);
 
-    const intro = content.intro || {};
-    copy(chapters[0], 1, intro.title || 'Santiago Barbieri', intro.paragraphs);
-    const approach = content.approach || {};
-    const approachCopy = copy(chapters[1], 2, approach.title || 'Distintas formas. Una misma manera de mirar.', approach.paragraphs);
-    const disciplines = values(approach.disciplines);
-    if (disciplines.length) {
-      const list = node('ul', 'about-sidebar__disciplines');
-      disciplines.forEach(value => list.append(node('li', '', typeof value === 'string' ? value : value.title)));
-      approachCopy.append(list);
-    }
-
-    copy(chapters[2], 3, content.work?.title || 'Mi trabajo', content.work?.paragraphs);
-    const workList = node('div', 'about-sidebar__projects');
-    projects.forEach(project => {
+    const projectArticle = project => {
       const article = flow(node('article', 'about-sidebar__project'));
       const button = node('button', 'about-sidebar__media-button'); button.type = 'button';
       const photographic = project.kind === 'photo' || project.id === null || project.id === undefined;
       button.setAttribute('aria-label', `${photographic ? 'Ampliar' : 'Ver proyecto'}: ${project.title}`);
       if (photographic) button.setAttribute('aria-haspopup', 'dialog');
       button.append(image({...project, src:project.cover || project.src}));
-      button.addEventListener('click', () => {
+      const openProject = source => {
         if (photographic) onImage?.(project.fullSrc || project.cover || project.src, project.alt || project.title);
-        else onProject?.(project.id, button);
-      }, {signal});
+        else onProject?.(project.id, source);
+      };
+      button.addEventListener('click', () => openProject(button), {signal});
       const caption = node('div', 'about-sidebar__project-caption');
-      caption.append(node('h3', '', project.title));
+      if (project.role) caption.append(node('p', 'about-sidebar__project-role', project.role));
+      const captionHeading = node('div', 'about-sidebar__project-heading');
+      captionHeading.append(node('h3', '', project.title));
+      const invitation = node('button', 'about-sidebar__project-invitation', photographic ? 'Ampliar foto' : 'Ver proyecto');
+      invitation.type = 'button'; invitation.setAttribute('aria-label', `${photographic ? 'Ampliar foto' : 'Ver proyecto'}: ${project.title}`);
+      if (photographic) invitation.setAttribute('aria-haspopup', 'dialog');
+      invitation.append(arrow()); invitation.addEventListener('click', () => openProject(button), {signal});
+      captionHeading.append(invitation); caption.append(captionHeading);
       if (project.description) caption.append(paragraph(project.description));
-      article.append(button, caption); workList.append(article);
-    });
+      article.append(button, caption); return article;
+    };
+    const intro = content.intro || {};
+    const introduction = copy(chapters[0], 1, intro.title || 'Santiago Barbieri', intro.paragraphs);
+    const scrollHint = node('p', 'about-sidebar__scroll-hint', 'Seguí scrolleando');
+    const hintArrow = node('span', '', '↓'); hintArrow.setAttribute('aria-hidden', 'true');
+    scrollHint.append(hintArrow); introduction.append(scrollHint);
+    const approach = content.approach || {};
+    const approachCopy = copy(chapters[1], 2, approach.title || 'Mi trabajo', approach.paragraphs);
+    const disciplines = values(approach.disciplines);
+    if (disciplines.length) {
+      const list = node('ul', 'about-sidebar__disciplines');
+      disciplines.forEach(value => list.append(node('li', '', typeof value === 'string' ? value : value.title)));
+      approachCopy.append(list);
+    }
+    const studioProject = projects.find(project => project.id === approach.projectId);
+    if (studioProject) chapters[1].append(projectArticle(studioProject));
+    copy(chapters[2], 3, content.work?.title || 'Mi trabajo', content.work?.paragraphs);
+    const workList = node('div', 'about-sidebar__projects');
+    projects.filter(project => project !== studioProject).forEach(project => workList.append(projectArticle(project)));
     chapters[2].append(workList);
 
     const interests = content.interests || {};
@@ -204,12 +218,15 @@
         (request.target === root ? scroller : request.target.querySelector('h2'))?.focus({preventScroll:true});
       }
       schedule(); request.resolve?.(complete);
+      requestAnimationFrame(() => {if (!disposed) pendingReveals.forEach(reveal);});
     }
     function cancelReadingRestore() {
       cancelAnimationFrame(resizeFrame); resizeFrame = 0; pendingReadingLocation = null;
       readingWidth = innerWidth; readingHeight = innerHeight;
     }
-    function stopScroll() { finishScroll(false); cancelReadingRestore(); }
+    function settleReveals() {animations.forEach(animation => animation.cancel()); animations.clear();}
+    function interruptScroll() {finishScroll(false); cancelReadingRestore();}
+    function stopScroll() {interruptScroll(); settleReveals();}
     function readingLine() {
       const clearance = parseFloat(getComputedStyle(scroller).getPropertyValue('--about-index-clearance')) || 0;
       const safeOffset = 24 + clearance + 1;
@@ -292,18 +309,18 @@
     }
     function scrollToContact(options = {}) {return scrollToTarget(contact, options);}
     function wheel(event) {
-      if (!scrollAllowed() || event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {stopScroll(); return;}
+      if (!scrollAllowed() || event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {interruptScroll(); return;}
       const discrete = event.deltaMode !== 0 || Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 90;
       // Fine trackpad input and touch retain their browser scrolling behavior.
-      if (reduced.matches || mobile.matches || !finePointer.matches || !discrete) {stopScroll(); return;}
+      if (reduced.matches || mobile.matches || !finePointer.matches || !discrete) {interruptScroll(); return;}
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
       const delta = event.deltaY * unit;
       if (!delta) return;
       const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight), position = scroller.scrollTop;
-      if (position <= 0 && delta < 0 || position >= maximum && delta > 0) {stopScroll(); return;}
+      if (position <= 0 && delta < 0 || position >= maximum && delta > 0) {interruptScroll(); return;}
       event.preventDefault();
       if (scrollRequest?.kind !== 'wheel') {
-        stopScroll();
+        interruptScroll();
         ownScroll = position; scrollRequest = {kind:'wheel', target:position, direction:Math.sign(delta), frame:0, previous:0};
         root.dataset.aboutScrolling = 'wheel';
       }
@@ -334,6 +351,8 @@
       chapters.forEach((chapter, index) => {if (chapter.getBoundingClientRect().top <= targetLine) current = index;});
       const contactRect = contact.getBoundingClientRect();
       const atEnd = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2;
+      // On a tall screen the last chapter can share the final viewport with the footer.
+      if (atEnd) current = chapters.length - 1;
       const jump = scrollRequest?.kind === 'chapter' ? scrollRequest : null;
       if (jump?.chapter >= 0) current = jump.chapter;
       const inContact = jump ? jump.target === contact : contactRect.top <= targetLine || atEnd && contactRect.top < reader.top + scroller.clientHeight * .55;
@@ -364,18 +383,41 @@
     document.addEventListener('keydown', event => {if (!['Shift','Control','Alt','Meta'].includes(event.key)) stopScroll();}, {signal});
     window.addEventListener('resize', resizeReading, {passive:true, signal});
     document.addEventListener('visibilitychange', () => {if (document.hidden) stopScroll();}, {signal});
+    function animateReveal(element, frames, options) {
+      const animation = element.animate(frames, options); animations.add(animation);
+      const release = () => animations.delete(animation);
+      animation.finished.then(release, release);
+    }
+    function reveal(element) {
+      if (revealed.has(element)) {pendingReveals.delete(element); return;}
+      const rect = element.getBoundingClientRect(), viewport = scroller.getBoundingClientRect();
+      if (rect.bottom <= headerBottom() || rect.top >= viewport.bottom) return;
+      if (scrollRequest?.kind === 'chapter') {pendingReveals.add(element); return;}
+      pendingReveals.delete(element); revealed.add(element); observer.unobserve(element);
+      // Content is visible by default. Only its first real arrival receives motion.
+      if (reduced.matches || pendingReadingLocation || scroller.scrollTop < 40 ||
+          document.body.hasAttribute('data-section-loading') || element.contains(document.activeElement) ||
+          element.matches('.about-sidebar__portrait,.about-sidebar__index')) return;
+      const media = element.matches('.about-sidebar__project,.about-sidebar__exploration');
+      const galleryItem = element.matches('.about-sidebar__exploration');
+      const column = galleryItem ? [...element.parentElement.children].indexOf(element) % 2 : 1;
+      const x = mobile.matches || !media ? 0 : galleryItem ? (column ? 18 : -18) : 24;
+      const y = scrollDirection * (media ? 28 : 22);
+      const delay = galleryItem ? column * 45 : 0;
+      animateReveal(element, [{opacity:media ? .45 : .55,translate:`${x}px ${y}px`}, {opacity:1,translate:'0 0'}],
+        {duration:media ? 680 : 560,delay,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
+      const caption = element.querySelector('.about-sidebar__project-caption,figcaption');
+      if (caption) animateReveal(caption, [{opacity:.5,translate:'0 10px'}, {opacity:1,translate:'0 0'}],
+        {duration:480,delay:delay+80,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
+    }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        if (reduced.matches || pendingReadingLocation || scroller.scrollTop < 40 || document.body.hasAttribute('data-section-loading')) return;
-        const text = entry.target.matches('.about-sidebar__copy,.about-sidebar__credential,.about-sidebar__contact-copy,.about-sidebar__contact-actions,.about-sidebar__signature,.about-sidebar__footer-row');
-        const frames = text ? [{opacity:.9}, {opacity:1}] : [{opacity:.82, translate:`0 ${scrollDirection * 8}px`}, {opacity:1, translate:'0 0'}];
-        const animation = entry.target.animate(frames, {duration:text ? 220 : 300, easing:'cubic-bezier(.2,.75,.2,1)'});
-        animations.add(animation); animation.finished.then(() => animations.delete(animation)).catch(() => {});
+        if (entry.isIntersecting) reveal(entry.target);
+        else pendingReveals.delete(entry.target);
       });
-    }, {root:scroller, rootMargin:'40px 0px -16px', threshold:.08});
+    }, {root:scroller, rootMargin:'0px 0px -24px', threshold:.08});
     root.querySelectorAll('[data-about-flow]').forEach(element => observer.observe(element));
+    document.addEventListener('focusin', event => {if (root.contains(event.target)) settleReveals();}, {signal});
     const mediaChanged = () => {stopScroll(); animations.forEach(animation => animation.cancel()); animations.clear(); schedule();};
     reduced.addEventListener('change', mediaChanged, {signal}); mobile.addEventListener('change', resizeReading, {signal}); finePointer.addEventListener('change', stopScroll, {signal});
     document.fonts.ready.then(schedule); schedule();
@@ -384,7 +426,7 @@
       destroy() {
         disposed = true; finishScroll(false); cancelReadingRestore(); lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
         root.removeAttribute('data-about-ending'); delete root.dataset.aboutScrolling;
-        animations.forEach(animation => animation.cancel()); animations.clear(); root.classList.remove('about-sidebar');
+        settleReveals(); pendingReveals.clear(); root.classList.remove('about-sidebar');
       }
     };
   };
