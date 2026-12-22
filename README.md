@@ -1,5 +1,11 @@
 # Santiago Barbieri — Portfolio
 
+## About: contacto integrado y scroll continuo · 22 de diciembre de 2026
+
+Contacto se retira de la barra y permanece al final de About. La navegación muestra About, Proyectos y Archivo. About conserva su selección y lectura también en contacto/footer.
+
+Ajustadas la entrada y salida del retrato, índice y contenido; saltos entre capítulos con tiempo medido e interrupción inmediata, rueda de escritorio suavizada y trackpad/touch nativos. El índice se retira al cierre del recorrido y la lectura se conserva al cambiar de tamaño. Se mantienen movimiento reducido, historial e inicio en Proyectos.
+
 ## About lateral y navegación animada · 21 de diciembre de 2026
 
 About recupera el retrato y contenido aprobado en cinco capítulos, con foto/índice fijos a la izquierda y lectura por la columna derecha. Contacto y footer están al final del recorrido. En móvil el contenido se adapta a un flujo vertical con índice de capítulos. La navegación acompaña los cambios con desplazamiento de etiquetas y transición de las piezas; movimiento reducido conserva acceso directo.

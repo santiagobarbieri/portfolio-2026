@@ -5,12 +5,16 @@
     const lifecycle = new AbortController(), {signal} = lifecycle;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = matchMedia('(max-width: 900px), (max-height: 600px)');
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
     const prefix = `about-sidebar-${++instance}`;
     const email = 'sabarbieri2018@gmail.com';
     const keys = ['intro', 'approach', 'work', 'interests', 'education'];
     const labels = ['Presentación', 'Mirada', 'Mi trabajo', 'Exploraciones', 'Formación'];
     const chapters = [], indexButtons = [], animations = new Set();
     let disposed = false, frame = 0, contactActive = null, scrollRequest = null;
+    let ownScroll = scroller.scrollTop, previousScroll = scroller.scrollTop, scrollDirection = 1;
+    let readingLocation = null, pendingReadingLocation = null, resizeFrame = 0;
+    let readingWidth = innerWidth, readingHeight = innerHeight;
     const node = (tag, className, text) => {
       const result = document.createElement(tag);
       if (className) result.className = className;
@@ -178,84 +182,203 @@
       return Math.max(0, ...[...document.querySelectorAll('.study-heading,.study-navigation')]
         .filter(element => !element.inert).map(element => element.getBoundingClientRect().bottom));
     }
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const ease = value => value * value * value * (10 + value * (-15 + value * 6));
+    const scrollAllowed = () => !disposed && root.isConnected && !document.hidden && !scroller.inert &&
+      !document.body.hasAttribute('data-section-loading') && !document.querySelector('.study-lightbox[open]');
+    function writeScroll(top) {
+      scroller.scrollTo({top, behavior:'instant'}); ownScroll = scroller.scrollTop;
+    }
     function finishScroll(complete = false) {
       const request = scrollRequest; if (!request) return;
-      scrollRequest = null; cancelAnimationFrame(request.frame); request.controller.abort();
-      if (!complete) scroller.scrollTo({top:scroller.scrollTop, behavior:'instant'});
-      if (complete && request.focus) request.target.querySelector('h2')?.focus({preventScroll:true});
-      schedule(); request.resolve(complete);
+      scrollRequest = null; cancelAnimationFrame(request.frame);
+      delete root.dataset.aboutScrolling;
+      // Every route uses this same clock; no native smooth animation survives it.
+      if (!complete) writeScroll(scroller.scrollTop);
+      if (complete && request.focus) {
+        (request.target === root ? scroller : request.target.querySelector('h2'))?.focus({preventScroll:true});
+      }
+      schedule(); request.resolve?.(complete);
+    }
+    function cancelReadingRestore() {
+      cancelAnimationFrame(resizeFrame); resizeFrame = 0; pendingReadingLocation = null;
+      readingWidth = innerWidth; readingHeight = innerHeight;
+    }
+    function stopScroll() { finishScroll(false); cancelReadingRestore(); }
+    function readingLine() {
+      const clearance = parseFloat(getComputedStyle(scroller).getPropertyValue('--about-index-clearance')) || 0;
+      const safeOffset = 24 + clearance + 1;
+      return scroller.getBoundingClientRect().top + headerBottom() + Math.max(40, scroller.clientHeight * .19, safeOffset);
+    }
+    function captureReadingLocation() {
+      const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      if (scroller.scrollTop < 1) return {edge:'start'};
+      if (maximum && maximum - scroller.scrollTop < 1) return {edge:'end'};
+      const line = readingLine(), panels = [...chapters, contact, footer];
+      let target = panels[0];
+      for (const panel of panels) {if (panel.getBoundingClientRect().top <= line) target = panel;}
+      const pieces = [...target.querySelectorAll('[data-about-flow]')];
+      target = pieces.find(piece => {const rect = piece.getBoundingClientRect();return rect.top <= line && rect.bottom > line;}) || target;
+      const rect = target.getBoundingClientRect();
+      return {target, fraction:clamp((line - rect.top) / Math.max(1,rect.height),0,1)};
+    }
+    function resizeReading() {
+      if (disposed) return;
+      const location = pendingReadingLocation || readingLocation;
+      finishScroll(false); cancelAnimationFrame(resizeFrame);
+      if (!location || !scrollAllowed()) {cancelReadingRestore(); schedule(); return;}
+      pendingReadingLocation = location;
+      animations.forEach(animation => animation.cancel()); animations.clear();
+      // Read the new header/layout after its own responsive measurement settles.
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          if (disposed || !root.isConnected || !pendingReadingLocation) return;
+          const saved = pendingReadingLocation; pendingReadingLocation = null;
+          readingWidth = innerWidth; readingHeight = innerHeight;
+          if (!scrollAllowed()) {schedule(); return;}
+          const maximum = Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+          if (saved.edge) writeScroll(saved.edge === 'start' ? 0 : maximum);
+          else if (saved.target?.isConnected) {
+            const rect = saved.target.getBoundingClientRect();
+            writeScroll(clamp(scroller.scrollTop + rect.top + rect.height * saved.fraction - readingLine(),0,maximum));
+          }
+          previousScroll = scroller.scrollTop; update();
+        });
+      });
     }
     function scrollToTarget(target, {behavior = 'smooth', focus = false} = {}) {
       if (disposed || !target) return Promise.resolve(false);
-      finishScroll();
-      const offset = headerBottom() + 24 + (mobile.matches ? chapterIndex.offsetHeight + 16 : 0);
+      stopScroll();
+      const clearance = mobile.matches && chapters.includes(target)
+        ? parseFloat(getComputedStyle(scroller).getPropertyValue('--about-index-clearance')) || chapterIndex.offsetHeight + 16 : 0;
+      const offset = headerBottom() + 24 + clearance;
       const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-      const top = Math.min(maximum, Math.max(0, scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset));
-      const instant = reduced.matches || behavior !== 'smooth';
-      if (instant || Math.abs(scroller.scrollTop - top) < 1) {
-        scroller.scrollTo({top, behavior:'instant'});
-        if (focus) target.querySelector('h2')?.focus({preventScroll:true});
+      const top = target === root ? 0 : clamp(scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset, 0, maximum);
+      const from = scroller.scrollTop, distance = top - from; ownScroll = from;
+      if (reduced.matches || behavior !== 'smooth' || Math.abs(distance) < 1) {
+        writeScroll(top);
+        if (focus) (target === root ? scroller : target.querySelector('h2'))?.focus({preventScroll:true});
         update(); return Promise.resolve(true);
       }
       return new Promise(resolve => {
-        const request = {resolve, target, focus, controller:new AbortController(), frame:0}; scrollRequest = request;
-        const interrupt = () => finishScroll(false);
-        for (const type of ['wheel','pointerdown','keydown']) scroller.addEventListener(type, interrupt, {passive:true, signal:request.controller.signal});
-        const started = performance.now(); let previous = scroller.scrollTop, still = 0;
+        const request = {kind:'chapter', resolve, target, focus, frame:0, chapter:target === root ? 0 : chapters.indexOf(target)};
+        scrollRequest = request; root.dataset.aboutScrolling = request.kind;
+        const duration = clamp(300 + Math.sqrt(Math.abs(distance)) * 8, 420, 900);
+        let started = null;
         const tick = now => {
+          request.frame = 0;
           if (scrollRequest !== request) return;
-          if (disposed || !root.isConnected) {finishScroll(false); return;}
-          const position = scroller.scrollTop;
-          still = Math.abs(position - previous) < .2 ? still + 1 : 0; previous = position;
-          if (Math.abs(position - top) < 1 && still >= 2) {finishScroll(true); return;}
-          if (now - started > 240 && still >= 8 || now - started > 2400) {finishScroll(false); return;}
+          if (!scrollAllowed()) {finishScroll(false); return;}
+          started ??= now;
+          const progress = clamp((now - started) / duration, 0, 1);
+          writeScroll(from + distance * ease(progress));
+          if (progress === 1) {finishScroll(true); return;}
           request.frame = requestAnimationFrame(tick);
         };
-        scroller.scrollTo({top, behavior:'smooth'}); request.frame = requestAnimationFrame(tick); schedule();
+        update(); request.frame = requestAnimationFrame(tick);
       });
     }
     function scrollToSection(key, options = {}) {
       let index = typeof key === 'number' ? key : keys.indexOf(key);
       if (index < 0 && /^0?[1-5]$/.test(String(key))) index = Number(key) - 1;
-      return scrollToTarget(chapters[index] || chapters[0], options);
+      // Intro includes the portrait; both 01 and the footer return to its start.
+      return scrollToTarget(index <= 0 ? root : chapters[index] || root, options);
     }
     function scrollToContact(options = {}) {return scrollToTarget(contact, options);}
+    function wheel(event) {
+      if (!scrollAllowed() || event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {stopScroll(); return;}
+      const discrete = event.deltaMode !== 0 || Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 90;
+      // Fine trackpad input and touch retain their browser scrolling behavior.
+      if (reduced.matches || mobile.matches || !finePointer.matches || !discrete) {stopScroll(); return;}
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
+      const delta = event.deltaY * unit;
+      if (!delta) return;
+      const maximum = Math.max(0, scroller.scrollHeight - scroller.clientHeight), position = scroller.scrollTop;
+      if (position <= 0 && delta < 0 || position >= maximum && delta > 0) {stopScroll(); return;}
+      event.preventDefault();
+      if (scrollRequest?.kind !== 'wheel') {
+        stopScroll();
+        ownScroll = position; scrollRequest = {kind:'wheel', target:position, direction:Math.sign(delta), frame:0, previous:0};
+        root.dataset.aboutScrolling = 'wheel';
+      }
+      const request = scrollRequest;
+      if (request.direction !== Math.sign(delta)) request.target = position;
+      request.direction = Math.sign(delta);
+      const lead = Math.max(200, scroller.clientHeight * 1.25);
+      request.target = clamp(request.target + delta, Math.max(0, position - lead), Math.min(maximum, position + lead));
+      if (request.frame) return;
+      const tick = now => {
+        request.frame = 0;
+        if (scrollRequest !== request) return;
+        if (!scrollAllowed()) {finishScroll(false); return;}
+        const dt = Math.min(.04, request.previous ? (now - request.previous) / 1000 : 1 / 60); request.previous = now;
+        const current = scroller.scrollTop;
+        request.target = clamp(request.target, 0, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+        const next = current + (request.target - current) * (1 - Math.exp(-dt / .085));
+        if (Math.abs(request.target - next) < .6) {writeScroll(request.target); finishScroll(true); return;}
+        writeScroll(next); request.frame = requestAnimationFrame(tick);
+      };
+      request.frame = requestAnimationFrame(tick);
+    }
     function update() {
       frame = 0; if (disposed || !root.isConnected) return;
       const reader = scroller.getBoundingClientRect();
-      const targetLine = reader.top + headerBottom() + Math.max(40, scroller.clientHeight * .19);
+      const targetLine = readingLine();
       let current = 0;
       chapters.forEach((chapter, index) => {if (chapter.getBoundingClientRect().top <= targetLine) current = index;});
       const contactRect = contact.getBoundingClientRect();
       const atEnd = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < 2;
-      const inContact = contactRect.top <= targetLine || atEnd && contactRect.top < reader.top + scroller.clientHeight * .55;
+      const jump = scrollRequest?.kind === 'chapter' ? scrollRequest : null;
+      if (jump?.chapter >= 0) current = jump.chapter;
+      const inContact = jump ? jump.target === contact : contactRect.top <= targetLine || atEnd && contactRect.top < reader.top + scroller.clientHeight * .55;
       indexButtons.forEach((button, index) => {
         const active = !inContact && index === current;
-        if (active) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+        if (active && button.getAttribute('aria-current') !== 'step') button.setAttribute('aria-current', 'step');
+        else if (!active && button.hasAttribute('aria-current')) button.removeAttribute('aria-current');
       });
-      if (contactActive !== inContact) {contactActive = inContact; onContactChange?.(inContact);}
+      if (contactActive !== inContact) {
+        root.toggleAttribute('data-about-ending', inContact);
+        if (inContact && chapterIndex.contains(document.activeElement)) contactHeading.focus({preventScroll:true});
+        chapterIndex.inert = inContact;
+        contactActive = inContact; onContactChange?.(inContact);
+      }
+      if (!pendingReadingLocation && innerWidth === readingWidth && innerHeight === readingHeight) readingLocation = captureReadingLocation();
     }
     function schedule() {if (!frame && !disposed) frame = requestAnimationFrame(update);}
-    scroller.addEventListener('scroll', schedule, {passive:true, signal});
-    window.addEventListener('resize', schedule, {passive:true, signal});
+    scroller.addEventListener('scroll', () => {
+      const position = scroller.scrollTop;
+      if (Math.abs(position - previousScroll) > .5) scrollDirection = Math.sign(position - previousScroll);
+      previousScroll = position;
+      if (scrollRequest && Math.abs(position - ownScroll) > 2) stopScroll();
+      schedule();
+    }, {passive:true, signal});
+    scroller.addEventListener('wheel', wheel, {passive:false, signal});
+    document.addEventListener('pointerdown', stopScroll, {passive:true, signal});
+    document.addEventListener('touchstart', stopScroll, {passive:true, signal});
+    document.addEventListener('keydown', event => {if (!['Shift','Control','Alt','Meta'].includes(event.key)) stopScroll();}, {signal});
+    window.addEventListener('resize', resizeReading, {passive:true, signal});
+    document.addEventListener('visibilitychange', () => {if (document.hidden) stopScroll();}, {signal});
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         observer.unobserve(entry.target);
-        if (reduced.matches || scroller.scrollTop < 40 || document.body.hasAttribute('data-section-loading')) return;
-        const animation = entry.target.animate([{opacity:.6, translate:'0 16px'}, {opacity:1, translate:'0 0'}],
-          {duration:420, easing:'cubic-bezier(.2,.75,.2,1)'});
+        if (reduced.matches || pendingReadingLocation || scroller.scrollTop < 40 || document.body.hasAttribute('data-section-loading')) return;
+        const text = entry.target.matches('.about-sidebar__copy,.about-sidebar__credential,.about-sidebar__contact-copy,.about-sidebar__contact-actions,.about-sidebar__signature,.about-sidebar__footer-row');
+        const frames = text ? [{opacity:.9}, {opacity:1}] : [{opacity:.82, translate:`0 ${scrollDirection * 8}px`}, {opacity:1, translate:'0 0'}];
+        const animation = entry.target.animate(frames, {duration:text ? 220 : 300, easing:'cubic-bezier(.2,.75,.2,1)'});
         animations.add(animation); animation.finished.then(() => animations.delete(animation)).catch(() => {});
       });
     }, {root:scroller, rootMargin:'40px 0px -16px', threshold:.08});
     root.querySelectorAll('[data-about-flow]').forEach(element => observer.observe(element));
-    const mediaChanged = () => {animations.forEach(animation => animation.cancel()); animations.clear(); schedule();};
-    reduced.addEventListener('change', mediaChanged, {signal}); mobile.addEventListener('change', schedule, {signal});
+    const mediaChanged = () => {stopScroll(); animations.forEach(animation => animation.cancel()); animations.clear(); schedule();};
+    reduced.addEventListener('change', mediaChanged, {signal}); mobile.addEventListener('change', resizeReading, {signal}); finePointer.addEventListener('change', stopScroll, {signal});
     document.fonts.ready.then(schedule); schedule();
     return {
-      scrollToSection, scrollToContact,
+      scrollToSection, scrollToContact, stopScroll,
       destroy() {
-        disposed = true; finishScroll(false); lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
+        disposed = true; finishScroll(false); cancelReadingRestore(); lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
+        root.removeAttribute('data-about-ending'); delete root.dataset.aboutScrolling;
         animations.forEach(animation => animation.cancel()); animations.clear(); root.classList.remove('about-sidebar');
       }
     };

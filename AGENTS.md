@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## About: contacto integrado y continuidad de scroll · 22 de diciembre de 2026
+
+La barra principal queda About < Proyectos < Archivo. Contacto pertenece al final de About; no es una pestaña ni una selección independiente. About permanece seleccionado durante los cinco capítulos, contacto y footer. Repetir el clic sobre About conserva la lectura actual. Las rutas antiguas de contacto se interpretan como About, y el inicio fresco continúa siendo Proyectos.
+
+Los saltos de capítulos usan un reloj único de420–900ms según distancia; rueda discreta de escritorio con amortiguación de85ms, trackpad fino/touch nativos y movimiento reducido directo. Input, navegación, resize y desmontaje cancelan el movimiento. stopScroll se llama antes de capturar la salida o restaurar historial. Resize conserva la pieza/capítulo y la fracción de lectura, con prioridad para cualquier input nuevo. 01 y Volver arriba regresan al retrato y enfocan el lector.
+
+Entrada/salida de About en980ms con distancias cortas y tiempos propios para retrato, índice y contenido; las otras vistas conservan su reloj. No trasladar una raíz opaca ni agregar bandas blancas bajo la barra. El índice se retira y deja el teclado al llegar a contacto. La línea de lectura debe quedar al menos en header +24px +la reserva del índice (+1px de tolerancia); no usar solo el19% del viewport porque falla en horizontal. Mantener los seis casos, Focus,21 piezas de Archivo, contenido y publicación automática autorizada.
+
 ## About lateral, navegación con movimiento y nuevos pósters · 21 de diciembre de 2026
 
 Santiago reintroduce About según su nueva referencia: retrato e índice01–05 fijos a la izquierda en desktop; contenido nativo que recorre la columna derecha. Cinco capítulos: Presentación, Mirada, Mi trabajo, Exploraciones y Formación. Contacto y footer continúan al pie del mismo About. El menú contiene About < Proyectos < Contacto < Archivo; Contacto desplaza hacia el pie del About, sin recuperar el formulario eliminado. Esta decisión reemplaza la eliminación de ambas secciones del20 de diciembre.

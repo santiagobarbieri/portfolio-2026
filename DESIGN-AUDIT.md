@@ -4,6 +4,18 @@ Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta 
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.
 
+## Continuidad de About y contacto integrado · 22 de diciembre de 2026
+
+Base: `064c37f`. Se retira Contacto de la navegación y de su estado principal: el pie pertenece a About y no cambia la selección ni genera una ruta independiente. La barra queda con tres destinos. Se conserva la lectura al repetir About o regresar desde otra vista; stopScroll detiene el movimiento antes de capturar una salida.
+
+Los capítulos comparten un reloj420–900ms según distancia, selección estable del destino y foco al completar. 01/Volver arriba regresan al retrato y enfocan el lector. La rueda discreta de escritorio se amortigua85ms sin acumular un avance ilimitado; trackpad fino, touch y movimiento reducido conservan su conducta nativa/directa. Interrumpir, redimensionar o desmontar cancela RAF y desplazamiento. Una caché de pieza/capítulo y fracción conserva el punto de lectura tras el reflow; el input nuevo cancela esa restauración.
+
+El intercambio de About usa980ms y movimientos cortos independientes para foto, índice y contenido. Textos interiores cambian solo opacidad; medios usan8px según dirección. Se retira el fondo común del índice móvil y el índice se oculta/inert al llegar al contacto. La restauración durante carga evita capturar un fade intermedio. Se ajustan las separaciones de Formación/contacto/footer sin agregar una pantalla vacía.
+
+Verificación de regresiones encontradas: al pasar1440→390 la lectura de Mi trabajo saltaba a Mirada; se conserva ahora la pieza y fracción antes del reflow, también al volver a1440. En844×390 el índice se asentaba10px por encima del umbral de lectura y05 volvía a04; se alinea la línea de lectura con la reserva real del índice más1px. El retiro al contacto se acorta a80ms para evitar círculos residuales. Los catálogos se cotejan sin cambios;431 referencias locales válidas, sintaxis JS y build correctos.
+
+QA final en Chrome:36 muestras válidas de escritorio,390/320px,844×390 horizontal y movimiento reducido, más registro por fotograma de entrada/salida. Menú de tres destinos, About activo hasta contacto/footer, capítulos/foco, rueda y swipe nativo, saltos rápidos e interrupción al cambiar de vista, historial y ausencia de scroll heredado. Handoff del retrato con diferencia<1px; resize conserva Mi trabajo y la misma pieza Apolo en ambos sentidos, con fracción0,6642→0,6654 (redondeo<1px). Sin excepciones JS,404, overflow ni residuos en los estados finales. Evidencia consolidada: `/private/tmp/portfolio-about-scroll-qa-summary.json`; capturas finales en `/private/tmp/portfolio-about-scroll-contact-final-qa/`.
+
 ## About lateral y navegación animada · 21 de diciembre de 2026
 
 Base de integración: `45eb46f`, con módulos y medios preparados previamente. La nueva indicación reintroduce About y Contacto: cinco capítulos a la derecha, retrato/índice sticky a la izquierda, contacto/footer al pie. Móvil presenta el retrato seguido de contenido e índice horizontal sticky. Los saltos devuelven una Promise al asentarse o interrumpirse, reservan ambos controles y permiten salir sin listeners o RAF pendientes. El contacto usa exclusivamente email confirmado, sin formulario ni redes inventadas.

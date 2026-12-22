@@ -22,7 +22,7 @@
     }
     const surface=parent=>svgNode('svg',parent,{class:'gooey-surface','aria-hidden':'true',focusable:'false'});
     let frame=0,metricsDirty=true,actualSection=body.dataset.studyPage||'projects',disposed=false;
-    const sectionKey=kind=>!kind||kind==='project'?'projects':kind;
+    const sectionKey=kind=>kind==='contact'?'about':!kind||kind==='project'?'projects':kind;
     const tabs=[...nav.querySelectorAll('.study-nav-trigger')].map(el=>{
       const label=document.createElement('span');
       label.className='gooey-tab-label';
