@@ -1,5 +1,15 @@
 # DESIGN AUDIT — Santiago Barbieri
 
+## About: relato, entradas y footer · 23 de diciembre de 2026
+
+La marca deformada del footer era una copia del logo animado: al quedar fuera del contexto .lr, todos sus fotogramas se pintaban juntos. Se reemplaza por el SVG original estático de un path con currentColor. Firma en grilla adaptable, nombre con salto permitido y retorno contenido. Verificado en ocho tamaños, incluidos320px y DPR2.
+
+La presentación conecta cinco capítulos con hechos confirmados: Santiago, Apolo, proyectos personales, intereses y formación. Apolo pasa a02;03 reúne Wildfolk y Zapallar; las exploraciones ilustran cine, música, libros y fotografía. Se elimina una descripción repetida. No se modifican los catálogos ni el diseño de Proyectos/Archivo.
+
+Entradas de texto560ms y medios680ms con desplazamientos cortos; captions480ms. Contenido visible por defecto, sin máscaras persistentes ni retardo de lectura. La revisión encontró y corrigió dos fallos: cada evento nativo de trackpad cancelaba el reveal; y05 podía volver a04 en pantallas altas al quedar limitado por el máximo de scroll. Se separan interrupción de scroll y asentamiento de efectos, y se reconoce el capítulo final al alcanzar ese límite. La acción Ver proyecto expande la foto, no el botón pequeño.
+
+Pruebas de escritorio: capítulos/foco, barrido de lectura, transiciones, footer, interrupción hacia Archivo,21 piezas y apertura desde Focus. Footer adicional en320/390/844/1440/2662/3024 y alta resolución, sin desbordes ni recursos faltantes. Evidencia temporal en /private/tmp/portfolio-about-footer-qa/ y /private/tmp/portfolio-about-story-qa/. Safari/iOS y hardware físico continúan pendientes. Producción cotejada byte a byte para index y ambos módulos de About.
+
 Fecha: 29 de noviembre de 2026. Base revisada: `429d0f1` y correcciones de esta auditoría.
 
 Este documento reúne el estado actual, los faltantes y el procedimiento para revisar el portfolio pantalla por pantalla. Las referencias más recientes y las decisiones confirmadas por Santiago tienen prioridad sobre las entradas históricas de README, AGENTS y MAKE-PROJECT.

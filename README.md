@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## About: relato personal y footer corregido · 23 de diciembre de 2026
+
+El recorrido mantiene retrato e índice lateral, pero conecta la presentación personal con Apolo Studios, Wildfolk, fotografía, intereses y formación. Las imágenes tienen contexto y acciones visibles; los bloques entran con movimiento medido sin interrumpirse con el trackpad. El footer conserva la marca original estática y adapta firma/retorno al ancho disponible. Proyectos y Archivo mantienen su diseño y selección.
+
 ## About: contacto integrado y scroll continuo · 22 de diciembre de 2026
 
 Contacto se retira de la barra y permanece al final de About. La navegación muestra About, Proyectos y Archivo. About conserva su selección y lectura también en contacto/footer.

@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## About personal y marca estática · 23 de diciembre de 2026
+
+Conservar la distribución lateral aprobada. Los cinco capítulos explican quién es Santiago, su rol en Apolo, Wildfolk y Zapallar como proyectos personales, sus intereses y su formación confirmada. Apolo aparece en02, sin repetirse en03. No inventar biografía, metodología, clientes ni credenciales. Proyectos y Archivo quedan fuera de esta revisión.
+
+La firma del footer usa el SVG original estático de un path, con currentColor. Nunca clonar el logo animado del encabezado: sus fotogramas dependen del contexto .lr y fuera de él se superponen. Firma adaptable y Volver arriba contenidos en el viewport.
+
+Entradas interiores por bloques completos,560–680ms, captions480ms, sin ocultamiento persistente. interruptScroll detiene scroll/restore pero conserva esas entradas durante rueda y trackpad; stopScroll las asienta antes de salir/capturar. Foco, resize, desmontaje y movimiento reducido limpian efectos. En pantallas altas, el último capítulo conserva05 al alcanzar el máximo aunque no pueda alinearse con la línea de lectura. Las acciones de caption abren desde la foto como origen de expansión. Publicación automática autorizada vigente.
+
 ## About: contacto integrado y continuidad de scroll · 22 de diciembre de 2026
 
 La barra principal queda About < Proyectos < Archivo. Contacto pertenece al final de About; no es una pestaña ni una selección independiente. About permanece seleccionado durante los cinco capítulos, contacto y footer. Repetir el clic sobre About conserva la lectura actual. Las rutas antiguas de contacto se interpretan como About, y el inicio fresco continúa siendo Proyectos.
