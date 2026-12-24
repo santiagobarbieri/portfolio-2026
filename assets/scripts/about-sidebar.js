@@ -1,7 +1,7 @@
 /* Five native chapters share the page with a stationary portrait and index. */
 (() => {
   let instance = 0;
-  window.createAboutSidebar = ({scroller, root, portrait = {}, content = {}, projects = [], explorations = [], onProject, onImage, onContactChange}) => {
+  window.createAboutSidebar = ({scroller, root, portrait = {}, content = {}, variant = 'sidebar', projects = [], explorations = [], onProject, onImage, onContactChange}) => {
     const lifecycle = new AbortController(), {signal} = lifecycle;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = matchMedia('(max-width: 900px), (max-height: 600px)');
@@ -55,6 +55,7 @@
     };
 
     root.replaceChildren(); root.classList.add('about-sidebar');
+    root.classList.toggle('about-sidebar--editorial', variant === 'editorial');
     const journey = node('div', 'about-sidebar__journey');
     const sidebar = node('aside', 'about-sidebar__sidebar'); sidebar.setAttribute('aria-label', 'Retrato y capítulos');
     const portraitFigure = flow(node('figure', 'about-sidebar__portrait'));
@@ -426,7 +427,7 @@
       destroy() {
         disposed = true; finishScroll(false); cancelReadingRestore(); lifecycle.abort(); observer.disconnect(); cancelAnimationFrame(frame);
         root.removeAttribute('data-about-ending'); delete root.dataset.aboutScrolling;
-        settleReveals(); pendingReveals.clear(); root.classList.remove('about-sidebar');
+        settleReveals(); pendingReveals.clear(); root.classList.remove('about-sidebar','about-sidebar--editorial');
       }
     };
   };

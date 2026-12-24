@@ -1,0 +1,43 @@
+/* A second editorial reading of the same confirmed story. */
+.about-sidebar--editorial .about-sidebar__journey { display:block;width:auto;max-width:1800px;margin:0 auto;padding:0 5vw; }
+.about-sidebar--editorial .about-sidebar__sidebar,.about-sidebar--editorial .about-sidebar__content { display:contents; }
+.about-sidebar--editorial .about-sidebar__index { display:none; }
+.about-sidebar--editorial .about-sidebar__portrait { float:right;width:38%;max-height:70dvh;margin:var(--about-top) 0 70px 5%;aspect-ratio:4/5; }
+.about-sidebar--editorial .about-sidebar__chapter--intro { width:52%;min-height:max(690px,94dvh);padding-top:var(--about-top); }
+.about-sidebar--editorial .about-sidebar__chapter--intro .about-sidebar__title { max-width:9ch;font-size:clamp(64px,7.5vw,130px);line-height:.92; }
+.about-sidebar--editorial .about-sidebar__chapter { clear:both;padding-bottom:100px; }
+.about-sidebar--editorial .about-sidebar__chapter--intro { clear:none; }
+.about-sidebar--editorial .about-sidebar__chapter--approach { display:grid;grid-template-columns:1fr 1.15fr;gap:5vw;align-items:center;padding:60px 4vw;margin-bottom:100px;background:var(--ui-black);color:#fff; }
+.about-sidebar--editorial .about-sidebar__chapter--approach .about-sidebar__copy { margin:0; }
+.about-sidebar--editorial .about-sidebar__chapter--approach .about-sidebar__project-caption .about-sidebar__paragraph { display:none; }
+.about-sidebar--editorial .about-sidebar__chapter--work > .about-sidebar__copy { max-width:760px;margin-bottom:48px; }
+.about-sidebar--editorial .about-sidebar__projects { grid-template-columns:1fr 1fr;gap:4vw;align-items:start; }
+.about-sidebar--editorial .about-sidebar__projects .about-sidebar__project:nth-child(2) { margin-top:120px; }
+.about-sidebar--editorial .about-sidebar__chapter--interests > .about-sidebar__copy { max-width:780px;margin:0 auto 60px;text-align:center; }
+.about-sidebar--editorial .about-sidebar__explorations { grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px; }
+.about-sidebar--editorial .about-sidebar__exploration:nth-child(3n+2) { margin-top:64px; }
+.about-sidebar--editorial .about-sidebar__exploration--wide { grid-column:auto; }
+.about-sidebar--editorial .about-sidebar__chapter--education { display:grid;grid-template-columns:1fr 1fr;gap:6vw;padding-bottom:60px; }
+.about-sidebar--editorial .about-sidebar__contact { margin-inline:5vw; }
+.about-sidebar--editorial .about-sidebar__footer { margin-inline:5vw; }
+@media(max-width:900px), (max-height:600px) {
+ body.flow-interface[data-study-page="about2"] > .study-page { --about-index-clearance:0px; }
+ .about-sidebar--editorial .about-sidebar__journey { padding:0 20px; }
+ .about-sidebar--editorial .about-sidebar__portrait { float:none;width:min(100%,480px);max-height:60dvh;margin:var(--about-top) auto 36px; }
+ .about-sidebar--editorial .about-sidebar__chapter--intro { width:100%;min-height:0;padding-top:0; }
+ .about-sidebar--editorial .about-sidebar__chapter--intro .about-sidebar__title { max-width:none;font-size:clamp(58px,10vw,94px); }
+ .about-sidebar--editorial .about-sidebar__chapter { padding-bottom:64px; }
+ .about-sidebar--editorial .about-sidebar__chapter--approach { grid-template-columns:1fr;padding:32px 20px;gap:32px;margin-bottom:64px; }
+ .about-sidebar--editorial .about-sidebar__projects { gap:28px; }
+ .about-sidebar--editorial .about-sidebar__projects .about-sidebar__project:nth-child(2) { margin-top:60px; }
+ .about-sidebar--editorial .about-sidebar__explorations { grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px; }
+ .about-sidebar--editorial .about-sidebar__exploration:nth-child(3n+2) { margin-top:0; }
+ .about-sidebar--editorial .about-sidebar__exploration:nth-child(even) { margin-top:36px; }
+ .about-sidebar--editorial .about-sidebar__chapter--education { grid-template-columns:1fr;gap:12px; }
+}
+@media(max-width:560px) {
+ .about-sidebar--editorial .about-sidebar__journey { padding-inline:16px; }
+ .about-sidebar--editorial .about-sidebar__projects { grid-template-columns:1fr; }
+ .about-sidebar--editorial .about-sidebar__projects .about-sidebar__project:nth-child(2) { margin-top:0; }
+ .about-sidebar--editorial .about-sidebar__chapter--approach { padding-inline:16px; }
+}

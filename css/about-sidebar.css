@@ -1,5 +1,5 @@
 /* The portrait and chapter index share one stationary left column. */
-body.flow-interface[data-study-page="about"] > .study-page {
+body.flow-interface:is([data-study-page="about"],[data-study-page="about2"]) > .study-page {
   inset:0;
   padding:0;
   overflow-x:hidden;
@@ -171,7 +171,7 @@ body[data-section-loading] .about-sidebar .about-sidebar__index { transition:non
   .about-sidebar__title { font-size:40px; }
 }
 @media(max-width:900px), (max-height:600px) {
-  body.flow-interface[data-study-page="about"] > .study-page { --about-index-clearance:60px; }
+  body.flow-interface:is([data-study-page="about"],[data-study-page="about2"]) > .study-page { --about-index-clearance:60px; }
   .about-sidebar { --about-top:calc(var(--section-nav-bottom,108px) + 24px); }
   .about-sidebar__journey { display:block;width:auto;max-width:none;margin:0 20px; }
   .about-sidebar__sidebar { display:contents; }

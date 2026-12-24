@@ -323,6 +323,7 @@
   <link rel="stylesheet" href="./css/wildfolk-case.css">
   <link rel="stylesheet" href="./css/poster-wall.css">
   <link rel="stylesheet" href="./css/about-sidebar.css">
+  <link rel="stylesheet" href="./css/about-editorial.css">
   <link rel="stylesheet" href="./css/gooey-interface.css">
 </head>
 <body class="study-loading">
@@ -334,6 +335,7 @@
   <button class="study-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="study-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <nav class="study-navigation" aria-label="Navegación principal">
     <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about">About</button></div>
+    <div class="study-nav-group"><button class="study-nav-trigger" type="button" data-view="about2">About 2</button></div>
     <div class="study-nav-group study-nav-group--projects is-page-active"><button class="study-nav-trigger" type="button" data-view="projects" aria-current="page">Proyectos</button></div>
     <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters">Archivo</button></div>
   </nav>
@@ -1497,7 +1499,7 @@
         };
         const sourceGeometry=measureScreen(state.snapshot),destinationGeometry=measureScreen(destination);
         const outgoing=prepareScreen(sourceGeometry),incoming=prepareScreen(destinationGeometry);
-        const aboutFlow=state.options.key==='about'||state.options.fromSection==='about';
+        const aboutFlow=['about','about2'].includes(state.options.key)||['about','about2'].includes(state.options.fromSection);
         const descriptors=[],direction=state.options.flowDirection||1,total=aboutFlow?980:1120;
         const add = (node,frames,duration,delay=0,easing='cubic-bezier(.26,.65,.22,1)') => {
           descriptors.push({node,frames,duration,delay,easing});
@@ -1542,7 +1544,7 @@
       const warmSectionImages=new Map();
       function warmSectionMedia(kind,priority='high') {
         if(priority==='low'&&navigator.connection?.saveData)return;
-        const sources=kind==='posters'?archiveItems.filter(item=>archiveSelection.has(item.posterNumber)).slice(0,4).map(item=>(item.thumbnail||item.preview||item).src):kind==='about'?['./assets/images/about/santiago-barbieri.webp']:[];
+        const sources=kind==='posters'?archiveItems.filter(item=>archiveSelection.has(item.posterNumber)).slice(0,4).map(item=>(item.thumbnail||item.preview||item).src):['about','about2'].includes(kind)?['./assets/images/about/santiago-barbieri.webp']:[];
         for(const src of sources){
           if(!src||warmSectionImages.has(src))continue;
           const image=new Image();image.decoding='async';image.fetchPriority=priority;
@@ -1553,10 +1555,10 @@
       }
 
       let flowIntent = null, flowTask = null;
-      const sectionOrder = { about:0, projects:1, posters:2 };
+      const sectionOrder = { about:0, about2:.5, projects:1, posters:2 };
       const sectionLocations = new Map();
       function currentMainSection() {
-        return pageName === 'about' ? 'about' : pageName === 'posters' ? 'posters' : 'projects';
+        return ['about','about2'].includes(pageName) ? pageName : pageName === 'posters' ? 'posters' : 'projects';
       }
       function navigateSection(requested, options = {}) {
         if(!options.history)beginManualNavigation();
@@ -1567,7 +1569,7 @@
         }
         if(document.body.hasAttribute('data-loop-arriving')){focusLoop?.cancelEntrance();delete document.body.dataset.loopArriving;rememberHomeEntrance();}
         if(lightbox.open)closeLightboxImmediately();
-        const kind = requested === 'contact' ? 'about' : ['about','posters'].includes(requested) ? requested : 'projects';
+        const kind = requested === 'contact' ? 'about' : ['about','about2','posters'].includes(requested) ? requested : 'projects';
         document.body.dataset.sectionNavigating='';warmSectionMedia(kind);activeMenu(kind);
         flowIntent = {kind,options};
         if(flowTask){
@@ -1589,10 +1591,10 @@
               if(intent.kind==='projects'&&!pageName){activeMenu('projects');stage.focus({preventScroll:true});continue;}
             }
             cancelCoverWait();cancelPanelAnimation();
-            if(pageName==='about')aboutSidebar?.stopScroll?.();
+            if(['about','about2'].includes(pageName))aboutSidebar?.stopScroll?.();
             sectionLocations.set(from,{scrollTop:page.scrollTop});
             const fromSurface=pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
-            const load=beginSectionLoad({key:intent.kind,label:{about:'About',projects:'Proyectos',posters:'Archivo'}[intent.kind],effect:'section-flow',
+            const load=beginSectionLoad({key:intent.kind,label:{about:'About',about2:'About 2',projects:'Proyectos',posters:'Archivo'}[intent.kind],effect:'section-flow',
               surface:'#fff',fromSurface,fromSection:from,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
               live:true,runner:false,minimum:0,onCancel:()=>closePageImmediately(true)});
             syncSectionLoading();
@@ -1601,9 +1603,9 @@
               if(intent.kind==='projects'){
                 closePageImmediately(true,null,load);
                 if(Number.isFinite(intent.options.position)){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
-              }else if(intent.kind==='about')openAbout(true);
+              }else if(['about','about2'].includes(intent.kind))openAbout(true,intent.kind);
               else openArchive('posters',true);
-              if(pageName==='about'){
+              if(['about','about2'].includes(pageName)){
                 if(Number.isFinite(intent.options.scrollTop)){aboutSidebar?.stopScroll?.();page.scrollTop=intent.options.scrollTop;}
                 else if(saved)page.scrollTop=saved.scrollTop;
                 syncPageAddress(intent.kind,'',true);
@@ -1926,7 +1928,7 @@
         const url = new URL(location.href), query = url.searchParams;
         const project = catalogue.findIndex(item => item.slug === query.get('project'));
         const requested = query.get('view');
-        const view = ['about','contact'].includes(requested) ? 'about' : ['archive','posters','photos'].includes(requested) ? 'posters' : '';
+        const view = requested==='about2'?'about2':['about','contact'].includes(requested) ? 'about' : ['archive','posters','photos'].includes(requested) ? 'posters' : '';
         if (location.protocol !== 'file:' && (query.has('tab') || requested && !view)) {
           query.delete('tab'); if (!view) query.delete('view');
           history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -1982,7 +1984,7 @@
       }
       function activeMenu(kind) {
         navMenuRequest += 1; desiredNavMenu = null;
-        const section = kind === 'contact' ? 'about' : ['about','posters'].includes(kind) ? kind : 'projects';
+        const section = kind === 'contact' ? 'about' : ['about','about2','posters'].includes(kind) ? kind : 'projects';
         navigation.querySelectorAll('[data-view]').forEach(trigger => {
           const selected = trigger.dataset.view === section;
           trigger.closest('.study-nav-group').classList.toggle('is-page-active', selected);
@@ -2013,7 +2015,7 @@
         activeMenu(flowIntent?.kind||kind); headingState(title, color); syncMobileShell(); if (!activeSectionLoad) page.focus({ preventScroll: true });
         if (kind !== 'project') {
           delete page.dataset.projectId; document.body.classList.remove('study-case-on-cover','study-close-on-cover');
-          document.title = kind === 'about' ? 'About — Santiago Barbieri' : 'Archivo — Santiago Barbieri';
+          document.title = ['about','about2'].includes(kind) ? `${kind==='about2'?'About 2':'About'} — Santiago Barbieri` : 'Archivo — Santiago Barbieri';
           syncPageAddress(kind); revealPanel(kind);
         }
       }
@@ -2107,9 +2109,9 @@
           ]
         }
       };
-      function openAbout(prepared = false) {
-        if (!prepared) return navigateSection('about');
-        beginPage('about', 'Sobre mí');
+      function openAbout(prepared = false, version = 'about') {
+        if (!prepared) return navigateSection(version);
+        beginPage(version, version==='about2'?'Sobre mí · Segunda propuesta':'Sobre mí');
         const projects = [
           {...catalogue[0],id:0,role:'Cofundador · Director creativo',description:''},
           {...catalogue[5],id:5,role:'Proyecto personal · Identidad y packaging',description:'Identidad, ilustración y packaging para una marca ficticia de cerveza artesanal.'}
@@ -2121,13 +2123,13 @@
         const api = window.createAboutSidebar({
           scroller:page,root:pageContent,
           portrait:{src:'./assets/images/about/santiago-barbieri.webp',w:400,h:576,alt:'Santiago Barbieri, retrato en blanco y negro'},
-          content:aboutContent,projects,explorations,
+          content:aboutContent,projects,explorations,variant:version==='about2'?'editorial':'sidebar',
           onProject:(id,source)=>id==='zapallar'?openLightbox('./assets/images/zapallar/IMG_4660-1600.webp','Paisaje de Zapallar, Chile'):loadProject(id,null,source),
           onImage:(src,alt)=>openLightbox(src,alt)
         });
         aboutSidebar=api;
         clearPageExtras=()=>{
-          sectionLocations.set('about',{scrollTop:page.scrollTop});
+          sectionLocations.set(version,{scrollTop:page.scrollTop});
           api.destroy();if(aboutSidebar===api)aboutSidebar=null;
         };
         return api;

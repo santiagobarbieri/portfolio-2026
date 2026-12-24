@@ -1,5 +1,9 @@
 # Santiago Barbieri — Portfolio
 
+## ABOUT 2 · propuesta editorial · 23 de diciembre de 2026
+
+ABOUT 2 es una alternativa independiente en la misma barra; About original permanece disponible. Comparte datos confirmados y motor de lectura, pero usa composición editorial de ancho amplio, retrato a la derecha en desktop, bloque Apolo oscuro, proyectos desfasados y galería de tres/dos columnas. CSS exclusivo en css/about-editorial.css, variante editorial del módulo About. Mantener estados e historial separados, apertura fresca en Proyectos y movimiento reducido. QA Chrome en1440/390/320px: apertura, cinco capítulos, footer, selección, alternancia con About original y regreso a Proyectos; sin overflow, excepciones ni recursos faltantes.
+
 ## About: relato personal y footer corregido · 23 de diciembre de 2026
 
 El recorrido mantiene retrato e índice lateral, pero conecta la presentación personal con Apolo Studios, Wildfolk, fotografía, intereses y formación. Las imágenes tienen contexto y acciones visibles; los bloques entran con movimiento medido sin interrumpirse con el trackpad. El footer conserva la marca original estática y adapta firma/retorno al ancho disponible. Proyectos y Archivo mantienen su diseño y selección.
