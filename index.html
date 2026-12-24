@@ -333,7 +333,7 @@
     <span>Santiago Barbieri</span>
   </h1>
   <button class="study-menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="study-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-  <nav class="study-navigation" aria-label="Navegación principal">
+  <nav class="study-navigation" aria-label="ÁREAS del portfolio">
     <div class="study-nav-group study-nav-group--about"><button class="study-nav-trigger" type="button" data-view="about">Sobre mí</button></div>
     <div class="study-nav-group study-nav-group--projects is-page-active"><button class="study-nav-trigger" type="button" data-view="projects" aria-current="page">Proyectos</button></div>
     <div class="study-nav-group study-nav-group--archive"><button class="study-nav-trigger" type="button" data-view="posters">Archivo</button></div>
@@ -1207,11 +1207,12 @@
       // belong to the transition copy.
       const snapshotProperties = `display position top right bottom left z-index box-sizing width height min-width min-height max-width max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left border-top border-right border-bottom border-left border-radius outline outline-offset background color box-shadow text-shadow opacity visibility overflow overflow-x overflow-y overflow-clip-margin scrollbar-gutter scrollbar-width clip clip-path isolation contain content-visibility transform transform-origin transform-style perspective perspective-origin backface-visibility translate rotate scale filter backdrop-filter mix-blend-mode object-fit object-position font font-family font-size font-weight font-style font-stretch font-variation-settings font-feature-settings font-kerning line-height letter-spacing word-spacing text-align text-align-last text-transform text-indent text-decoration white-space text-overflow overflow-wrap word-break writing-mode direction vertical-align list-style flex flex-direction flex-wrap flex-basis flex-grow flex-shrink order align-items align-content align-self justify-content justify-items justify-self grid-template-columns grid-template-rows grid-auto-columns grid-auto-rows grid-auto-flow grid-column grid-row column-gap row-gap columns column-count column-width column-fill column-rule fill fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset paint-order vector-effect`.split(' ');
       const snapshotPrunable = '.poster-piece,.case-piece,.case-cover,.case-palette,.case-summary,.study-case-section,[data-about-flow]';
-      function snapshotSectionSource() {
+      function snapshotSectionSource(includeTransition = false) {
         if (preference.matches || document.body.classList.contains('study-loading')) return null;
         const snapshot = el('div', 'study-section-loader__snapshot'), scrolling = [];
         snapshot.inert = true; snapshot.setAttribute('aria-hidden', 'true');
-        const sources = [...document.querySelectorAll('.study-stage,.study-projects,.study-colophon,.study-home-guide,.study-mobile-caption,.nav-controls,.focus-meta,.study-case-navigation,.study-page')]
+        const transitionSources=includeTransition&&activeSectionLoad?.node.dataset.effect==='section-flow'?(activeSectionLoad.flowScreens||[activeSectionLoad.snapshot]).filter(Boolean):null;
+        const sources = transitionSources || [...document.querySelectorAll('.study-stage,.study-projects,.study-colophon,.study-home-guide,.study-mobile-caption,.nav-controls,.focus-meta,.study-case-navigation,.study-page')]
           .filter(source => !source.closest('[hidden],.study-section-loader__snapshot') && source.getClientRects().length && getComputedStyle(source).display !== 'none' && getComputedStyle(source).visibility !== 'hidden');
         const selected = new Set(sources);
         const freeze = (source, deep = false) => {
@@ -1228,7 +1229,7 @@
             }
             copy.style.cssText=values.join(';');
             if(!source.closest('svg')){
-              prune=style.display==='none'||style.visibility==='hidden'||source.inert&&source.matches('.case-palette,.case-exhibit');
+              prune=style.display==='none'||style.visibility==='hidden'||Number(style.opacity)<.01||source.inert&&source.matches('.case-palette,.case-exhibit');
               if(!prune&&source.matches(snapshotPrunable)){
                 const rect=source.getBoundingClientRect();
                 prune=rect.bottom< -120||rect.top>innerHeight+120||rect.right< -120||rect.left>innerWidth+120;
@@ -1258,7 +1259,8 @@
       function beginSectionLoad(options = {}) {
         cancelSectionLoad(activeSectionLoad, 'superseded');
         const flowing = options.effect === 'section-flow';
-        const snapshot = flowing ? snapshotSectionSource() : null;
+        const snapshot = flowing ? options.snapshot || snapshotSectionSource() : null;
+        if(snapshot){snapshot.style.removeProperty('position');snapshot.style.removeProperty('z-index');}
         const { key = 'home', label = 'Proyectos', surface = '#fff', runner: requestedRunner = true, returning = false, live = false, minimum = flowing ? 0 : requestedRunner ? 1000 : 0 } = options;
         const runner = flowing ? false : requestedRunner;
         const controller = new AbortController();
@@ -1433,6 +1435,7 @@
         const destination = snapshotSectionSource();
         if (!destination) return state.current();
         state.node.append(destination); destination.restoreScroll(); state.snapshot.restoreScroll();
+        state.flowScreens=[state.snapshot,destination];
         state.snapshot.classList.add('section-flow-screen'); destination.classList.add('section-flow-screen');
         destination.style.zIndex = '3';
         const backdrop = el('div', 'section-flow-backdrop'); state.node.prepend(backdrop);
@@ -1510,7 +1513,8 @@
           const aboutPiece=node.hasAttribute('data-about-flow');
           const portrait=node.classList.contains('about-sidebar__portrait'),index=node.classList.contains('about-sidebar__index');
           const distance=aboutPiece?Math.min(240,Math.max(140,innerWidth*.15))*(portrait?1:index?.4:.65):(sign>0?innerWidth-visible.rect.left:visible.rect.right)+Math.max(80,innerWidth*.10);
-          const displaced=`${x+sign*distance}px ${y}px`,rest=`${x}px ${y}px`;
+          const lift=(entering?1:-1)*Math.min(28,innerHeight*.025)*(i%2?1:-1);
+          const displaced=`${x+sign*distance}px ${y+lift}px`,rest=`${x}px ${y}px`;
           const duration=aboutPiece?(portrait?960:index?700:860):860+(i%3)*65;
           const delay=entering?90+Math.min(i,5)*28:Math.min(i,5)*18;
           const easing=aboutPiece?(entering?'cubic-bezier(.24,.7,.2,1)':'cubic-bezier(.4,0,.35,1)'):'cubic-bezier(.26,.65,.22,1)';
@@ -1553,7 +1557,7 @@
         }
       }
 
-      let flowIntent = null, flowTask = null;
+      let flowIntent = null, flowTask = null, flowCarry = null;
       const sectionOrder = { about:0, projects:1, posters:2 };
       const sectionLocations = new Map();
       function currentMainSection() {
@@ -1572,7 +1576,17 @@
         document.body.dataset.sectionNavigating='';warmSectionMedia(kind);activeMenu(kind);
         flowIntent = {kind,options};
         if(flowTask){
-          if(activeSectionLoad?.phase==='leaving')for(const animation of activeSectionLoad.animations){const remaining=(animation.effect?.getComputedTiming().endTime||0)-(animation.currentTime||0);if(remaining>240)animation.updatePlaybackRate(Math.min(3,Math.max(animation.playbackRate,remaining/240)));}
+          const running=activeSectionLoad;
+          if(running?.node.dataset.effect==='section-flow'&&running.phase!=='error'){
+            // Continue from the visible mixture, rather than landing on an unwanted area.
+            const carry=snapshotSectionSource(true);
+            if(carry){
+              flowCarry?.remove();flowCarry=carry;
+              Object.assign(carry.style,{position:'fixed',zIndex:'120'});
+              document.body.append(carry);carry.restoreScroll();
+              cancelSectionLoad(running,'redirect');
+            }
+          }
           return flowTask;
         }
         flowTask = (async()=>{
@@ -1580,7 +1594,7 @@
           while(flowIntent){
             const intent=flowIntent;flowIntent=null;
             const from=currentMainSection();
-            if(intent.kind===from&&pageName!=='project'&&!activeProjectTransition&&!intent.options.force){
+            if(!flowCarry&&intent.kind===from&&pageName!=='project'&&!activeProjectTransition&&!intent.options.force){
               if(Number.isFinite(intent.options.scrollTop)){aboutSidebar?.stopScroll?.();page.scrollTop=intent.options.scrollTop;}
               if(Number.isFinite(intent.options.position)&&!pageName){position=intent.options.position;focusLoop?.move(position);offset=target=position-drift();draw();}
               activeMenu(intent.kind);continue;
@@ -1593,7 +1607,8 @@
             if(['about'].includes(pageName))aboutSidebar?.stopScroll?.();
             sectionLocations.set(from,{scrollTop:page.scrollTop});
             const fromSurface=pageName==='project'&&document.body.hasAttribute('data-project-reading')?getComputedStyle(document.body).getPropertyValue('--project-reader-paper').trim()||'#fff':'#fff';
-            const load=beginSectionLoad({key:intent.kind,label:{about:'Sobre mí',projects:'Proyectos',posters:'Archivo'}[intent.kind],effect:'section-flow',
+            const carry=flowCarry;flowCarry=null;
+            const load=beginSectionLoad({snapshot:carry,key:intent.kind,label:{about:'Sobre mí',projects:'Proyectos',posters:'Archivo'}[intent.kind],effect:'section-flow',
               surface:'#fff',fromSurface,fromSection:from,flowDirection:Math.sign(sectionOrder[intent.kind]-sectionOrder[from])||1,
               live:true,runner:false,minimum:0,onCancel:()=>closePageImmediately(true)});
             syncSectionLoading();
@@ -1617,7 +1632,7 @@
             await load.done;syncSectionLoading();activeMenu(flowIntent?.kind||currentMainSection());
             if(!flowIntent&&document.activeElement===document.body)(pageName?page:stage).focus({preventScroll:true});
           }
-        })().finally(()=>{flowTask=null;delete document.body.dataset.sectionNavigating;syncSectionLoading();});
+        })().finally(()=>{flowTask=null;flowCarry?.remove();flowCarry=null;delete document.body.dataset.sectionNavigating;syncSectionLoading();});
         return flowTask;
       }
 
@@ -2123,6 +2138,11 @@
           scroller:page,root:pageContent,
           portrait:{src:'./assets/images/about/santiago-barbieri.webp',w:400,h:576,alt:'Santiago Barbieri, retrato en blanco y negro'},
           content:aboutContent,projects,explorations,
+          photographs:[
+            {src:'./assets/images/reference-cases/apolo-menorca-cafe.webp',title:'Apolo Studios / Menorca',alt:'Campaña de Apolo Studios, colección Menorca',w:900,h:1200},
+            {src:'./assets/images/reference-cases/apolo-sahara-subway-full.webp',title:'Apolo Studios / Sahara',alt:'Prenda de Apolo Studios en el subte',w:1350,h:2400},
+            {src:'./assets/images/zapallar/IMG_4660-1600.webp',title:'Zapallar / Fotografía',alt:'Paisaje de Zapallar, Chile',w:1600,h:898}
+          ],
           onProject:(id,source)=>id==='zapallar'?openLightbox('./assets/images/zapallar/IMG_4660-1600.webp','Paisaje de Zapallar, Chile'):loadProject(id,null,source),
           onImage:(src,alt)=>openLightbox(src,alt)
         });

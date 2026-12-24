@@ -1,5 +1,15 @@
 # DESIGN AUDIT — Santiago Barbieri
 
+## Sobre mí por scroll y ÁREAS interrumpibles · 24 de diciembre de 2026
+
+Sobre mí abre con una composición de trabajos y fotografías controlada directamente por el desplazamiento, seguida por el logo original sobre naranja rojizo #ff492f, verde y cyan. El usuario puede avanzar y retroceder con scroll nativo; no usar autoplay ni bloquear rueda/touch. Luego aparecen Apolo, proyectos personales e intereses; retrato, presentación personal, formación y contacto cierran el recorrido. Conservar hechos y originales; los capítulos mantienen numeración de lectura coherente.
+
+Las escenas sticky actualizan poses solo en scroll/resize, sin RAF permanente. Mantener desplazamientos en píxeles para congelarlos sin saltos al cambiar de ÁREA. Las tarjetas aún fuera del escenario son inert. Movimiento reducido usa una grilla estática completa y un logo sin giro. La marca usa el mismo path estático del footer, nunca los frames del runner.
+
+Los tres destinos se denominan ÁREAS. Una selección durante un cruce captura la mezcla visible, retira el reloj anterior y empieza el siguiente desde esa misma composición; no acelerar hasta aterrizar en un destino ya descartado. La copia puente es inert/aria-hidden, queda bajo la barra y se entrega al próximo loader sin un fotograma vacío. Conservar scroll, máscaras, geometría y limpieza; excluir descendientes totalmente transparentes de las capturas. La última selección gana también durante preparación temprana.
+
+QA Chrome1440/390/844horizontal/320, inversión del scroll, logo, cierre, retorno arriba y lectura reducida. Handoff congelado con diferencia inferior a0,001px; captura observada25–28ms en escritorio. Doce redirecciones seguidas sin copias, relojes ni loaders residuales, máximo síncrono observado40ms. Inicio en Proyectos, Focus conservado y catálogos intactos. Evidencia temporal en /private/tmp/portfolio-scroll-areas-qa/ y /private/tmp/portfolio-areas-handoff-qa/. Safari/iOS y equipos físicos pendientes.
+
 ## About: relato, entradas y footer · 23 de diciembre de 2026
 
 La marca deformada del footer era una copia del logo animado: al quedar fuera del contexto .lr, todos sus fotogramas se pintaban juntos. Se reemplaza por el SVG original estático de un path con currentColor. Firma en grilla adaptable, nombre con salto permitido y retorno contenido. Verificado en ocho tamaños, incluidos320px y DPR2.

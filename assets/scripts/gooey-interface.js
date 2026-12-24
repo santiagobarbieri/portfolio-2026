@@ -36,7 +36,7 @@
     function request(measure=false){metricsDirty||=measure;if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(render)}
     function stopTabMotions(){tabMotions.forEach(animation=>animation.cancel());tabMotions.clear()}
     const selection=document.createElement('span');selection.className='section-selection';selection.setAttribute('aria-hidden','true');nav.prepend(selection);
-    const accents={about:'#ff7938',projects:'#c8ff00',posters:'#36dcef'};
+    const accents={about:'#ff492f',projects:'#c8ff00',posters:'#36dcef'};
     let selectionMotion=null,selectionReady=false,selectionGeometry=null;
     function positionSelection(animate=false){
       if(!selectedTab)return;
