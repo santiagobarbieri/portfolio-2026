@@ -382,22 +382,20 @@
     }
     function updateScrollScenes() {
       for (const scene of scrollScenes) {
-        const rect=scene.section.getBoundingClientRect();
-        if(rect.bottom<0||rect.top>scroller.clientHeight)continue;
-        const progress=reduced.matches?0:clamp(-rect.top/Math.max(1,scene.section.offsetHeight-scene.stage.offsetHeight),0,1);
-        scene.section.style.setProperty('--scene-progress',progress.toFixed(4));
-        if(scene.kind==='reel'){
-          scene.cards.forEach((card,index)=>{
-            const entry=index===0?1:ease(clamp((progress-(index-1)*.18)/.28,0,1));
-            card.style.translate=`0 ${(1-entry)*(scene.stage.clientHeight-card.offsetTop+card.offsetHeight*.15)}px`;
-            card.style.rotate=`${(1-entry)*(index%2?5:-5)}deg`;
-            card.style.scale=String(index===0?1-progress*.06:1);
-            card.inert=!reduced.matches&&entry<.08;
+        const rect = scene.section.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > scroller.clientHeight) continue;
+        const progress = reduced.matches ? 0 : clamp(-rect.top / Math.max(1, rect.height), 0, 1);
+        if (scene.kind === 'reel') {
+          scene.cards.forEach((card, index) => {
+            // A small, reversible drift. Every image remains in normal document flow.
+            card.style.translate = `0 ${-progress * (index % 2 ? 20 : 32)}px`;
+            card.style.rotate = '0deg'; card.style.scale = '1'; card.inert = false;
           });
-          scene.copy.style.translate=`0 ${-progress*42}px`;
-        }else{
-          scene.colors.forEach((pane,index)=>{pane.style.translate=`${index===0?0:(1-ease(clamp((progress-(index-1)*.24)/.45,0,1)))*scene.stage.clientWidth*1.05}px 0`;});
-          scene.mark.style.rotate=`${progress*90}deg`;scene.mark.style.scale=String(.78+progress*.36);
+          scene.copy.style.translate = '0 0';
+        } else {
+          scene.colors.forEach(pane => { pane.style.translate = '0 0'; });
+          scene.mark.style.translate = `0 ${-progress * 12}px`;
+          scene.mark.style.rotate = '0deg'; scene.mark.style.scale = '1';
         }
       }
     }
@@ -460,14 +458,14 @@
       const media = element.matches('.about-sidebar__project,.about-sidebar__exploration');
       const galleryItem = element.matches('.about-sidebar__exploration');
       const column = galleryItem ? [...element.parentElement.children].indexOf(element) % 2 : 1;
-      const x = mobile.matches || !media ? 0 : galleryItem ? (column ? 18 : -18) : 24;
-      const y = scrollDirection * (media ? 28 : 22);
+      const x = mobile.matches || !media ? 0 : galleryItem ? (column ? 8 : -8) : 10;
+      const y = scrollDirection * (media ? 16 : 12);
       const delay = galleryItem ? column * 45 : 0;
       animateReveal(element, [{opacity:media ? .45 : .55,translate:`${x}px ${y}px`}, {opacity:1,translate:'0 0'}],
-        {duration:media ? 680 : 560,delay,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
+        {duration:media ? 480 : 400,delay,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
       const caption = element.querySelector('.about-sidebar__project-caption,figcaption');
       if (caption) animateReveal(caption, [{opacity:.5,translate:'0 10px'}, {opacity:1,translate:'0 0'}],
-        {duration:480,delay:delay+80,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
+        {duration:360,delay:delay+40,easing:'cubic-bezier(.2,.75,.2,1)',fill:'backwards'});
     }
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {

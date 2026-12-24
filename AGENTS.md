@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Prueba oscura y Sobre mí editorial · 24 de diciembre de 2026
+
+La interfaz pasa a un lienzo #141414, texto #f2f1ed y secundarios #aaa9a5. El negro comparte token con los controles; bordes discretos permiten distinguir las pills sin sumar otra superficie negra. Mantener los tres acentos de ÁREAS y el papel propio de cada pieza/proyecto. No invertir imágenes, marcas ni paletas de casos. Los lavados y capturas de transiciones resuelven el mismo papel de interfaz, evitando blancos de carga.
+
+La referencia de video aportada por Santiago orienta el ritmo y la composición, sin copiar su contenido. Sobre mí abre con titular y display editorial en flujo, imágenes separadas, caption visible y desplazamiento reversible máximo32px. Reemplaza las escenas sticky280/165svh, las tarjetas que tapaban el texto y el logo gigante giratorio. La marca original mide64px desktop/44px mobile y los tres colores quedan como detalles. Conservar cinco capítulos, biografía confirmada, formación y contacto. Entradas cortas400–480ms/8–16px; scroll nativo con amortiguación existente, sin autoplay ni bloqueo de rueda. Movimiento reducido elimina la deriva, mantiene todas las imágenes accesibles y conserva lectura/limpieza de áreas.
+
+QA Chrome aDPR2:320,375,390,768,1024,1440px y844horizontal; inversión del scroll, recorrido completo, footer, Focus compacto, proyecto abierto, visor de Archivo, redirecciones rápidas y movimiento reducido. Sin errores de consola, recursos faltantes ni overflow en esos recorridos. Catálogo, selección y originales intactos. Evidencia temporal en /private/tmp/portfolio-dark-qa/. Safari/iOS y equipos físicos pendientes.
+
 ## Controles comunes, pies de foto y visor · 24 de diciembre de 2026
 
 Pills de contexto conservadas en portada/Focus, con Albert Sans400, negro de interfaz y proporciones de navegación. Acciones de Focus, pager, filtros y contacto comparten medida36px desktop/44px mobile y ancho según contenido. Mantener el nombre del proyecto en el centro: las reglas de diámetro de flechas excluyen .project-return; no dejarlo comprimido por la especificidad de :is(). Retirar el tooltip duplicado de Abrir proyecto. Los estados ocupados conservan el fondo negro.
