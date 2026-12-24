@@ -497,3 +497,13 @@ body.flow-interface[data-project-reading] .project-controls::before { opacity:1;
 /* Keyboard focus remains readable over every project's paper and imagery. */
 body.flow-interface .study-nav-trigger:focus-visible { outline:2px solid currentColor;outline-offset:-4px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ui-black); }
 body.flow-interface .study-heading:has(.study-home:focus-visible) { outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px var(--ui-black); }
+
+/* Three destinations share a travelling accent, with fixed native hit targets. */
+body.flow-interface .study-navigation { left:50%!important;right:auto!important;transform:translateX(-50%)!important; }
+body.flow-interface .study-nav-trigger[aria-current="page"] { background:var(--ui-black)!important;color:var(--ui-black)!important; }
+body.flow-interface .gooey-tab-label { position:relative;z-index:3; }
+.section-selection { position:absolute;left:0;top:0;z-index:2;border:1px solid var(--ui-black);border-radius:999px;box-sizing:border-box;pointer-events:none; }
+body.flow-interface .study-nav-group { isolation:auto; }
+@media(max-width:720px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+ body.flow-interface .study-navigation { inset:calc(64px + env(safe-area-inset-top,0px)) auto auto 50%!important;width:calc(100% - 24px)!important; }
+}

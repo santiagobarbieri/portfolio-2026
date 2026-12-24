@@ -1,5 +1,13 @@
 # AGENTS.md — Santiago Barbieri · Portfolio
 
+## Sobre mí único y navegación por acentos · 24 de diciembre de 2026
+
+La propuesta ABOUT 2 pasa a ser el único Sobre mí; se retira la alternativa lateral de la navegación y el renderer editorial queda como único recorrido. about2 se interpreta como alias de about para conservar historial antiguo. Inicio fresco permanece en Proyectos. No recuperar otra pestaña About.
+
+Tres pills centradas, a la altura existente: Sobre mí naranja #ff7938, Proyectos verde #c8ff00 y Archivo cyan #36dcef. La segunda mención de Proyectos en el pedido se interpreta como Archivo. Un indicador decorativo único viaja entre botones nativos estables, con sobrepaso corto y asentamiento en680ms; posición y ancho se vuelven a medir tras resize/fuentes. Cambios rápidos parten de la pose visible. Comparar geometría con tolerancia subpíxel: la serialización de style redondea anchos y no debe cancelar el rebote en cada medición. Mantener foco, selección ARIA, ocultación dentro de proyectos y movimiento reducido sin rebote.
+
+Los intercambios de áreas comparten1240ms, piezas independientes de860–990ms y entradas escalonadas. Conservar limpieza, cancelación, scroll/historial y barra disponible; no mover una raíz opaca. QA en1440,1024,390 y320px: centrado, encaje del indicador, colores y selección; navegación entre las tres áreas sin overflow, excepciones ni recursos faltantes. Movimiento reducido comprobado.
+
 ## ABOUT 2 · propuesta editorial · 23 de diciembre de 2026
 
 ABOUT 2 es una alternativa independiente en la misma barra; About original permanece disponible. Comparte datos confirmados y motor de lectura, pero usa composición editorial de ancho amplio, retrato a la derecha en desktop, bloque Apolo oscuro, proyectos desfasados y galería de tres/dos columnas. CSS exclusivo en css/about-editorial.css, variante editorial del módulo About. Mantener estados e historial separados, apertura fresca en Proyectos y movimiento reducido. QA Chrome en1440/390/320px: apertura, cinco capítulos, footer, selección, alternancia con About original y regreso a Proyectos; sin overflow, excepciones ni recursos faltantes.

@@ -35,22 +35,35 @@
     let selectedTab=null;
     function request(measure=false){metricsDirty||=measure;if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(render)}
     function stopTabMotions(){tabMotions.forEach(animation=>animation.cancel());tabMotions.clear()}
-    function labelMotion(tab,frames,duration){
-      tabMotions.get(tab)?.cancel();
-      const animation=tab.el.querySelector('.gooey-tab-label').animate(frames,{duration,easing:'cubic-bezier(.22,.7,.2,1)'});
-      tabMotions.set(tab,animation);
-      animation.finished.then(()=>{if(tabMotions.get(tab)===animation)tabMotions.delete(tab)}).catch(()=>{});
+    const selection=document.createElement('span');selection.className='section-selection';selection.setAttribute('aria-hidden','true');nav.prepend(selection);
+    const accents={about:'#ff7938',projects:'#c8ff00',posters:'#36dcef'};
+    let selectionMotion=null,selectionReady=false,selectionGeometry=null;
+    function positionSelection(animate=false){
+      if(!selectedTab)return;
+      const box=nav.getBoundingClientRect(),target=selectedTab.el.getBoundingClientRect();
+      if(!box.width||!target.width)return;
+      const before=getComputedStyle(selection),from={transform:before.transform,width:before.width,height:before.height,backgroundColor:before.backgroundColor};
+      const x=target.left-box.left,y=target.top-box.top;
+      const destination={transform:`translate(${x}px,${y}px)`,width:`${target.width}px`,height:`${target.height}px`,backgroundColor:accents[selectedTab.kind]};
+      const geometry=[x,y,target.width,target.height];
+      if(!animate&&selectionGeometry&&geometry.every((value,index)=>Math.abs(value-selectionGeometry[index])<.25))return;
+      selectionGeometry=geometry;
+      selectionMotion?.cancel();Object.assign(selection.style,destination);
+      if(animate&&selectionReady&&!reduced.matches&&!nav.inert){
+        const oldX=new DOMMatrixReadOnly(from.transform==='none'?undefined:from.transform).m41;
+        const overshoot=Math.sign(x-oldX)*Math.min(12,Math.abs(x-oldX)*.07);
+        selectionMotion=selection.animate([from,{...destination,transform:`translate(${x+overshoot}px,${y}px)`,offset:.72},{...destination,transform:`translate(${x-overshoot*.25}px,${y}px)`,offset:.88},destination],{duration:680,easing:'cubic-bezier(.22,.7,.25,1)'});
+      }
+      selectionReady=true;
     }
     function moveSelection(previous,next){
-      if(!previous||!next||reduced.matches||nav.inert||document.hidden){stopTabMotions();return}
-      const direction=Math.sign(tabs.indexOf(next)-tabs.indexOf(previous))||1;
-      const outgoing=previous.el.querySelector('.gooey-tab-label'),incoming=next.el.querySelector('.gooey-tab-label');
-      const oldStyle=getComputedStyle(outgoing),oldFrame={transform:oldStyle.transform,opacity:oldStyle.opacity};
-      const continuing=tabMotions.has(next),newStyle=getComputedStyle(incoming),newFrame={transform:newStyle.transform,opacity:newStyle.opacity};
-      tabMotions.get(previous)?.cancel();tabMotions.get(next)?.cancel();
-      const outgoingRest=getComputedStyle(outgoing).transform,incomingRest=getComputedStyle(incoming).transform;
-      labelMotion(previous,[oldFrame,{transform:`translateX(${-direction*8}px)`,opacity:.65,offset:.38},{transform:outgoingRest,opacity:1}],330);
-      labelMotion(next,[continuing?newFrame:{transform:`translateX(${direction*14}px) scale(.97)`,opacity:.5},{transform:incomingRest,opacity:1}],410);
+      stopTabMotions();positionSelection(Boolean(previous));
+      if(!previous||!next||reduced.matches)return;
+      const out=previous.el.querySelector('.gooey-tab-label'),incoming=next.el.querySelector('.gooey-tab-label');
+      for(const [tab,label,colors]of[[previous,out,['var(--ui-black)','#fff']],[next,incoming,['#fff','var(--ui-black)']]]){
+        const animation=label.animate([{color:colors[0]},{color:colors[1]}],{duration:440,easing:'ease-in-out'});
+        tabMotions.set(tab,animation);animation.finished.then(()=>{if(tabMotions.get(tab)===animation)tabMotions.delete(tab)},()=>{});
+      }
     }
     function updateTargets(){
       const selected=sectionKey(actualSection),next=tabs.find(tab=>tab.kind===selected);
@@ -70,7 +83,7 @@
       const bottom=Math.ceil(nav.inert?brand.bottom:Math.max(brand.bottom,nav.getBoundingClientRect().bottom));
       body.style.setProperty('--section-nav-bottom',`${bottom}px`);
       body.style.setProperty('--section-safe-top',`${bottom+24}px`);
-      metricsDirty=false;
+      positionSelection();metricsDirty=false;
     }
     function rect(node,parent){const a=node.getBoundingClientRect();return {x:a.left-parent.left,y:a.top-parent.top,w:a.width,h:a.height}}
     function addCluster(root,targets,external=false){
@@ -139,7 +152,7 @@
     document.addEventListener('focusin',()=>request(),{signal});document.addEventListener('focusout',()=>request(),{signal});
     window.addEventListener('resize',()=>request(true),{passive:true,signal});document.fonts.ready.then(()=>request(true));
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTabMotions();else request(true)},{signal});
-    const preferenceChange=()=>{if(reduced.matches)stopTabMotions();request(true)};
+    const preferenceChange=()=>{if(reduced.matches){stopTabMotions();selectionMotion?.cancel();}request(true)};
     reduced.addEventListener('change',preferenceChange,{signal});mobile.addEventListener('change',preferenceChange,{signal});
     discover();updateTargets();request(true);
     return {
@@ -148,7 +161,7 @@
       cancelPending(){return false},
       setSection(kind){actualSection=sectionKey(kind);updateTargets();request(true)},
       refresh(){discover();updateTargets();request(true)},
-      destroy(){disposed=true;lifecycle.abort();cancelAnimationFrame(frame);stopTabMotions();observer.disconnect();resize.disconnect();clusters.forEach(entry=>entry.svg.remove());clusters.clear();defsRoot.remove()}
+      destroy(){disposed=true;lifecycle.abort();cancelAnimationFrame(frame);stopTabMotions();selectionMotion?.cancel();selection.remove();observer.disconnect();resize.disconnect();clusters.forEach(entry=>entry.svg.remove());clusters.clear();defsRoot.remove()}
     };
   };
 })();

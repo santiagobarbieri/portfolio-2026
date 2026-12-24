@@ -21,7 +21,7 @@
 .about-sidebar--editorial .about-sidebar__contact { margin-inline:5vw; }
 .about-sidebar--editorial .about-sidebar__footer { margin-inline:5vw; }
 @media(max-width:900px), (max-height:600px) {
- body.flow-interface[data-study-page="about2"] > .study-page { --about-index-clearance:0px; }
+ body.flow-interface[data-study-page="about"] > .study-page { --about-index-clearance:0px; }
  .about-sidebar--editorial .about-sidebar__journey { padding:0 20px; }
  .about-sidebar--editorial .about-sidebar__portrait { float:none;width:min(100%,480px);max-height:60dvh;margin:var(--about-top) auto 36px; }
  .about-sidebar--editorial .about-sidebar__chapter--intro { width:100%;min-height:0;padding-top:0; }
