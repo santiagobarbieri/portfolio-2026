@@ -386,7 +386,7 @@
     <button type="button" data-case-next aria-label="Proyecto siguiente"><svg class="ui-arrow ui-arrow--right" viewBox="0 0 9 9" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 1.5h5.5V7"/></svg></button>
   </nav>
   <p class="visually-hidden" data-case-status role="status" aria-live="polite"></p>
-  <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close><span>Cerrar</span><svg class="ui-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button><img alt=""></dialog>
+  <dialog class="study-lightbox" aria-label="Imagen ampliada"><button type="button" data-lightbox-close aria-label="Cerrar imagen"><svg class="ui-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button><img alt=""></dialog>
   <noscript>
   <style>body{height:auto;overflow:auto}body > :not(noscript){display:none!important}</style>
   <main class="study-static-portfolio">
@@ -905,9 +905,9 @@
         if (entry.isIntersecting) { mediaObserver.unobserve(entry.target); mediaStates.get(entry.target)?.begin(); }
       }), { rootMargin: '200px 0px' });
 
-      function decodedImage(src, timeout = 10000) {
+      function decodedImage(src, timeout = 10000, priority = 'auto') {
         return new Promise((resolve, reject) => {
-          const image = new Image(); let settled = false;
+          const image = new Image(); image.decoding='async';image.fetchPriority=priority;let settled = false;
           const timer = setTimeout(() => done(new Error('Image loading timed out')), timeout);
           function done(error) {
             if (settled) return; settled = true; clearTimeout(timer); image.onload = image.onerror = null;
@@ -1028,7 +1028,7 @@
       let archiveCarousel = null, lightboxImageAnimation = null;
       const archiveCaption = item => `#${String(item.posterNumber).padStart(3, '0')} · ${item.name || 'Sin título'}`;
       function clearArchiveCarousel() {
-        archiveCarousel?.controller.abort(); archiveCarousel = null;
+        archiveCarousel?.controller.abort(); archiveCarousel?.decoded.clear(); archiveCarousel = null;
         lightbox.querySelectorAll('.archive-viewer__nav').forEach(node => node.remove());
         lightbox.classList.remove('is-archive-carousel');
         lightbox.setAttribute('aria-label', 'Imagen ampliada');
@@ -1039,7 +1039,7 @@
         if (!selection.some(piece => piece.id === item.id)) selection.unshift(item);
         clearArchiveCarousel();
         const controller = new AbortController();
-        archiveCarousel = { items: selection, index: selection.findIndex(piece => piece.id === item.id), shownId: null, controller };
+        archiveCarousel = { items: selection, index: selection.findIndex(piece => piece.id === item.id), shownId: null, controller, decoded:new Map() };
         lightbox.classList.add('is-archive-carousel');
         lightbox.setAttribute('aria-label', 'Archivo · Visor de imágenes');
         lightbox.dataset.archiveCount = String(selection.length);
@@ -1073,6 +1073,28 @@
         }, { signal: controller.signal });
         return showArchiveCarousel();
       }
+      function archiveDecoded(state, src, priority = 'low') {
+        let entry=state.decoded.get(src);
+        if(!entry){
+          entry={image:null,promise:null};
+          entry.promise=decodedImage(src,10000,priority).then(image=>{entry.image=image;return image;},error=>{if(state.decoded.get(src)===entry)state.decoded.delete(src);throw error;});
+          state.decoded.set(src,entry);
+        }
+        return entry.promise;
+      }
+      function warmArchiveNeighbors(state) {
+        if(archiveCarousel!==state||state.controller.signal.aborted)return;
+        const keep=new Set();
+        for(const delta of [-1,0,1]){
+          const item=state.items[(state.index+delta+state.items.length)%state.items.length];
+          const preview=(item.preview||item.thumbnail||item).src;keep.add(item.src);keep.add(preview);
+          if(delta){
+            archiveDecoded(state,preview).catch(()=>{});
+            if(!navigator.connection?.saveData)archiveDecoded(state,item.src).catch(()=>{});
+          }
+        }
+        for(const src of state.decoded.keys())if(!keep.has(src))state.decoded.delete(src);
+      }
       function showArchiveCarousel(direction = 0) {
         const state = archiveCarousel; if (!state) return;
         const item = state.items[state.index];
@@ -1092,6 +1114,7 @@
       function closeLightboxImmediately() { if(lightbox.open)lightbox.close();restorePersistentHeader(); }
       function fitLightbox() {
         const image=lightbox.querySelector('img');if(!image.naturalWidth)return;
+        const nativeWidth=Number(image.dataset.viewerWidth)||image.naturalWidth,nativeHeight=Number(image.dataset.viewerHeight)||image.naturalHeight;
         const caption=lightbox.querySelector('.study-lightbox-caption');
         const previous=lightbox.querySelector('.archive-viewer__nav--previous'),next=lightbox.querySelector('.archive-viewer__nav--next');
         const top=visibleHeaderBottom()+24;
@@ -1101,8 +1124,8 @@
         if(bottomControls)bottom=Math.min(bottom,previous.getBoundingClientRect().top-16);
         else if(archiveCarousel&&previous&&next)horizontalSpace=Math.max(horizontalSpace,2*Math.max(previous.getBoundingClientRect().right+12,innerWidth-next.getBoundingClientRect().left+12));
         const height=Math.max(24,bottom-top),center=top+height/2;
-        const ratio=Math.max(0,Math.min(1/(devicePixelRatio||1),(innerWidth-horizontalSpace)/image.naturalWidth,height/image.naturalHeight));
-        image.style.width=`${image.naturalWidth*ratio}px`;image.style.height=`${image.naturalHeight*ratio}px`;image.style.top=`${center}px`;
+        const ratio=Math.max(0,Math.min(1/(devicePixelRatio||1),(innerWidth-horizontalSpace)/nativeWidth,height/nativeHeight));
+        image.style.width=`${nativeWidth*ratio}px`;image.style.height=`${nativeHeight*ratio}px`;image.style.top=`${center}px`;
         lightbox.style.setProperty('--viewer-center',`${center}px`);
       }
       async function openLightbox(src, alt, monochrome = false, caption = '', options = {}) {
@@ -1110,6 +1133,7 @@
         if (!carousel && archiveCarousel) clearArchiveCarousel();
         const fresh = !lightbox.open; if (fresh) lightboxFocus = document.activeElement;
         let image = lightbox.querySelector('img');
+        if(!carousel){delete image.dataset.viewerWidth;delete image.dataset.viewerHeight;}
         // Keep the displayed artwork until the requested original is decoded.
         const retaining = Boolean(carousel && !fresh && image.getAttribute('src') && image.style.visibility !== 'hidden');
         function updateCaption() {
@@ -1122,21 +1146,27 @@
         if (!retaining) updateCaption();
         const request = ++lightboxRequest; lightboxAnimation?.cancel(); lightboxAnimation = null; lightboxImageAnimation?.cancel(); lightboxImageAnimation = null; clearTimeout(lightboxTimer);
         const removingFocusedError = lightbox.querySelector('.study-lightbox-error')?.contains(document.activeElement);
-        lightbox.removeAttribute('data-closing'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
+        lightbox.removeAttribute('data-closing'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error,.archive-viewer__status').forEach(node => node.remove());
         if (removingFocusedError) (lightbox.querySelector('.archive-viewer__nav--next') || lightbox.querySelector('[data-lightbox-close]')).focus({ preventScroll: true });
         if (!retaining) { image.style.visibility = 'hidden'; image.removeAttribute('src'); image.alt = alt || ''; image.classList.toggle('is-monochrome', monochrome); }
         if (fresh) { portalHeaderToViewer();lightbox.showModal(); } syncCaseVideos();
         lightbox.setAttribute('aria-busy','true');
         lightboxTimer = setTimeout(() => {
-          if (request !== lightboxRequest || !lightbox.open || retaining) return;
+          if (request !== lightboxRequest || !lightbox.open) return;
+          if(retaining){const status=el('p','archive-viewer__status','Preparando imagen…');status.setAttribute('role','status');lightbox.append(status);return;}
+          if(image.style.visibility !== 'hidden')return;
           const runner = loadingMark(); lightbox.append(runner);
         }, 160);
         try {
-          const decoded = await decodedImage(src);
+          const original=carousel?archiveDecoded(carousel,src):null;original?.catch(()=>{});
+          // A decoded preview paints immediately at the final geometry; the original upgrades in place.
+          const preview=carousel?(options.item.preview||options.item.thumbnail||options.item).src:null;
+          const originalReady=Boolean(carousel?.decoded.get(src)?.image)||preview===src;
+          const decoded=carousel?await (originalReady?original:archiveDecoded(carousel,preview,'high').catch(()=>original)):await decodedImage(src);
           if (request !== lightboxRequest || !lightbox.open) return;
           if (carousel) {
             // Swap the decoded node and its caption together; stale requests never touch the displayed image.
-            decoded.style.visibility = 'hidden'; decoded.draggable = false; image.replaceWith(decoded); image = decoded;
+            decoded.style.visibility = 'hidden'; decoded.draggable = false;decoded.dataset.viewerWidth=options.item.w;decoded.dataset.viewerHeight=options.item.h;image.replaceWith(decoded); image = decoded;
           } else {
             image.src = decoded.src; await image.decode();
             if (request !== lightboxRequest || !lightbox.open) return;
@@ -1146,6 +1176,15 @@
             carousel.shownId = options.item.id; lightbox.dataset.archiveItem = options.item.id; lightbox.dataset.archivePosition = String(options.index + 1);
           }
           fitLightbox(); image.style.visibility = 'visible';
+          if(carousel){
+            warmArchiveNeighbors(carousel);
+            original.then(full=>{
+              if(request!==lightboxRequest||!lightbox.open||archiveCarousel!==carousel||full===image)return;
+              full.alt=alt||'';full.draggable=false;full.classList.toggle('is-monochrome',monochrome);
+              full.dataset.viewerWidth=options.item.w;full.dataset.viewerHeight=options.item.h;
+              lightboxImageAnimation?.cancel();image.replaceWith(full);image=full;fitLightbox();image.style.visibility='visible';
+            }).catch(()=>{});
+          }
           if (!preference.matches) lightboxImageAnimation = image.animate(carousel ? [{ opacity: .85, translate: `${(options.direction || 0) * 12}px 0` },{ opacity: 1, translate: '0 0' }] : [{ opacity: 0 },{ opacity: 1 }],{ duration: 140, easing: 'ease-out' });
         } catch {
           if (request !== lightboxRequest || !lightbox.open) return;
@@ -1153,7 +1192,7 @@
           const retry = el('button','study-text-button','Reintentar'); retry.type = 'button'; retry.addEventListener('click', () => openLightbox(src, alt, monochrome, caption, options));
           error.append(el('p','',carousel ? `No se pudo cargar ${caption}.` : 'No se pudo cargar esta imagen.'), retry); lightbox.append(error);
         } finally {
-          if (request === lightboxRequest) { clearTimeout(lightboxTimer); lightbox.querySelectorAll('.study-logo-loader').forEach(node => node.remove()); lightbox.removeAttribute('aria-busy'); }
+          if (request === lightboxRequest) { clearTimeout(lightboxTimer); lightbox.querySelectorAll('.study-logo-loader,.archive-viewer__status').forEach(node => node.remove()); lightbox.removeAttribute('aria-busy'); }
         }
       }
       async function closeLightbox() {
@@ -1169,7 +1208,7 @@
       lightbox.addEventListener('close', () => {
         restorePersistentHeader();
         lightboxRequest += 1; clearTimeout(lightboxTimer); lightboxAnimation?.cancel(); lightboxAnimation = null; lightboxImageAnimation?.cancel(); lightboxImageAnimation = null;
-        lightbox.removeAttribute('data-closing'); lightbox.removeAttribute('aria-busy'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error').forEach(node => node.remove());
+        lightbox.removeAttribute('data-closing'); lightbox.removeAttribute('aria-busy'); lightbox.querySelectorAll('.study-logo-loader,.study-lightbox-error,.archive-viewer__status').forEach(node => node.remove());
         const carousel = archiveCarousel;
         let returnFocus = lightboxFocus;
         if (carousel) {
@@ -2435,6 +2474,17 @@
           button.append(caption,arrow);button.addEventListener('click',()=>loadProject(destinationId,null,button));continuation.append(button);
         }
         sequence.append(continuation);pageContent.append(flow);
+        // Plain captions use the actual paper behind their row, without another box.
+        flow.querySelectorAll('.case-piece figcaption,.case-feature__label').forEach(caption=>{
+          let paper=caption.parentElement,channels=null;
+          while(paper&&!channels){
+            const color=getComputedStyle(paper).backgroundColor.match(/[\d.]+/g)?.map(Number);
+            if(color&&color.length>=3&&(color.length<4||color[3]>.95))channels=color;
+            paper=paper.parentElement;
+          }
+          const [r,g,b]=channels||[255,255,255];
+          caption.style.color=(r*.2126+g*.7152+b*.0722)>145?interfaceInk:'#fff';
+        });
         const ready=cover.decode().then(()=>true).catch(()=>false);
         const clearReader=setupFiniteReader(flow,{arrange:false,drift:false});
         const clearMotion=setupReferenceMotion(flow,top);

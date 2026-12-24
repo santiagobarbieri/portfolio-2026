@@ -1,5 +1,17 @@
 # Santiago Barbieri — Portfolio
 
+## Controles comunes, pies de foto y visor · 24 de diciembre de 2026
+
+Pills de contexto conservadas en portada/Focus, con Albert Sans400, negro de interfaz y proporciones de navegación. Acciones de Focus, pager, filtros y contacto comparten medida36px desktop/44px mobile y ancho según contenido. Mantener el nombre del proyecto en el centro: las reglas de diámetro de flechas excluyen .project-return; no dejarlo comprimido por la especificidad de :is(). Retirar el tooltip duplicado de Abrir proyecto. Los estados ocupados conservan el fondo negro.
+
+Pies de foto, grilla y rótulos editoriales son texto sin cápsula ni fondo. Cada caption ocupa una fila propia, envuelve completo y reserva espacio respecto del pager en paneles de altura completa. La tinta responde al papel real del contenedor, incluidas piezas blancas en proyectos oscuros. No recuperar overlay absoluto ni la reserva duplicada dentro de la imagen contenida.
+
+El cierre del visor es × SVG blanco en círculo negro, con diámetro igual al alto real de la firma,36px; nunca igualar su ancho. Medir altura/top de la marca al redimensionar y ampliar el objetivo táctil sin agrandar la superficie visible. Conservar aria-label, Escape y retorno de foco.
+
+Archivo anticipa original y preview de las dos piezas vecinas con caché de la ventana actual. Si el original todavía no está preparado, pintar el preview decodificado con la geometría final y luego actualizar al original sin salto de tamaño. La última petición gana y cerrar invalida las actualizaciones pendientes. Una espera prolongada presenta texto discreto, conservando arte y caption anteriores hasta la nueva imagen. Limpiar caché al cerrar y metadatos de tamaño al pasar a un visor ajeno a Archivo.
+
+QA Chrome1440/390/320 aDPR2: controles, captions en flujo, círculo de igual alto a la marca y cambio Archivo→visor de Sobre mí sin geometría heredada. Originales deliberadamente retenidos: preview inicial y siguiente navegables, actualización sin cambio de tamaño. Seis casos revisados con nombre central visible. Sin excepciones ni recursos faltantes en los recorridos normales. Evidencia temporal en /private/tmp/portfolio-ui-carousel-qa/ y /private/tmp/portfolio-ui-final-qa/. Safari/iOS y hardware físico pendientes. Catálogos, originales y selección intactos.
+
 ## Sobre mí por scroll y ÁREAS interrumpibles · 24 de diciembre de 2026
 
 Sobre mí abre con una composición de trabajos y fotografías controlada directamente por el desplazamiento, seguida por el logo original sobre naranja rojizo #ff492f, verde y cyan. El usuario puede avanzar y retroceder con scroll nativo; no usar autoplay ni bloquear rueda/touch. Luego aparecen Apolo, proyectos personales e intereses; retrato, presentación personal, formación y contacto cierran el recorrido. Conservar hechos y originales; los capítulos mantienen numeración de lectura coherente.

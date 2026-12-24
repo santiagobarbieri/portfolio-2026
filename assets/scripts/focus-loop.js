@@ -219,7 +219,7 @@ function draw(dt=0,snap=false){
  const g=planes[mod(center,COUNT)].rendered, f=g.f;
  // While seeking, only an already visible outgoing fiche may fade out.
  const reveal=mode==='seeking' && metaSeq!==center ? 0 : smooth((f-.66)/.34);
- if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir proyecto: '+p.t);$('focusOpen').title='Abrir proyecto: '+p.t;updateTags(mod(center,N))}
+ if(reveal>0&&metaSeq!==center){const p=P[mod(center,N)];metaSeq=center;$('focusTitle').textContent=p.t;$('focusDesc').textContent=p.d;$('focusKind').textContent=p.k+' / '+p.y;$('focusOpen').dataset.sequence=center;$('focusOpen').setAttribute('aria-label','Abrir proyecto: '+p.t);$('focusOpen').removeAttribute('title');updateTags(mod(center,N))}
  const mw=geo.metaW;
  const metaLeft=geo.landscape?geo.w/2+g.x+geo.focusW/2+24:(geo.w-mw)/2+g.x;
  const metaTop=geo.landscape?geo.h/2+g.y-geo.metaH/2:geo.h/2+g.y+g.b+geo.captionGap;

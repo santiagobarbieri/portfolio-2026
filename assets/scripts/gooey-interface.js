@@ -79,6 +79,7 @@
     }
     function measureHeader(){
       const brand=heading.getBoundingClientRect();
+      body.style.setProperty('--brand-pill-height',`${brand.height}px`);body.style.setProperty('--brand-pill-top',`${brand.top}px`);
       body.style.setProperty('--section-nav-left',`${Math.round(brand.right+12)}px`);
       const bottom=Math.ceil(nav.inert?brand.bottom:Math.max(brand.bottom,nav.getBoundingClientRect().bottom));
       body.style.setProperty('--section-nav-bottom',`${bottom}px`);
